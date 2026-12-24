@@ -1,0 +1,15 @@
+{
+	"eventKindNames" : 
+	[
+		"message-v1",
+		"try_compile-v1",
+		"try_run-v1"
+	],
+	"kind" : "configureLog",
+	"path" : "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeConfigureLog.yaml",
+	"version" : 
+	{
+		"major" : 1,
+		"minor" : 0
+	}
+}

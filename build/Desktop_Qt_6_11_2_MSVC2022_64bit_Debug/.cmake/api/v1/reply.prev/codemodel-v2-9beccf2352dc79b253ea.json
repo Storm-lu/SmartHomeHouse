@@ -1,0 +1,222 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "SmartHomeHouse",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse-Debug-7a24f3fdb9b0754019ed.json",
+					"name" : "SmartHomeHouse",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_autogen-Debug-2f6dcfc3802dee4a753e.json",
+					"name" : "SmartHomeHouse_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_autogen_timestamp_deps-Debug-48b4ee170dacd56d808d.json",
+					"name" : "SmartHomeHouse_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_copy_qml::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_copy_qml-Debug-e1116e3971c53e929d3d.json",
+					"name" : "SmartHomeHouse_copy_qml",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_copy_res::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_copy_res-Debug-f3b61515db889cd0f1dd.json",
+					"name" : "SmartHomeHouse_copy_res",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_qmlimportscan::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_qmlimportscan-Debug-729a2be1fad6bc0f43c6.json",
+					"name" : "SmartHomeHouse_qmlimportscan",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_qmllint::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_qmllint-Debug-b4cc740fb03bde3d46d3.json",
+					"name" : "SmartHomeHouse_qmllint",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_qmllint_json::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_qmllint_json-Debug-6abe3218f4c2afbbdd1c.json",
+					"name" : "SmartHomeHouse_qmllint_json",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_qmllint_module::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_qmllint_module-Debug-957c30ac3d57a7fa6c50.json",
+					"name" : "SmartHomeHouse_qmllint_module",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SmartHomeHouse_qmltyperegistration::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SmartHomeHouse_qmltyperegistration-Debug-6d9eb8b316c66ac8385b.json",
+					"name" : "SmartHomeHouse_qmltyperegistration",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "all_aotstats::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-all_aotstats-Debug-438c80a414623c238a7b.json",
+					"name" : "all_aotstats",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "all_qmllint::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-all_qmllint-Debug-54d52f2611c451fa171d.json",
+					"name" : "all_qmllint",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "all_qmllint_json::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-all_qmllint_json-Debug-749850fd30076f7dde1a.json",
+					"name" : "all_qmllint_json",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "all_qmllint_module::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-all_qmllint_module-Debug-6769899fcbf65f5772f7.json",
+					"name" : "all_qmllint_module",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "all_qmltyperegistrations::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-all_qmltyperegistrations-Debug-7519803e5c4ef8ae0d64.json",
+					"name" : "all_qmltyperegistrations",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "clean_qml_context_properties::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-clean_qml_context_properties-Debug-1a4108f9c3a56570375d.json",
+					"name" : "clean_qml_context_properties",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dump_qml_context_properties::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dump_qml_context_properties-Debug-b944a020330b4002c409.json",
+					"name" : "dump_qml_context_properties",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "generate_qmlls_build_ini_file::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-generate_qmlls_build_ini_file-Debug-7c0ed434ed9ebacdf417.json",
+					"name" : "generate_qmlls_build_ini_file",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "module_SmartHomeHouse_aotstats_target::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-module_SmartHomeHouse_aotstats_target-Debug-4c06d1686a193ba9a740.json",
+					"name" : "module_SmartHomeHouse_aotstats_target",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug",
+		"source" : "D:/Qt Project/SmartHomeHouse/SmartHomeHouse"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}

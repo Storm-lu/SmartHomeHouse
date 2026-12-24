@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/qt/qml/SmartHomeHouse/">
+    <file alias="Main.qml">D:/Qt Project/SmartHomeHouse/SmartHomeHouse/Main.qml</file>
+    <file alias="house.js">D:/Qt Project/SmartHomeHouse/SmartHomeHouse/house.js</file>
+    <file alias="Splash.qml">D:/Qt Project/SmartHomeHouse/SmartHomeHouse/Splash.qml</file>
+  </qresource>
+</RCC>
+

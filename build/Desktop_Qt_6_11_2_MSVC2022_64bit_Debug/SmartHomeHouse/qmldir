@@ -1,0 +1,7 @@
+module SmartHomeHouse
+typeinfo SmartHomeHouse.qmltypes
+prefer :/qt/qml/SmartHomeHouse/
+Main 1.0 Main.qml
+Splash 1.0 Splash.qml
+depends QtQuick
+

@@ -1,0 +1,374 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineSystem.cmake:205 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The system is: Windows - 10.0.26300 - AMD64
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: D:/Vs/Products/VC/Tools/MSVC/14.52.37025/bin/HostX64/x64/cl.exe 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37032 for x64
+      版权所有(C) Microsoft Corporation。保留所有权利。
+      
+      CMakeCXXCompilerId.cpp
+      Microsoft (R) Incremental Linker Version 14.52.37032.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      /out:CMakeCXXCompilerId.exe 
+      CMakeCXXCompilerId.obj 
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.exe"
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.obj"
+      
+      The CXX compiler identification is MSVC, found in:
+        D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/3.30.5/CompilerIdCXX/CMakeCXXCompilerId.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:1243 (message)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:250 (CMAKE_DETERMINE_MSVC_SHOWINCLUDES_PREFIX)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Detecting CXX compiler /showIncludes prefix:
+        main.c
+        注意: 包含文件:  D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\ShowIncludes\\foo.h
+        
+      Found prefix "注意: 包含文件:  "
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-vfww1l"
+      binary: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-vfww1l"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-vfww1l'
+        
+        Run Build Command(s): D:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_c36b1\\fast
+        jom: parallel job execution disabled for Makefile
+        	D:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_c36b1.dir\\build.make /nologo -L CMakeFiles\\cmTC_c36b1.dir\\build
+        Building CXX object CMakeFiles/cmTC_c36b1.dir/CMakeCXXCompilerABI.cpp.obj
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_c36b1.dir\\CMakeCXXCompilerABI.cpp.obj.d --working-dir="D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-vfww1l" --filter-prefix="扅鶓??: ???畱??劘?  " -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.exe @C:\\Users\\inter\\AppData\\Local\\Temp\\CMakeCXXCompilerABI.cpp.obj.23228.16.jom
+        CMakeCXXCompilerABI.cpp
+        娉ㄦ剰: 鍖呭惈鏂囦欢:  D:\\Qt\\Tools\\CMake_64\\share\\cmake-3.30\\Modules\\CMakeCompilerABI.h
+        Linking CXX executable cmTC_c36b1.exe
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_c36b1.dir --rc="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_c36b1.dir\\objects1.rsp @C:\\Users\\inter\\AppData\\Local\\Temp\\cmTC_c36b1.exe.23228.797.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_c36b1.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_c36b1.dir/embed.manifest
+        RC Pass 1:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_c36b1.dir/manifest.res CMakeFiles\\cmTC_c36b1.dir/manifest.rc
+        LINK Pass 1:
+        D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_c36b1.dir\\objects1.rsp /out:cmTC_c36b1.exe /implib:cmTC_c36b1.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-vfww1l\\cmTC_c36b1.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_c36b1.dir/intermediate.manifest CMakeFiles\\cmTC_c36b1.dir/manifest.res
+        MT:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe /nologo /manifest CMakeFiles\\cmTC_c36b1.dir/intermediate.manifest /out:CMakeFiles\\cmTC_c36b1.dir/embed.manifest /notify_update
+        RC Pass 2:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_c36b1.dir/manifest.res CMakeFiles\\cmTC_c36b1.dir/manifest.rc
+        FINAL LINK:
+        D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_c36b1.dir\\objects1.rsp /out:cmTC_c36b1.exe /implib:cmTC_c36b1.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-vfww1l\\cmTC_c36b1.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_c36b1.dir/intermediate.manifest CMakeFiles\\cmTC_c36b1.dir/manifest.res
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
+        linker tool for 'CXX': D:/Vs/Products/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/link.exe
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Running the CXX compiler's linker: "D:/Vs/Products/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/link.exe" "-v"
+      Microsoft (R) Incremental Linker Version 14.52.37032.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckCXXSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:99 (CHECK_CXX_SOURCE_COMPILES)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:154 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/Qt6Dependencies.cmake:38 (_qt_internal_find_third_party_dependencies)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/Qt6Config.cmake:196 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:125 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickDependencies.cmake:20 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:106 (find_package)"
+      - "CMakeLists.txt:4 (find_package)"
+    directories:
+      source: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-j28vjk"
+      binary: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-j28vjk"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-j28vjk'
+        
+        Run Build Command(s): D:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_67763\\fast
+        jom: parallel job execution disabled for Makefile
+        	D:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_67763.dir\\build.make /nologo -L CMakeFiles\\cmTC_67763.dir\\build
+        Building CXX object CMakeFiles/cmTC_67763.dir/src.cxx.obj
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_67763.dir\\src.cxx.obj.d --working-dir="D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-j28vjk" --filter-prefix="扅鶓??: ???畱??劘?  " -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.exe @C:\\Users\\inter\\AppData\\Local\\Temp\\src.cxx.obj.25756.0.jom
+        src.cxx
+        D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-j28vjk\\src.cxx(1): fatal error C1083: 鏃犳硶鎵撳紑鍖呮嫭鏂囦欢: 鈥減thread.h鈥? No such file or directory
+        jom: D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-j28vjk\\CMakeFiles\\cmTC_67763.dir\\build.make [CMakeFiles\\cmTC_67763.dir\\src.cxx.obj] Error 2
+        jom: D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-j28vjk\\Makefile [cmTC_67763\\fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:175 (_threads_check_lib)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:154 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/Qt6Dependencies.cmake:38 (_qt_internal_find_third_party_dependencies)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/Qt6Config.cmake:196 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:125 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickDependencies.cmake:20 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:106 (find_package)"
+      - "CMakeLists.txt:4 (find_package)"
+    directories:
+      source: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-hldwo3"
+      binary: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-hldwo3"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREADS_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-hldwo3'
+        
+        Run Build Command(s): D:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_f3db3\\fast
+        jom: parallel job execution disabled for Makefile
+        	D:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_f3db3.dir\\build.make /nologo -L CMakeFiles\\cmTC_f3db3.dir\\build
+        Building CXX object CMakeFiles/cmTC_f3db3.dir/CheckFunctionExists.cxx.obj
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_f3db3.dir\\CheckFunctionExists.cxx.obj.d --working-dir="D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-hldwo3" --filter-prefix="扅鶓??: ???畱??劘?  " -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.exe @C:\\Users\\inter\\AppData\\Local\\Temp\\CheckFunctionExists.cxx.obj.25944.0.jom
+        CheckFunctionExists.cxx
+        Linking CXX executable cmTC_f3db3.exe
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_f3db3.dir --rc="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_f3db3.dir\\objects1.rsp @C:\\Users\\inter\\AppData\\Local\\Temp\\cmTC_f3db3.exe.25944.219.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_f3db3.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_f3db3.dir/embed.manifest
+        RC Pass 1:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_f3db3.dir/manifest.res CMakeFiles\\cmTC_f3db3.dir/manifest.rc
+        LINK Pass 1:
+        D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_f3db3.dir\\objects1.rsp /out:cmTC_f3db3.exe /implib:cmTC_f3db3.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-hldwo3\\cmTC_f3db3.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_f3db3.dir/intermediate.manifest CMakeFiles\\cmTC_f3db3.dir/manifest.res
+        LINK Pass 1: command "D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_f3db3.dir\\objects1.rsp /out:cmTC_f3db3.exe /implib:cmTC_f3db3.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-hldwo3\\cmTC_f3db3.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_f3db3.dir/intermediate.manifest CMakeFiles\\cmTC_f3db3.dir/manifest.res" failed (exit code 1104) with the following output:
+        LINK : fatal error LNK1104: 无法打开文件“pthreads.lib”
+        jom: D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-hldwo3\\CMakeFiles\\cmTC_f3db3.dir\\build.make [cmTC_f3db3.exe] Error 2
+        jom: D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-hldwo3\\Makefile [cmTC_f3db3\\fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:176 (_threads_check_lib)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:154 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/Qt6Dependencies.cmake:38 (_qt_internal_find_third_party_dependencies)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/Qt6Config.cmake:196 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:125 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickDependencies.cmake:20 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:106 (find_package)"
+      - "CMakeLists.txt:4 (find_package)"
+    directories:
+      source: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-cbpwjt"
+      binary: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-cbpwjt"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREAD_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-cbpwjt'
+        
+        Run Build Command(s): D:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_443f9\\fast
+        jom: parallel job execution disabled for Makefile
+        	D:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_443f9.dir\\build.make /nologo -L CMakeFiles\\cmTC_443f9.dir\\build
+        Building CXX object CMakeFiles/cmTC_443f9.dir/CheckFunctionExists.cxx.obj
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_443f9.dir\\CheckFunctionExists.cxx.obj.d --working-dir="D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-cbpwjt" --filter-prefix="扅鶓??: ???畱??劘?  " -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.exe @C:\\Users\\inter\\AppData\\Local\\Temp\\CheckFunctionExists.cxx.obj.2116.0.jom
+        CheckFunctionExists.cxx
+        Linking CXX executable cmTC_443f9.exe
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_443f9.dir --rc="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_443f9.dir\\objects1.rsp @C:\\Users\\inter\\AppData\\Local\\Temp\\cmTC_443f9.exe.2116.235.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_443f9.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_443f9.dir/embed.manifest
+        RC Pass 1:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_443f9.dir/manifest.res CMakeFiles\\cmTC_443f9.dir/manifest.rc
+        LINK Pass 1:
+        D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_443f9.dir\\objects1.rsp /out:cmTC_443f9.exe /implib:cmTC_443f9.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-cbpwjt\\cmTC_443f9.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_443f9.dir/intermediate.manifest CMakeFiles\\cmTC_443f9.dir/manifest.res
+        LINK Pass 1: command "D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_443f9.dir\\objects1.rsp /out:cmTC_443f9.exe /implib:cmTC_443f9.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-cbpwjt\\cmTC_443f9.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_443f9.dir/intermediate.manifest CMakeFiles\\cmTC_443f9.dir/manifest.res" failed (exit code 1104) with the following output:
+        LINK : fatal error LNK1104: 无法打开文件“pthread.lib”
+        jom: D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-cbpwjt\\CMakeFiles\\cmTC_443f9.dir\\build.make [cmTC_443f9.exe] Error 2
+        jom: D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-cbpwjt\\Makefile [cmTC_443f9\\fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckCXXSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/FindWrapAtomic.cmake:36 (check_cxx_source_compiles)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:154 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Core/Qt6CoreDependencies.cmake:37 (_qt_internal_find_third_party_dependencies)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Core/Qt6CoreConfig.cmake:42 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:125 (find_package)"
+      - "D:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:142 (find_dependency)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickDependencies.cmake:51 (_qt_internal_find_qt_dependencies)"
+      - "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6Quick/Qt6QuickConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:106 (find_package)"
+      - "CMakeLists.txt:4 (find_package)"
+    checks:
+      - "Performing Test HAVE_STDATOMIC"
+    directories:
+      source: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-n0ifuy"
+      binary: "D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-n0ifuy"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "HAVE_STDATOMIC"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/CMakeFiles/CMakeScratch/TryCompile-n0ifuy'
+        
+        Run Build Command(s): D:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_34e96\\fast
+        jom: parallel job execution disabled for Makefile
+        	D:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_34e96.dir\\build.make /nologo -L CMakeFiles\\cmTC_34e96.dir\\build
+        Building CXX object CMakeFiles/cmTC_34e96.dir/src.cxx.obj
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_34e96.dir\\src.cxx.obj.d --working-dir="D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-n0ifuy" --filter-prefix="扅鶓??: ???畱??劘?  " -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x64\\cl.exe @C:\\Users\\inter\\AppData\\Local\\Temp\\src.cxx.obj.17788.0.jom
+        src.cxx
+        娉ㄦ剰: 鍖呭惈鏂囦欢:  D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\atomic
+        娉ㄦ剰: 鍖呭惈鏂囦欢:   D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\yvals.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\yvals_core.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\vcruntime.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:      D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\sal.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:       D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\concurrencysal.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:      D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\vadefs.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\xkeycheck.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\__msvc_doom_core.hpp
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\crtdbg.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\vcruntime_new_debug.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:      D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\vcruntime_new.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\crtdefs.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\use_ansi.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:   D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\cstddef
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\stddef.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\xtr1common
+        娉ㄦ剰: 鍖呭惈鏂囦欢:   D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\cstdint
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\stdint.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:   D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\cstring
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\string.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memory.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:      D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memcpy_s.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:       D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\errno.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:       D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\vcruntime_string.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstring.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:   D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\xatomic.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\type_traits
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\intrin0.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\intrin0.inl.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:   D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\xthreads.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\__msvc_threads_core.hpp
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\climits
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\limits.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:    D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\xtimec.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:     D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\include\\ctime
+        娉ㄦ剰: 鍖呭惈鏂囦欢:      D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\time.h
+        娉ㄦ剰: 鍖呭惈鏂囦欢:       D:\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wtime.h
+        Linking CXX executable cmTC_34e96.exe
+        	D:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_34e96.dir --rc="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests -- D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_34e96.dir\\objects1.rsp @C:\\Users\\inter\\AppData\\Local\\Temp\\cmTC_34e96.exe.17788.625.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_34e96.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_34e96.dir/embed.manifest
+        RC Pass 1:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_34e96.dir/manifest.res CMakeFiles\\cmTC_34e96.dir/manifest.rc
+        LINK Pass 1:
+        D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_34e96.dir\\objects1.rsp /out:cmTC_34e96.exe /implib:cmTC_34e96.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-n0ifuy\\cmTC_34e96.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_34e96.dir/intermediate.manifest CMakeFiles\\cmTC_34e96.dir/manifest.res
+        MT:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe /nologo /manifest CMakeFiles\\cmTC_34e96.dir/intermediate.manifest /out:CMakeFiles\\cmTC_34e96.dir/embed.manifest /notify_update
+        RC Pass 2:
+        D:\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_34e96.dir/manifest.res CMakeFiles\\cmTC_34e96.dir/manifest.rc
+        FINAL LINK:
+        D:\\Vs\\Products\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_34e96.dir\\objects1.rsp /out:cmTC_34e96.exe /implib:cmTC_34e96.lib /pdb:D:\\Qt Project\\SmartHomeHouse\\SmartHomeHouse\\build\\Desktop_Qt_6_11_2_MSVC2022_64bit_Debug\\CMakeFiles\\CMakeScratch\\TryCompile-n0ifuy\\cmTC_34e96.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_34e96.dir/intermediate.manifest CMakeFiles\\cmTC_34e96.dir/manifest.res
+        
+      exitCode: 0
+...

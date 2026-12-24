@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/qt/qml/SmartHomeHouse">
+    <file alias="qmldir">D:/Qt Project/SmartHomeHouse/SmartHomeHouse/build/Desktop_Qt_6_11_2_MSVC2022_64bit_Debug/SmartHomeHouse/qmldir</file>
+  </qresource>
+</RCC>
+
