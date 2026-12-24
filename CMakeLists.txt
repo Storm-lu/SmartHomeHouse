@@ -6,7 +6,13 @@ qt_standard_project_setup(REQUIRES 6.5)
 qt_add_executable(SmartHomeHouse
 	${CMAKE_CURRENT_SOURCE_DIR}/app/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h)
+	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h
+
+	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/base/Device.h
+	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/base/Device.cpp
+
+	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/lighting/Light.h
+	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/lighting/Light.cpp)
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(
