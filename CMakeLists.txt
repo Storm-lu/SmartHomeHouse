@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
-project(SmartHomeHouse LANGUAGES CXX)
+project(SmartHomeHouse VERSION 1.0.0 LANGUAGES CXX)
+if(WIN32)
+	enable_language(RC)
+endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Quick3D QuickControls2 Multimedia)
@@ -199,6 +202,18 @@ qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 		${SMART_HOME_CUSTOM3D_QML_SOURCES})
 target_include_directories(SmartHomeHouse PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/audio)
 target_link_libraries(SmartHomeHouse PRIVATE smarthome_core Qt6::Quick Qt6::Quick3D Qt6::QuickControls2 Qt6::Multimedia)
+
+# Application icon (window, taskbar and Explorer), Windows version metadata
+# and the semantic version shown to QML/C++.
+set(SMART_HOME_ICON_DIR ${SMART_HOME_ROOT}/resources/icons)
+qt_add_resources(SmartHomeHouse "smarthome_icons"
+	PREFIX "/icons"
+	BASE ${SMART_HOME_ICON_DIR}
+	FILES ${SMART_HOME_ICON_DIR}/app.ico)
+if(WIN32)
+	target_sources(SmartHomeHouse PRIVATE ${SMART_HOME_ROOT}/resources/windows/SmartHomeHouse.rc)
+endif()
+target_compile_definitions(SmartHomeHouse PRIVATE SMART_HOME_VERSION="${PROJECT_VERSION}")
 
 option(SMART_HOME_BUILD_TESTS "Build SmartHomeHouse controller tests" OFF)
 if(SMART_HOME_BUILD_TESTS)

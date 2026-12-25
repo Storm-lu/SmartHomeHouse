@@ -2,6 +2,25 @@
 
 基于 Qt 6 Quick / Qt Quick 3D 的全屋智能控制系统课程作业。采用统一的暗色“控制驾驶舱”设计系统、GPU 矢量蓝图启动动画、2D/3D 双向联动数字孪生视图、右侧抽屉式控制面板，以及**支持用户设计 2D 平面图并自动生成 3D 房屋的自定义户型编辑器**。
 
+<p align="center">
+  <img src="resources/icons/app.png" width="128" alt="SmartHomeHouse 应用图标">
+</p>
+
+## 下载与安装（Windows x64）
+
+在 [GitHub Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.0.0) 下载 [SmartHomeHouse-Setup-1.0.0-x64.exe](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.0.0/SmartHomeHouse-Setup-1.0.0-x64.exe)（约 39.6 MiB）。
+
+- 支持 Windows 10 / 11 x64；安装包已内置 Qt 与 MSVC C++ 运行库，**目标电脑无需安装 Qt、Visual Studio 或 VC 可再发行组件**。
+- 按当前用户安装（默认 `%LOCALAPPDATA%\Programs\SmartHomeHouse`），无需管理员权限；自动创建开始菜单快捷方式，桌面快捷方式可选。
+- 安装向导与程序窗口使用统一的 SmartHomeHouse 图标。可在 **Windows 设置 → 应用 → 已安装的应用 → SmartHome 全屋智能驾驶舱 → 卸载** 中移除。
+
+校验下载的安装包（校验文件：[SHA256SUMS.txt](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.0.0/SHA256SUMS.txt)）：
+
+```powershell
+Get-FileHash .\SmartHomeHouse-Setup-1.0.0-x64.exe -Algorithm SHA256
+# 1F407A45CAB84996D9E2F65B86D43E8CBD7022A2F3B1BD39179125928EA4651E
+```
+
 ## 项目结构
 
 ```text
@@ -14,6 +33,8 @@ SmartHomeHouse/
 │   └── layout/                 # 自定义房屋布局模型、校验与 commands/ 撤销重做
 ├── infrastructure/persistence/ # 配置与房屋 JSON 持久化
 ├── qml/                        # Qt Quick 界面：Main、Splash、theme/、components/
+├── resources/                  # 应用图标与 Windows 版本/图标资源
+├── packaging/windows/          # Inno Setup 安装脚本、中文语言文件、图标生成器
 ├── tests/                      # Qt Test 单元测试（tst_smarthome / tst_layout）
 ├── docs/                       # 用户手册、架构说明、API 与 OOP 报告素材
 ├── CMakeLists.txt              # 唯一 CMake 构建入口
@@ -57,6 +78,43 @@ ctest --test-dir out/build/x64-debug --output-on-failure
 
 > [CMakePresets.json](CMakePresets.json) 中的 Qt 路径为 `D:/Qt/6.11.2/msvc2022_64`；如本机不同，可通过 `-DQt6_DIR=...` 覆盖或改用 Qt Creator 套件。构建产物集中在 `out/build/` 下，不污染源码目录。
 
+## Windows 发布包制作
+
+发布包由 **Qt Release 构建 → `windeployqt` 部署 → Inno Setup 编译** 三步生成。以下命令在已加载 MSVC x64 环境的 PowerShell 中、于仓库根目录执行；Qt、MSVC 与 Inno Setup 的路径请按本机安装位置调整。
+
+```powershell
+# 1) 构建 x64 Release（安装包不需要测试目标）
+cmake --preset x64-release -DSMART_HOME_BUILD_TESTS=OFF
+cmake --build out/build/x64-release --parallel
+
+# 2) 部署 Qt 运行库、QML 模块与插件
+$qtBin = "D:\Qt\6.11.2\msvc2022_64\bin"
+$stage = "out\package\SmartHomeHouse"
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+New-Item -ItemType Directory -Path $stage -Force | Out-Null
+Copy-Item out\build\x64-release\SmartHomeHouse.exe $stage
+& "$qtBin\windeployqt.exe" --release --qmldir qml --dir $stage --translations zh_CN "$stage\SmartHomeHouse.exe"
+Remove-Item "$stage\qmltooling" -Recurse -Force -ErrorAction SilentlyContinue
+
+# 3) 将 MSVC C++ 运行库作为应用本地 DLL 一起分发
+$vcRuntime = "D:\Vs\Products\VC\Redist\MSVC\14.52.37025\x64\Microsoft.VC145.CRT"
+Copy-Item "$vcRuntime\*.dll" $stage
+
+# 4) 编译简体中文安装包（Inno Setup 6.5+，本机使用 6.7.3）
+$iscc = "C:\Users\inter\AppData\Local\SmartHomeHouse-tools\InnoSetup\ISCC.exe"
+& $iscc "packaging\windows\SmartHomeHouse.iss"
+```
+
+安装包输出为 `out/package/SmartHomeHouse-Setup-1.0.0-x64.exe`（约 39.6 MiB），它是按当前用户安装的 Inno Setup 单文件安装程序，内含 Qt 模块、QML 模块、`platforms` / `imageformats` / `iconengines` / `multimedia` 等运行组件、MSVC 运行库及可选的桌面快捷方式；`qmltooling` 调试插件不随发布包分发。
+
+应用图标由 [generate_icon.py](packaging/windows/generate_icon.py) 用 Pillow 程序化生成，源码结果保存在 `resources/icons/`。需要重新绘制时执行：
+
+```powershell
+python packaging\windows\generate_icon.py
+```
+
+生成器输出多尺寸 `app.ico`（16–256 px）与 README 预览图 `app.png`。`resources/windows/SmartHomeHouse.rc` 将 ICO 嵌入 EXE 并提供 Windows 版本信息，CMake 同时把 ICO 编入 Qt 资源供运行时设置窗口与任务栏图标、以及 Inno Setup 显示安装向导图标。**升级版本号时**，需同步修改 [CMakeLists.txt](CMakeLists.txt) 的 `project(... VERSION ...)`、[SmartHomeHouse.rc](resources/windows/SmartHomeHouse.rc) 的版本字段和 [SmartHomeHouse.iss](packaging/windows/SmartHomeHouse.iss) 的版本定义 / `VersionInfoVersion` / `OutputBaseFilename`。
+
 ## 文档
 
 - [项目结构说明](docs/project_structure.md)
@@ -72,3 +130,4 @@ ctest --test-dir out/build/x64-debug --output-on-failure
   - `tst_layout.exe`：**9 项通过、0 项失败**（含 `LayoutItem` 多态与工厂、共享墙合并与门窗墙体分段、校验规则、命令模式撤销/重做与合并、原子保存与损坏/高版本文件保护、运行时 `Home` 桥接及端到端切换与状态恢复）。
 - **静态检查**：仓库全部 **31 个 QML 文件**通过 `qmllint`，退出码 `0`、无错误、无警告、无提示。
 - **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于命令行程序与单元测试。
+- **Windows 发布包（2026-12-25）**：x64 Release 构建、`windeployqt` 部署与 Inno Setup 编译均成功；在临时目录完成静默安装 → 启动 → 静默卸载验证。安装版可独立启动并正常渲染 3D 驾驶舱，标题栏显示新图标，进程加载安装目录内的 MSVC 与 Qt 运行库；测试安装已卸载，未在目标机器遗留程序或快捷方式。

@@ -1,8 +1,22 @@
 # 用户手册
 
+## 安装与启动
+
+### Windows 安装版（推荐）
+
+1. 打开 [SmartHomeHouse v1.0.0 Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.0.0)，下载 `SmartHomeHouse-Setup-1.0.0-x64.exe`（Windows 10 / 11 x64，约 39.6 MiB）。
+2. 双击安装包并按向导完成安装。安装程序按当前用户安装（默认目录 `%LOCALAPPDATA%\Programs\SmartHomeHouse`），**无需管理员权限**；会自动创建“SmartHome 全屋智能驾驶舱”开始菜单快捷方式，桌面快捷方式可按需勾选。
+3. 从开始菜单或桌面启动 **SmartHome 全屋智能驾驶舱**。首次启动播放蓝图动画；此后可随时在 **设置 → 存储与系统 → 重播启动动画** 中重播。
+
+安装包已内置 Qt 6 与 MSVC C++ 运行库，目标电脑无需安装 Qt、Visual Studio 或 VC 可再发行组件。需要移除时，在 **Windows 设置 → 应用 → 已安装的应用 → SmartHome 全屋智能驾驶舱 → 卸载** 中卸载即可。安装包 SHA-256 校验值与更新说明见 [README](../README.md#下载与安装windows-x64)。
+
+### 从源码运行（开发者）
+
+使用 Qt 6.5 或更高版本（本机为 Qt 6.11.2 MSVC 2022 64-bit）按 [README](../README.md#构建与运行) 构建并启动 `SmartHomeHouse.exe`。从源码运行不需要先安装发布包。
+
 ## 启动与重播
 
-使用 Qt 6.5 或更高版本（本机为 Qt 6.11.2 MSVC 2022 64-bit）构建并运行 `SmartHomeHouse`。启动时播放 GPU 矢量蓝图动画，点击屏幕或按任意键可立即跳过；动画淡出时 3D 户型墙体升起并推进镜头。每次启动默认打开内置示范户型。之后可在 **设置 → 存储与系统 → 重播启动动画** 随时重播。
+启动时播放 GPU 矢量蓝图动画，点击屏幕或按任意键可立即跳过；动画淡出时 3D 户型墙体升起并推进镜头。每次启动默认打开内置示范户型。
 
 ## 主视图与控制面板联动
 
