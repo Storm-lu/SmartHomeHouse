@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic
 import QtQuick3D
 import QtQuick3D.Helpers
 import "house.js" as H
+import "components/controlpanel"
 
 Window {
     id: win
@@ -17,6 +18,7 @@ Window {
     property real maxH: tall ? 280 : 120
     readonly property real wallH: grow * maxH
     property var lamps: H.rooms.map(r => true)
+    readonly property var smartHome: homeBackend
     property real yaw: 0
     property real pitch: -89
     property real dist: 2700
@@ -42,7 +44,15 @@ Window {
         pitch = -55
         yaw = 0
     }
-    function toggleLamp(i) { const l = lamps.slice(); l[i] = !l[i]; lamps = l }
+    function syncLamps() {
+        lamps = H.rooms.map(r => smartHome.roomLit(r[0]))
+    }
+
+    Connections {
+        target: win.smartHome
+        function onStateChanged() { win.syncLamps() }
+    }
+    Component.onCompleted: win.syncLamps()
 
     component Box: Model {
         id: box
@@ -191,9 +201,16 @@ Window {
             model: H.rooms
             delegate: Pill { text: modelData[0]; lit: win.sel === index; onClicked: win.focusRoom(index) }
         }
-        Pill { text: "开/关灯"; visible: win.sel >= 0; onClicked: win.toggleLamp(win.sel) }
     }
 
+    // The drawer is the single place where devices, rooms, scenes, logs and
+    // configuration are operated.  Its bottom row owns the light switches
+    // that used to live at the bottom of the scene.
+    ControlPanel {
+        id: controlPanel
+        backend: win.smartHome
+        currentRoom: win.sel >= 0 ? H.rooms[win.sel][0] : ""
+    }
 
     Splash{
         id: splashScreen

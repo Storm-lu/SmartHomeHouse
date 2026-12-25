@@ -1,27 +1,86 @@
 cmake_minimum_required(VERSION 3.21)
 project(SmartHomeHouse LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Quick3D QuickControls2)
 qt_standard_project_setup(REQUIRES 6.5)
+
+set(SMART_HOME_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Domain layer: polymorphic devices, rooms, home, scenes, logging and storage.
+set(SMART_HOME_CORE_SOURCES
+	${SMART_HOME_ROOT}/core/devices/base/Device.h
+	${SMART_HOME_ROOT}/core/devices/base/Device.cpp
+	${SMART_HOME_ROOT}/core/devices/lighting/Light.h
+	${SMART_HOME_ROOT}/core/devices/lighting/Light.cpp
+	${SMART_HOME_ROOT}/core/devices/climate/AirConditioner.h
+	${SMART_HOME_ROOT}/core/devices/climate/AirConditioner.cpp
+	${SMART_HOME_ROOT}/core/devices/curtains/Curtain.h
+	${SMART_HOME_ROOT}/core/devices/curtains/Curtain.cpp
+	${SMART_HOME_ROOT}/core/devices/sensors/Sensor.h
+	${SMART_HOME_ROOT}/core/devices/sensors/Sensor.cpp
+	${SMART_HOME_ROOT}/core/devices/DeviceFactory.h
+	${SMART_HOME_ROOT}/core/devices/DeviceFactory.cpp
+	${SMART_HOME_ROOT}/core/rooms/Room.h
+	${SMART_HOME_ROOT}/core/rooms/Room.cpp
+	${SMART_HOME_ROOT}/core/home/Home.h
+	${SMART_HOME_ROOT}/core/home/Home.cpp
+	${SMART_HOME_ROOT}/core/scenes/Scene.h
+	${SMART_HOME_ROOT}/core/scenes/Scene.cpp
+	${SMART_HOME_ROOT}/core/logging/LogBook.h
+	${SMART_HOME_ROOT}/core/logging/LogBook.cpp
+	${SMART_HOME_ROOT}/infrastructure/persistence/ConfigStorage.h
+	${SMART_HOME_ROOT}/infrastructure/persistence/ConfigStorage.cpp
+	${SMART_HOME_ROOT}/controllers/SmartHomeController.h
+	${SMART_HOME_ROOT}/controllers/SmartHomeController.cpp)
+
+qt_add_library(smarthome_core STATIC ${SMART_HOME_CORE_SOURCES})
+target_include_directories(smarthome_core PUBLIC ${SMART_HOME_ROOT})
+target_link_libraries(smarthome_core PUBLIC Qt6::Core)
+if(MSVC)
+	target_compile_options(smarthome_core PUBLIC /utf-8)
+endif()
+
 qt_add_executable(SmartHomeHouse
 	${CMAKE_CURRENT_SOURCE_DIR}/app/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h
-
-	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/base/Device.h
-	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/base/Device.cpp
-
-	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/lighting/Light.h
-	${CMAKE_CURRENT_SOURCE_DIR}/core/devices/lighting/Light.cpp)
+	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h)
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/qml/Splash.qml PROPERTIES QT_RESOURCE_ALIAS Splash.qml)
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/qml/house.js PROPERTIES QT_RESOURCE_ALIAS house.js)
+
+set(SMART_HOME_QML_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+set(SMART_HOME_PANEL_DIR ${SMART_HOME_QML_ROOT}/components/controlpanel)
+set(SMART_HOME_PANEL_QML_FILES
+	ControlPanel.qml
+	DevicePage.qml
+	RoomPage.qml
+	ScenePage.qml
+	LogPage.qml
+	StoragePage.qml)
+set(SMART_HOME_PANEL_QML_SOURCES)
+foreach(qml_file IN LISTS SMART_HOME_PANEL_QML_FILES)
+	set(qml_path ${SMART_HOME_PANEL_DIR}/${qml_file})
+	set_source_files_properties(${qml_path} PROPERTIES QT_RESOURCE_ALIAS "components/controlpanel/${qml_file}")
+	list(APPEND SMART_HOME_PANEL_QML_SOURCES ${qml_path})
+endforeach()
+
 qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 	QML_FILES
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/Main.qml
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/Splash.qml
-		${CMAKE_CURRENT_SOURCE_DIR}/qml/house.js)
-target_link_libraries(SmartHomeHouse PRIVATE Qt6::Quick Qt6::Quick3D Qt6::QuickControls2)
+		${CMAKE_CURRENT_SOURCE_DIR}/qml/house.js
+		${SMART_HOME_PANEL_QML_SOURCES})
+target_link_libraries(SmartHomeHouse PRIVATE smarthome_core Qt6::Quick Qt6::Quick3D Qt6::QuickControls2)
+
+option(SMART_HOME_BUILD_TESTS "Build SmartHomeHouse controller tests" OFF)
+if(SMART_HOME_BUILD_TESTS)
+	find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
+	enable_testing()
+	qt_add_executable(tst_smarthome ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_smarthome.cpp)
+	target_link_libraries(tst_smarthome PRIVATE smarthome_core Qt6::Test)
+	add_test(NAME tst_smarthome COMMAND tst_smarthome)
+endif()
