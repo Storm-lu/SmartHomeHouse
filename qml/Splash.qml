@@ -1,4 +1,5 @@
 import QtQuick
+import SmartHomeHouse
 import "house.js" as H
 
 Rectangle {
@@ -6,17 +7,22 @@ Rectangle {
     anchors.fill: parent
     color: "#0d1320"
     property real t: 0          // timeline, 0 to 1
+    property SoundManager soundManager: null
     signal finished()
 
     function clamp(v) { return Math.max(0, Math.min(1, v)) }
     function skip() {
         if (!run.running && !fade.running) return
+        if (soundManager)
+            soundManager.play(SoundManager.Click)
         run.stop()
         t = 1
         fade.stop()
         fade.start()
     }
     onTChanged: art.requestPaint()
+    onSoundManagerChanged: if (soundManager) soundManager.playStartupOnce()
+    Component.onCompleted: if (soundManager) soundManager.playStartupOnce()
 
     NumberAnimation {
         id: run

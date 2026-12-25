@@ -3,94 +3,550 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import SmartHomeHouse
+import "../common"
 
-// Right-hand drawer for the whole smart-home application.
-// All operations are kept inside this panel; its bottom row owns the room and
-// whole-house light switches that were previously floating over the 3D scene.
+// Right-hand "control cockpit" drawer for the whole smart-home application.
+// All device, scene, log, room-management and storage operations live inside
+// this panel. Exposes drawerVisualOffset so Main.qml keeps the 3D/2D view and
+// bottom room pills unobstructed as the drawer slides in and out.
 Item {
     id: root
     anchors.fill: parent
-    property var backend: null
-    property string currentRoom: ""
-    property string message: ""
-    readonly property bool hasCurrentRoom: backend !== null && currentRoom !== ""
-        && backend.rooms.some(room => room.name === currentRoom)
 
-    function run(error) {
-        message = error || "✓ 操作成功"
-        hide.restart()
+    property var backend: null
+    property SoundManager soundManager: null
+    property string currentRoom: ""
+
+    readonly property bool drawerOpen: drawer.opened
+    readonly property real drawerWidth: Math.min(Theme.drawerWidth, Math.max(Theme.drawerMinWidth, width * 0.42))
+    readonly property real drawerVisualOffset: drawer.width * drawer.position
+
+    readonly property var rooms: backend ? backend.rooms : []
+    readonly property var devices: backend ? backend.devices : []
+    readonly property var scenes: backend ? backend.scenes : []
+
+    readonly property bool hasCurrentRoom: currentRoom !== ""
+        && rooms.some(room => room.name === currentRoom)
+    readonly property int activeDeviceCount: devices.filter(d => d.on).length
+    readonly property int totalDeviceCount: devices.length
+    readonly property int offlineDeviceCount: devices.filter(d => !d.online).length
+
+    readonly property string primaryTemperatureText: {
+        let candidate = null
+        if (currentRoom !== "")
+            candidate = devices.find(d => d.room === currentRoom && d.type === "Sensor")
+        if (!candidate)
+            candidate = devices.find(d => d.type === "Sensor")
+        if (!candidate)
+            return "--"
+        const readingProp = candidate.props.find(p => p.key === "reading")
+        if (!readingProp)
+            return "--"
+        return Number(readingProp.value).toFixed(1) + "°C"
+    }
+
+    readonly property string primaryTemperatureLabel: {
+        if (currentRoom !== "" && devices.some(d => d.room === currentRoom && d.type === "Sensor"))
+            return currentRoom + "室温"
+        const firstSensor = devices.find(d => d.type === "Sensor")
+        return firstSensor ? firstSensor.room + "室温" : "室温"
+    }
+
+    property int animatedActiveCount: activeDeviceCount
+    Behavior on animatedActiveCount {
+        NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic }
+    }
+
+    // Toast & Undo state
+    property string toastMessage: ""
+    property string toastKind: "success"   // "success" | "error" | "undo"
+    property var undoSnapshot: []          // [{ id, on }]
+    property real undoProgress: 0
+
+    signal roomRequested(string roomName)
+
+    function showToast(message, kind) {
+        toastMessage = message
+        toastKind = kind
+        if (kind === "undo") {
+            toastTimer.stop()
+            undoProgress = 1
+            undoAnim.restart()
+        } else {
+            undoAnim.stop()
+            undoProgress = 0
+            toastTimer.interval = kind === "error" ? 4200 : 2500
+            toastTimer.restart()
+        }
+    }
+
+    function run(error, successSound, customSuccessMessage) {
+        if (error) {
+            showToast(error, "error")
+            if (soundManager)
+                soundManager.play(SoundManager.Error)
+            return
+        }
+        showToast(customSuccessMessage || "操作已完成", "success")
+        if (successSound !== undefined && soundManager)
+            soundManager.play(successSound)
+    }
+
+    function snapshotDevices(predicate) {
+        const snap = []
+        for (let i = 0; i < devices.length; ++i) {
+            const dev = devices[i]
+            if (predicate(dev))
+                snap.push({ id: dev.id, on: dev.on })
+        }
+        return snap
+    }
+
+    function turnAllPowerWithUndo(powered) {
+        if (!backend)
+            return
+        if (powered) {
+            run(backend.setAllPower(true), SoundManager.SwitchOn, "已开启全屋设备")
+            return
+        }
+        const snap = snapshotDevices(d => d.on)
+        const error = backend.setAllPower(false)
+        if (error) {
+            run(error)
+            return
+        }
+        if (soundManager)
+            soundManager.play(SoundManager.SwitchOff)
+        if (snap.length > 0) {
+            undoSnapshot = snap
+            showToast("已关闭全屋 " + snap.length + " 台设备", "undo")
+        } else {
+            showToast("当前没有开启的设备", "success")
+        }
+    }
+
+    function toggleCurrentRoomLightWithUndo() {
+        if (!backend || !hasCurrentRoom)
+            return
+        const roomName = currentRoom
+        const wasLit = backend.roomLit(roomName)
+        const snap = wasLit
+            ? snapshotDevices(d => d.room === roomName && d.type === "Light" && d.on)
+            : []
+        const error = backend.toggleRoomLight(roomName)
+        if (error) {
+            run(error)
+            return
+        }
+        const nowLit = backend.roomLit(roomName)
+        if (soundManager)
+            soundManager.play(nowLit ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+        if (wasLit && !nowLit && snap.length > 0) {
+            undoSnapshot = snap
+            showToast("已关闭 " + roomName + " 灯光", "undo")
+        } else {
+            showToast(roomName + (nowLit ? " 已开灯" : " 已关灯"), "success")
+        }
+    }
+
+    function executeUndo() {
+        if (!backend || undoSnapshot.length === 0)
+            return
+        let firstError = ""
+        for (let i = 0; i < undoSnapshot.length; ++i) {
+            const item = undoSnapshot[i]
+            const err = backend.setPower(item.id, item.on)
+            if (err && !firstError)
+                firstError = err
+        }
+        undoSnapshot = []
+        undoAnim.stop()
+        undoProgress = 0
+        if (firstError)
+            run(firstError)
+        else
+            run("", SoundManager.Success, "已撤销上一次批量操作")
+    }
+
+    function openDrawer(tabIndex) {
+        if (tabIndex !== undefined)
+            tabBar.currentIndex = tabIndex
+        drawer.open()
+    }
+
+    onCurrentRoomChanged: {
+        // Keep room chip scrolled into view whenever 3D view changes room.
+        if (roomChipsFlick.width <= 0)
+            return
+        Qt.callLater(() => {
+            if (root.currentRoom === "")
+                roomChipsFlick.contentX = 0
+        })
     }
 
     Timer {
-        id: hide
+        id: toastTimer
         interval: 2500
-        onTriggered: root.message = ""
+        onTriggered: {
+            if (root.toastKind !== "undo")
+                root.toastMessage = ""
+        }
     }
 
-    Button {
+    NumberAnimation {
+        id: undoAnim
+        target: root
+        property: "undoProgress"
+        from: 1
+        to: 0
+        duration: 5000
+        onFinished: {
+            if (root.toastKind === "undo") {
+                root.undoSnapshot = []
+                root.toastMessage = ""
+            }
+        }
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: drawer.opened
+        onActivated: drawer.close()
+    }
+
+    // Floating trigger pill when drawer is closed
+    CockpitButton {
+        id: openTrigger
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: 20
-        text: "☰ 控制面板"
+        anchors.margins: Theme.space4
+        visible: drawer.position < 0.05
+        opacity: visible ? 1 : 0
+        iconPath: Icons.menu
+        text: "控制面板"
+        tooltipText: "打开控制面板 (Esc 关闭)"
+        accentColor: Theme.accentCool
+        textColor: Theme.textPrimary
+        buttonRadius: Theme.radiusPill
         onClicked: drawer.open()
+
+        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
     }
 
     Drawer {
         id: drawer
         edge: Qt.RightEdge
-        width: 430
+        width: root.drawerWidth
         height: root.height
         modal: false
         dim: false
+        interactive: true
         closePolicy: Popup.CloseOnEscape
         padding: 0
 
-        palette.window: "#211a15"
-        palette.windowText: "#f3e9d8"
-        palette.base: "#30271f"
-        palette.text: "#f3e9d8"
-        palette.button: "#43362a"
-        palette.buttonText: "#f3e9d8"
-        palette.highlight: "#c8994a"
-        palette.highlightedText: "#1b140f"
-        palette.placeholderText: "#9d8f7c"
-        palette.mid: "#6b5a47"
-        palette.midlight: "#57483a"
-        palette.dark: "#17120e"
+        enter: Transition {
+            NumberAnimation { property: "position"; to: 1.0; duration: Theme.animDrawer; easing.type: Easing.OutCubic }
+        }
+        exit: Transition {
+            NumberAnimation { property: "position"; to: 0.0; duration: Theme.animDrawer; easing.type: Easing.OutCubic }
+        }
+
+        onAboutToShow: if (root.soundManager) root.soundManager.play(SoundManager.DrawerOpen)
+        onAboutToHide: if (root.soundManager) root.soundManager.play(SoundManager.DrawerClose)
+
+        background: Rectangle {
+            color: Theme.panelBg
+            border.width: 0
+
+            // Left crisp hairline border separating cockpit from 3D viewport
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: 1
+                color: Theme.borderSubtle
+            }
+        }
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 16
-            spacing: 8
+            spacing: 0
 
-            RowLayout {
+            // ── Header + KPI Summary + Scenes + Room Chips ──────────────────
+            ColumnLayout {
                 Layout.fillWidth: true
-                Label {
+                Layout.leftMargin: Theme.space4
+                Layout.rightMargin: Theme.space4
+                Layout.topMargin: Theme.space3
+                Layout.bottomMargin: Theme.space2
+                spacing: Theme.space3
+
+                // Title bar
+                RowLayout {
                     Layout.fillWidth: true
-                    text: "控制面板"
-                    font.bold: true
-                    font.pixelSize: 22
-                }
-                Button {
-                    text: "✕"
-                    onClicked: drawer.close()
-                }
-            }
+                    spacing: Theme.space2
 
-            TabBar {
-                id: tabs
-                Layout.fillWidth: true
-                Repeater {
-                    model: ["设备", "房间", "场景", "日志", "存储"]
-                    TabButton {
-                        required property string modelData
-                        text: modelData
+                    Rectangle {
+                        Layout.preferredWidth: 10
+                        Layout.preferredHeight: 10
+                        radius: 5
+                        color: root.offlineDeviceCount > 0 ? Theme.accentAlarm : Theme.accentSafe
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "SmartHome 驾驶舱"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontTitle
+                        font.weight: Font.DemiBold
+                        color: Theme.textPrimary
+                        elide: Text.ElideRight
+                        textFormat: Text.PlainText
+                    }
+
+                    CockpitButton {
+                        id: quickMuteButton
+                        variant: "ghost"
+                        iconPath: root.soundManager && root.soundManager.muted ? Icons.volumeOff : Icons.volumeOn
+                        accentColor: root.soundManager && root.soundManager.muted ? Theme.accentAlarm : Theme.accentCool
+                        textColor: root.soundManager && root.soundManager.muted ? Theme.alarmText : Theme.textSecondary
+                        tooltipText: root.soundManager && root.soundManager.muted ? "取消静音" : "静音"
+                        enabled: root.soundManager !== null
+                        onClicked: {
+                            if (!root.soundManager)
+                                return
+                            const nextMuted = !root.soundManager.muted
+                            root.soundManager.setMuted(nextMuted)
+                            if (!nextMuted)
+                                root.soundManager.play(SoundManager.Click)
+                        }
+                    }
+
+                    CockpitButton {
+                        id: closeButton
+                        variant: "ghost"
+                        iconPath: Icons.close
+                        textColor: Theme.textSecondary
+                        tooltipText: "收起控制面板 (Esc)"
+                        onClicked: drawer.close()
+                    }
+                }
+
+                // 1. Home summary strip (real backend metrics only)
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
+
+                    // Active devices
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 60
+                        radius: Theme.radiusControl
+                        color: Theme.cardBg
+                        border.width: 1
+                        border.color: root.activeDeviceCount > 0
+                            ? Theme.withAlpha(Theme.accentLight, 0.35) : Theme.borderSubtle
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: Theme.space2
+                            spacing: 0
+
+                            Text {
+                                text: root.animatedActiveCount + " / " + root.totalDeviceCount
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontTitle
+                                font.weight: Font.Bold
+                                font.features: ({ "tnum": 1 })
+                                color: root.activeDeviceCount > 0 ? Theme.accentLight : Theme.textPrimary
+                                textFormat: Text.PlainText
+                            }
+                            Text {
+                                text: "开启中"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontCaption
+                                color: Theme.textSecondary
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
+
+                    // Indoor temperature from real sensor
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 60
+                        radius: Theme.radiusControl
+                        color: Theme.cardBg
+                        border.width: 1
+                        border.color: Theme.borderSubtle
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: Theme.space2
+                            spacing: 0
+
+                            Text {
+                                text: root.primaryTemperatureText
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontTitle
+                                font.weight: Font.Bold
+                                font.features: ({ "tnum": 1 })
+                                color: Theme.accentCool
+                                textFormat: Text.PlainText
+                            }
+                            Text {
+                                text: root.primaryTemperatureLabel
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontCaption
+                                color: Theme.textSecondary
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
+
+                    // Offline / alert status
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 60
+                        radius: Theme.radiusControl
+                        color: root.offlineDeviceCount > 0 ? Theme.tintAlarm : Theme.cardBg
+                        border.width: 1
+                        border.color: root.offlineDeviceCount > 0
+                            ? Theme.withAlpha(Theme.accentAlarm, 0.5) : Theme.borderSubtle
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: Theme.space2
+                            spacing: 0
+
+                            Text {
+                                text: root.offlineDeviceCount > 0 ? root.offlineDeviceCount + " 离线" : "正常"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontTitle
+                                font.weight: Font.Bold
+                                color: root.offlineDeviceCount > 0 ? Theme.alarmText : Theme.accentSafe
+                                textFormat: Text.PlainText
+                            }
+                            Text {
+                                text: "设备状态"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontCaption
+                                color: Theme.textSecondary
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
+                }
+
+                // 2. One-tap scene buttons (always visible on Devices tab or compact strip)
+                Flickable {
+                    visible: tabBar.currentIndex === 0
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Theme.hitTarget
+                    contentWidth: sceneChipRow.implicitWidth
+                    contentHeight: Theme.hitTarget
+                    clip: true
+                    flickableDirection: Flickable.HorizontalFlick
+
+                    Row {
+                        id: sceneChipRow
+                        spacing: Theme.space2
+                        height: Theme.hitTarget
+
+                        Repeater {
+                            model: root.scenes
+                            delegate: CockpitButton {
+                                id: sceneChip
+                                required property var modelData
+                                variant: "secondary"
+                                iconPath: Icons.forSceneName(modelData.name)
+                                iconSize: 15
+                                text: modelData.name
+                                enabled: modelData.enabled
+                                accentColor: Theme.accentLight
+                                tooltipText: modelData.enabled
+                                    ? ("一键执行「" + modelData.name + "」场景（" + modelData.actions.length + " 个动作）")
+                                    : ("「" + modelData.name + "」场景已禁用")
+                                onClicked: {
+                                    if (!root.backend)
+                                        return
+                                    const err = root.backend.runScene(sceneChip.modelData.name)
+                                    root.run(err, SoundManager.SceneActivate, "已执行场景「" + sceneChip.modelData.name + "」")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 3. Room chips synced bidirectionally with 3D view
+                RowLayout {
+                    visible: tabBar.currentIndex === 0
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
+
+                    Flickable {
+                        id: roomChipsFlick
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Theme.hitTarget
+                        contentWidth: roomChipRow.implicitWidth
+                        contentHeight: Theme.hitTarget
+                        clip: true
+                        flickableDirection: Flickable.HorizontalFlick
+
+                        Row {
+                            id: roomChipRow
+                            spacing: Theme.space2
+                            height: Theme.hitTarget
+
+                            CockpitButton {
+                                variant: "chip"
+                                text: "全屋"
+                                active: root.currentRoom === ""
+                                accentColor: Theme.accentCool
+                                tooltipText: "显示全部房间设备"
+                                onClicked: {
+                                    if (root.soundManager)
+                                        root.soundManager.play(SoundManager.Click)
+                                    root.roomRequested("")
+                                }
+                            }
+
+                            Repeater {
+                                model: root.rooms
+                                delegate: CockpitButton {
+                                    id: rChip
+                                    required property var modelData
+                                    readonly property int litCount: modelData.devices.filter(d => d.on).length
+                                    variant: "chip"
+                                    text: modelData.name + (litCount > 0 ? " · " + litCount : "")
+                                    active: root.currentRoom === modelData.name
+                                    accentColor: Theme.accentCool
+                                    tooltipText: modelData.name + "（" + litCount + "/" + modelData.devices.length + " 开启）"
+                                    onClicked: {
+                                        if (root.soundManager)
+                                            root.soundManager.play(SoundManager.Click)
+                                        root.roomRequested(rChip.modelData.name)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
 
+            // Hairline divider
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theme.borderSubtle
+            }
+
+            // ── Main Content Stack (4 Tabs) ─────────────────────────────────
             StackLayout {
-                currentIndex: tabs.currentIndex
+                currentIndex: tabBar.currentIndex
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
@@ -98,57 +554,223 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     backend: root.backend
-                    onResult: (error) => root.run(error)
+                    soundManager: root.soundManager
+                    selectedRoom: root.currentRoom
+                    onResult: (error, msg) => root.run(error, undefined, msg)
+                    onClearRoomFilter: root.roomRequested("")
                 }
-                RoomPage {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    backend: root.backend
-                    onResult: (error) => root.run(error)
-                }
+
                 ScenePage {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     backend: root.backend
-                    onResult: (error) => root.run(error)
+                    soundManager: root.soundManager
+                    onResult: (error, msg) => root.run(error, undefined, msg)
                 }
+
                 LogPage {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     backend: root.backend
                 }
-                StoragePage {
+
+                SettingsPage {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     backend: root.backend
-                    onResult: (error) => root.run(error)
+                    soundManager: root.soundManager
+                    onResult: (error, msg) => root.run(error, undefined, msg)
                 }
             }
 
-            Label {
+            // ── Toast / Undo Banner ─────────────────────────────────────────
+            Rectangle {
+                visible: root.toastMessage !== ""
                 Layout.fillWidth: true
-                text: root.message
-                color: "#e3b765"
-                wrapMode: Text.Wrap
-                textFormat: Text.PlainText
+                Layout.leftMargin: Theme.space4
+                Layout.rightMargin: Theme.space4
+                Layout.topMargin: Theme.space2
+                implicitHeight: Math.max(44, toastRow.implicitHeight + Theme.space2 * 2)
+                radius: Theme.radiusControl
+                clip: true
+                color: root.toastKind === "error" ? Theme.tintAlarm
+                    : (root.toastKind === "undo" ? Theme.elevatedBg : Theme.tintSafe)
+                border.width: 1
+                border.color: root.toastKind === "error" ? Theme.accentAlarm
+                    : (root.toastKind === "undo" ? Theme.accentLight : Theme.accentSafe)
+
+                RowLayout {
+                    id: toastRow
+                    anchors.fill: parent
+                    anchors.leftMargin: Theme.space3
+                    anchors.rightMargin: Theme.space2
+                    spacing: Theme.space2
+
+                    SvgIcon {
+                        pathData: root.toastKind === "error" ? Icons.errorCircle
+                            : (root.toastKind === "undo" ? Icons.undo : Icons.check)
+                        size: 18
+                        color: root.toastKind === "error" ? Theme.alarmText
+                            : (root.toastKind === "undo" ? Theme.accentLight : Theme.accentSafe)
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.toastMessage
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        font.weight: Font.Medium
+                        color: root.toastKind === "error" ? Theme.alarmText : Theme.textPrimary
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                    }
+
+                    CockpitButton {
+                        visible: root.toastKind === "undo"
+                        variant: "primary"
+                        accentColor: Theme.accentLight
+                        text: "撤销"
+                        implicitHeight: Theme.hitTarget
+                        tooltipText: "恢复上一次批量操作前的设备状态"
+                        onClicked: root.executeUndo()
+                    }
+
+                    CockpitButton {
+                        variant: "ghost"
+                        iconPath: Icons.close
+                        iconSize: 14
+                        textColor: Theme.textSecondary
+                        tooltipText: "关闭提示"
+                        onClicked: {
+                            root.toastMessage = ""
+                            root.undoSnapshot = []
+                            undoAnim.stop()
+                        }
+                    }
+                }
+
+                // Undo countdown bar
+                Rectangle {
+                    visible: root.toastKind === "undo"
+                    anchors.left: parent.left
+                    anchors.bottom: parent.bottom
+                    height: 3
+                    width: parent.width * root.undoProgress
+                    color: Theme.accentLight
+                }
             }
 
+            // ── Quick Bottom Actions (Room light toggle + All On/Off) ───────
             RowLayout {
                 Layout.fillWidth: true
+                Layout.leftMargin: Theme.space4
+                Layout.rightMargin: Theme.space4
+                Layout.topMargin: Theme.space2
+                Layout.bottomMargin: Theme.space2
+                spacing: Theme.space2
 
-                Button {
+                CockpitButton {
                     Layout.fillWidth: true
                     enabled: root.hasCurrentRoom
-                    text: root.hasCurrentRoom ? root.currentRoom + " 开/关灯" : "先选择房间"
-                    onClicked: root.run(root.backend.toggleRoomLight(root.currentRoom))
+                    iconPath: Icons.light
+                    accentColor: Theme.accentLight
+                    text: root.hasCurrentRoom ? root.currentRoom + " 灯" : "未选房间"
+                    tooltipText: root.hasCurrentRoom
+                        ? ("一键切换 " + root.currentRoom + " 的灯光开关")
+                        : "请先在视图或上方选择房间"
+                    onClicked: root.toggleCurrentRoomLightWithUndo()
                 }
-                Button {
-                    text: "全屋开启"
-                    onClicked: root.run(root.backend.setAllPower(true))
+
+                CockpitButton {
+                    variant: "secondary"
+                    iconPath: Icons.power
+                    accentColor: Theme.accentSafe
+                    text: "全屋开"
+                    tooltipText: "开启所有在线设备"
+                    onClicked: root.turnAllPowerWithUndo(true)
                 }
-                Button {
-                    text: "全屋关闭"
-                    onClicked: root.run(root.backend.setAllPower(false))
+
+                CockpitButton {
+                    variant: "danger"
+                    iconPath: Icons.power
+                    text: "全屋关"
+                    tooltipText: "关闭所有设备（提供 5 秒撤销）"
+                    onClicked: root.turnAllPowerWithUndo(false)
+                }
+            }
+
+            // Hairline divider above tab bar
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theme.borderSubtle
+            }
+
+            // ── Bottom Tab Bar (Max 4 tabs: 设备 / 场景 / 日志 / 设置) ──────
+            TabBar {
+                id: tabBar
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.tabBarHeight
+                background: Rectangle {
+                    color: Theme.panelSolid
+                }
+
+                Repeater {
+                    model: [
+                        { label: "设备", icon: Icons.tabDevices },
+                        { label: "场景", icon: Icons.tabScenes },
+                        { label: "日志", icon: Icons.tabLogs },
+                        { label: "设置", icon: Icons.tabSettings }
+                    ]
+                    delegate: TabButton {
+                        id: tabBtn
+                        required property var modelData
+                        required property int index
+                        height: Theme.tabBarHeight
+                        hoverEnabled: true
+                        focusPolicy: Qt.StrongFocus
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 450
+                        ToolTip.text: modelData.label
+
+                        onClicked: if (root.soundManager) root.soundManager.play(SoundManager.Click)
+
+                        background: Rectangle {
+                            color: tabBtn.hovered ? Theme.withAlpha(Theme.hoverBg, 0.6) : "transparent"
+
+                            Rectangle {
+                                visible: tabBtn.checked
+                                anchors.top: parent.top
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: 32
+                                height: 3
+                                radius: 2
+                                color: Theme.accentCool
+                            }
+                        }
+
+                        contentItem: Column {
+                            anchors.centerIn: parent
+                            spacing: 2
+
+                            SvgIcon {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                pathData: tabBtn.modelData.icon
+                                size: 20
+                                color: tabBtn.checked ? Theme.accentCool : Theme.textSecondary
+                            }
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: tabBtn.modelData.label
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontCaption
+                                font.weight: tabBtn.checked ? Font.DemiBold : Font.Normal
+                                color: tabBtn.checked ? Theme.accentCool : Theme.textSecondary
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
                 }
             }
         }

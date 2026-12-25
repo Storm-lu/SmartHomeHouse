@@ -1,14 +1,41 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import SmartHomeHouse
 
+// Real-data statistics, room active-device bar comparison chart and operation logs.
 ScrollView {
     id: page
     property var backend: null
     property string statisticsText: ""
 
+    readonly property var rooms: backend ? backend.rooms : []
+    readonly property var devices: backend ? backend.devices : []
+    readonly property var logs: backend ? backend.logs : []
+    readonly property int activeCount: devices.filter(d => d.on).length
+    readonly property int totalCount: devices.length
+    readonly property int totalSceneRuns: {
+        if (!backend)
+            return 0
+        let sum = 0
+        for (let i = 0; i < backend.scenes.length; ++i)
+            sum += backend.scenes[i].runs
+        return sum
+    }
+    readonly property int maxRoomDevices: {
+        let maxVal = 1
+        for (let i = 0; i < rooms.length; ++i) {
+            if (rooms[i].devices.length > maxVal)
+                maxVal = rooms[i].devices.length
+        }
+        return maxVal
+    }
+
     contentWidth: availableWidth
     clip: true
+    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
     function refreshStatistics() {
         page.statisticsText = page.backend ? page.backend.statistics() : ""
@@ -25,34 +52,256 @@ ScrollView {
 
     ColumnLayout {
         width: page.availableWidth
-        spacing: 8
+        spacing: Theme.space3
 
-        Label {
-            text: "统计"
-            font.bold: true
-            font.pixelSize: 16
-            color: "#e3b765"
-        }
-        Label {
+        Item { Layout.preferredHeight: Theme.space1 }
+
+        // Real KPI summary cards
+        RowLayout {
             Layout.fillWidth: true
-            text: page.statisticsText
-            wrapMode: Text.Wrap
-            textFormat: Text.PlainText
+            Layout.leftMargin: Theme.space4
+            Layout.rightMargin: Theme.space4
+            spacing: Theme.space2
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 68
+                radius: Theme.radiusControl
+                color: Theme.cardBg
+                border.width: 1
+                border.color: Theme.borderSubtle
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    spacing: 2
+
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: page.activeCount + " / " + page.totalCount
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontTitle
+                        font.weight: Font.Bold
+                        font.features: ({ "tnum": 1 })
+                        color: Theme.accentLight
+                        textFormat: Text.PlainText
+                    }
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "开启 / 总设备"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        color: Theme.textSecondary
+                        textFormat: Text.PlainText
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 68
+                radius: Theme.radiusControl
+                color: Theme.cardBg
+                border.width: 1
+                border.color: Theme.borderSubtle
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    spacing: 2
+
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: String(page.totalSceneRuns)
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontTitle
+                        font.weight: Font.Bold
+                        font.features: ({ "tnum": 1 })
+                        color: Theme.accentCool
+                        textFormat: Text.PlainText
+                    }
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "场景执行次数"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        color: Theme.textSecondary
+                        textFormat: Text.PlainText
+                    }
+                }
+            }
         }
 
-        Label {
-            Layout.topMargin: 8
-            text: "操作日志"
-            font.bold: true
-            font.pixelSize: 16
-            color: "#e3b765"
-        }
-        Label {
+        // Real bar comparison chart: active devices by room
+        Rectangle {
             Layout.fillWidth: true
-            text: page.backend ? page.backend.logs.slice(0, 100).join("\n") : ""
-            wrapMode: Text.Wrap
-            textFormat: Text.PlainText
-            font.pixelSize: 12
+            Layout.leftMargin: Theme.space4
+            Layout.rightMargin: Theme.space4
+            implicitHeight: chartCol.implicitHeight + Theme.space4 * 2
+            radius: Theme.radiusCard
+            color: Theme.cardBg
+            border.width: 1
+            border.color: Theme.borderSubtle
+
+            ColumnLayout {
+                id: chartCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theme.space4
+                spacing: Theme.space2
+
+                Text {
+                    text: "各房间开启设备对比"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSection
+                    font.weight: Font.DemiBold
+                    color: Theme.textPrimary
+                    textFormat: Text.PlainText
+                }
+
+                Repeater {
+                    model: page.rooms
+                    delegate: RowLayout {
+                        id: barRow
+                        required property var modelData
+                        readonly property int active: modelData.devices.filter(d => d.on).length
+                        readonly property int total: modelData.devices.length
+
+                        Layout.fillWidth: true
+                        spacing: Theme.space2
+
+                        Text {
+                            Layout.preferredWidth: 56
+                            text: barRow.modelData.name
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontCaption
+                            color: Theme.textSecondary
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 12
+                            radius: 6
+                            color: Theme.inputBg
+
+                            // Room capacity bar
+                            Rectangle {
+                                width: parent.width * (barRow.total / page.maxRoomDevices)
+                                height: parent.height
+                                radius: 6
+                                color: Theme.withAlpha(Theme.borderStrong, 0.5)
+                            }
+
+                            // Active device bar
+                            Rectangle {
+                                width: barRow.total > 0
+                                    ? parent.width * (barRow.active / page.maxRoomDevices)
+                                    : 0
+                                height: parent.height
+                                radius: 6
+                                color: barRow.active > 0 ? Theme.accentCool : Theme.inactive
+
+                                Behavior on width {
+                                    NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic }
+                                }
+                            }
+                        }
+
+                        Text {
+                            Layout.preferredWidth: 42
+                            horizontalAlignment: Text.AlignRight
+                            text: barRow.active + "/" + barRow.total
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontCaption
+                            font.features: ({ "tnum": 1 })
+                            color: barRow.active > 0 ? Theme.textPrimary : Theme.textSecondary
+                            textFormat: Text.PlainText
+                        }
+                    }
+                }
+            }
         }
+
+        // Operation log feed
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.space4
+            Layout.rightMargin: Theme.space4
+            implicitHeight: logCol.implicitHeight + Theme.space4 * 2
+            radius: Theme.radiusCard
+            color: Theme.cardBg
+            border.width: 1
+            border.color: Theme.borderSubtle
+
+            ColumnLayout {
+                id: logCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theme.space4
+                spacing: Theme.space2
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        Layout.fillWidth: true
+                        text: "操作日志"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSection
+                        font.weight: Font.DemiBold
+                        color: Theme.textPrimary
+                        textFormat: Text.PlainText
+                    }
+                    Text {
+                        text: "最近 " + Math.min(100, page.logs.length) + " 条"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        color: Theme.textSecondary
+                        textFormat: Text.PlainText
+                    }
+                }
+
+                Text {
+                    visible: page.logs.length === 0
+                    text: "暂无操作记录"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaption
+                    color: Theme.textSecondary
+                    textFormat: Text.PlainText
+                }
+
+                Repeater {
+                    model: page.logs.slice(0, 100)
+                    delegate: Rectangle {
+                        id: entryBox
+                        required property string modelData
+                        readonly property bool isError: modelData.indexOf("错误") >= 0
+
+                        Layout.fillWidth: true
+                        implicitHeight: entryText.implicitHeight + Theme.space2 * 2
+                        radius: Theme.space2
+                        color: isError ? Theme.tintAlarm : Theme.inputBg
+
+                        Text {
+                            id: entryText
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.leftMargin: Theme.space2
+                            anchors.rightMargin: Theme.space2
+                            text: entryBox.modelData
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontCaption
+                            color: entryBox.isError ? Theme.alarmText : Theme.textPrimary
+                            wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
+                        }
+                    }
+                }
+            }
+        }
+
+        Item { Layout.preferredHeight: Theme.space2 }
     }
 }

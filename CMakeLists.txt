@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 project(SmartHomeHouse LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Quick3D QuickControls2)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Quick3D QuickControls2 Multimedia)
 qt_standard_project_setup(REQUIRES 6.5)
 
 set(SMART_HOME_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
@@ -44,7 +44,9 @@ endif()
 qt_add_executable(SmartHomeHouse
 	${CMAKE_CURRENT_SOURCE_DIR}/app/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h)
+	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h
+	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.h)
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(
@@ -53,6 +55,38 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/qml/house.js PROPERTIES QT_RESOURCE_ALIAS house.js)
 
 set(SMART_HOME_QML_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+
+set(SMART_HOME_THEME_DIR ${SMART_HOME_QML_ROOT}/theme)
+set_source_files_properties(
+	${SMART_HOME_THEME_DIR}/Theme.qml PROPERTIES
+		QT_RESOURCE_ALIAS "theme/Theme.qml"
+		QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(
+	${SMART_HOME_THEME_DIR}/Icons.qml PROPERTIES
+		QT_RESOURCE_ALIAS "theme/Icons.qml"
+		QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(
+	${SMART_HOME_THEME_DIR}/SvgIcon.qml PROPERTIES
+		QT_RESOURCE_ALIAS "theme/SvgIcon.qml")
+set(SMART_HOME_THEME_QML_SOURCES
+	${SMART_HOME_THEME_DIR}/Theme.qml
+	${SMART_HOME_THEME_DIR}/Icons.qml
+	${SMART_HOME_THEME_DIR}/SvgIcon.qml)
+
+set(SMART_HOME_COMMON_DIR ${SMART_HOME_QML_ROOT}/components/common)
+set(SMART_HOME_COMMON_QML_FILES
+	CockpitButton.qml
+	CockpitSwitch.qml
+	CockpitField.qml
+	CockpitCombo.qml
+	CockpitSlider.qml)
+set(SMART_HOME_COMMON_QML_SOURCES)
+foreach(qml_file IN LISTS SMART_HOME_COMMON_QML_FILES)
+	set(qml_path ${SMART_HOME_COMMON_DIR}/${qml_file})
+	set_source_files_properties(${qml_path} PROPERTIES QT_RESOURCE_ALIAS "components/common/${qml_file}")
+	list(APPEND SMART_HOME_COMMON_QML_SOURCES ${qml_path})
+endforeach()
+
 set(SMART_HOME_PANEL_DIR ${SMART_HOME_QML_ROOT}/components/controlpanel)
 set(SMART_HOME_PANEL_QML_FILES
 	ControlPanel.qml
@@ -60,7 +94,8 @@ set(SMART_HOME_PANEL_QML_FILES
 	RoomPage.qml
 	ScenePage.qml
 	LogPage.qml
-	StoragePage.qml)
+	StoragePage.qml
+	SettingsPage.qml)
 set(SMART_HOME_PANEL_QML_SOURCES)
 foreach(qml_file IN LISTS SMART_HOME_PANEL_QML_FILES)
 	set(qml_path ${SMART_HOME_PANEL_DIR}/${qml_file})
@@ -69,12 +104,18 @@ foreach(qml_file IN LISTS SMART_HOME_PANEL_QML_FILES)
 endforeach()
 
 qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
+	SOURCES
+		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.cpp
 	QML_FILES
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/Main.qml
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/Splash.qml
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/house.js
+		${SMART_HOME_THEME_QML_SOURCES}
+		${SMART_HOME_COMMON_QML_SOURCES}
 		${SMART_HOME_PANEL_QML_SOURCES})
-target_link_libraries(SmartHomeHouse PRIVATE smarthome_core Qt6::Quick Qt6::Quick3D Qt6::QuickControls2)
+target_include_directories(SmartHomeHouse PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/audio)
+target_link_libraries(SmartHomeHouse PRIVATE smarthome_core Qt6::Quick Qt6::Quick3D Qt6::QuickControls2 Qt6::Multimedia)
 
 option(SMART_HOME_BUILD_TESTS "Build SmartHomeHouse controller tests" OFF)
 if(SMART_HOME_BUILD_TESTS)

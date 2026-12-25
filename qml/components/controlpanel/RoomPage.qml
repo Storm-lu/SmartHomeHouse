@@ -1,128 +1,255 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import SmartHomeHouse
+import "../common"
 
-ScrollView {
+// Room management view (embedded in Settings -> 空间管理).
+// Includes inline confirmation guard before removing a room and its devices.
+ColumnLayout {
     id: page
     property var backend: null
+    property SoundManager soundManager: null
     property string report: ""
+    property string pendingDeleteRoom: ""
 
-    signal result(string error)
+    signal result(string error, string message)
 
-    contentWidth: availableWidth
-    clip: true
+    spacing: Theme.space3
+
+    function finish(error, okSound, okMessage) {
+        if (soundManager) {
+            if (error)
+                soundManager.play(SoundManager.Error)
+            else if (okSound !== undefined)
+                soundManager.play(okSound)
+        }
+        page.result(error, okMessage || "")
+    }
 
     function addRoomFromForm() {
-        const error = page.backend.addRoom(roomName.text)
-        if (!error)
-            roomName.text = ""
-        page.result(error)
+        const name = roomNameField.text.trim()
+        const error = page.backend.addRoom(name)
+        if (!error) {
+            roomNameField.text = ""
+            page.finish("", SoundManager.Success, "已添加房间「" + name + "」")
+            return
+        }
+        page.finish(error, SoundManager.Success)
     }
 
     Connections {
         target: page.backend
         function onStateChanged() {
-            // A report is a snapshot; do not keep showing it after the model
-            // has changed underneath (for example after a room is removed).
             if (page.report !== "")
                 page.report = ""
+            if (page.pendingDeleteRoom !== ""
+                && !page.backend.rooms.some(r => r.name === page.pendingDeleteRoom))
+                page.pendingDeleteRoom = ""
         }
     }
 
-    ColumnLayout {
-        width: page.availableWidth
-        spacing: 8
+    Repeater {
+        model: page.backend ? page.backend.rooms : []
+        delegate: Rectangle {
+            id: roomCard
+            required property var modelData
+            readonly property int activeCount: modelData.devices.filter(d => d.on).length
+            readonly property int totalCount: modelData.devices.length
+            readonly property bool confirmingDelete: page.pendingDeleteRoom === modelData.name
 
-        Repeater {
-            model: page.backend ? page.backend.rooms : []
-            delegate: Frame {
-                id: roomCard
-                required property var modelData
-                Layout.fillWidth: true
+            Layout.fillWidth: true
+            implicitHeight: roomCol.implicitHeight + Theme.space3 * 2
+            radius: Theme.radiusCard
+            color: Theme.cardBg
+            border.width: 1
+            border.color: confirmingDelete
+                ? Theme.accentAlarm
+                : (activeCount > 0 ? Theme.withAlpha(Theme.accentCool, 0.35) : Theme.borderSubtle)
 
-                readonly property int activeCount: modelData.devices.filter(d => d.on).length
-                readonly property int totalCount: modelData.devices.length
+            ColumnLayout {
+                id: roomCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Theme.space3
+                spacing: Theme.space2
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
 
-                    RowLayout {
+                    SvgIcon {
+                        pathData: Icons.room
+                        size: 18
+                        color: roomCard.activeCount > 0 ? Theme.accentCool : Theme.textSecondary
+                    }
+
+                    Text {
                         Layout.fillWidth: true
-                        spacing: 8
+                        text: roomCard.modelData.name
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSection
+                        font.weight: Font.DemiBold
+                        color: Theme.textPrimary
+                        elide: Text.ElideRight
+                        textFormat: Text.PlainText
+                    }
 
-                        Label {
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            text: roomCard.modelData.name
-                            font.pixelSize: 16
-                            font.bold: true
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                        }
-                        Label {
-                            text: roomCard.activeCount + " / " + roomCard.totalCount + " 开启"
-                            opacity: 0.72
-                            font.pixelSize: 13
+                    Text {
+                        text: roomCard.activeCount + " / " + roomCard.totalCount + " 开启"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        font.features: ({ "tnum": 1 })
+                        color: roomCard.activeCount > 0 ? Theme.accentSafe : Theme.textSecondary
+                        textFormat: Text.PlainText
+                    }
+                }
+
+                // Normal action row
+                RowLayout {
+                    visible: !roomCard.confirmingDelete
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
+
+                    CockpitButton {
+                        Layout.fillWidth: true
+                        text: "全开"
+                        tooltipText: "开启该房间所有设备"
+                        onClicked: page.finish(
+                            page.backend.setRoomPower(roomCard.modelData.name, true),
+                            SoundManager.SwitchOn,
+                            roomCard.modelData.name + " 已全部开启"
+                        )
+                    }
+
+                    CockpitButton {
+                        Layout.fillWidth: true
+                        text: "全关"
+                        tooltipText: "关闭该房间所有设备"
+                        onClicked: page.finish(
+                            page.backend.setRoomPower(roomCard.modelData.name, false),
+                            SoundManager.SwitchOff,
+                            roomCard.modelData.name + " 已全部关闭"
+                        )
+                    }
+
+                    CockpitButton {
+                        Layout.fillWidth: true
+                        text: "查询"
+                        tooltipText: "查看该房间状态摘要"
+                        onClicked: {
+                            page.report = page.backend.describeRoom(roomCard.modelData.name)
+                            if (page.soundManager)
+                                page.soundManager.play(SoundManager.Click)
                         }
                     }
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
+                    CockpitButton {
+                        variant: "danger"
+                        iconPath: Icons.trash
+                        tooltipText: "删除房间（需二次确认）"
+                        onClicked: {
+                            page.pendingDeleteRoom = roomCard.modelData.name
+                            if (page.soundManager)
+                                page.soundManager.play(SoundManager.Click)
+                        }
+                    }
+                }
 
-                        Button {
-                            Layout.fillWidth: true
-                            text: "开"
-                            onClicked: page.result(page.backend.setRoomPower(roomCard.modelData.name, true))
-                        }
-                        Button {
-                            Layout.fillWidth: true
-                            text: "关"
-                            onClicked: page.result(page.backend.setRoomPower(roomCard.modelData.name, false))
-                        }
-                        Button {
-                            Layout.fillWidth: true
-                            text: "查询"
-                            onClicked: page.report = page.backend.describeRoom(roomCard.modelData.name)
-                        }
-                        Button {
-                            Layout.fillWidth: true
-                            text: "删除"
-                            onClicked: page.result(page.backend.removeRoom(roomCard.modelData.name))
+                // Inline delete confirmation guard
+                RowLayout {
+                    visible: roomCard.confirmingDelete
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "删除将移除其内 " + roomCard.totalCount + " 台设备"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        color: Theme.alarmText
+                        elide: Text.ElideRight
+                        textFormat: Text.PlainText
+                    }
+
+                    CockpitButton {
+                        variant: "secondary"
+                        text: "取消"
+                        onClicked: page.pendingDeleteRoom = ""
+                    }
+
+                    CockpitButton {
+                        variant: "danger"
+                        text: "确认删除"
+                        onClicked: {
+                            const target = roomCard.modelData.name
+                            page.pendingDeleteRoom = ""
+                            page.finish(
+                                page.backend.removeRoom(target),
+                                SoundManager.Success,
+                                "已删除房间「" + target + "」"
+                            )
                         }
                     }
                 }
             }
         }
+    }
 
-        RowLayout {
-            Layout.topMargin: 8
+    // Add room row
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.space2
+
+        CockpitField {
+            id: roomNameField
             Layout.fillWidth: true
-
-            TextField {
-                id: roomName
-                Layout.fillWidth: true
-                placeholderText: "新房间名称"
-            }
-            Button {
-                text: "添加房间"
-                onClicked: page.addRoomFromForm()
-            }
+            placeholderText: "新房间名称（例如 书房）"
         }
 
-        Button {
-            Layout.fillWidth: true
-            text: "查询全屋状态"
-            onClicked: page.report = page.backend.describeHome()
+        CockpitButton {
+            variant: "primary"
+            accentColor: Theme.accentCool
+            iconPath: Icons.plus
+            text: "添加"
+            tooltipText: "新增房间"
+            onClicked: page.addRoomFromForm()
         }
+    }
 
-        Label {
-            Layout.fillWidth: true
-            Layout.topMargin: 8
+    CockpitButton {
+        Layout.fillWidth: true
+        iconPath: Icons.info
+        text: "查询全屋状态"
+        tooltipText: "生成按房间分组的当前状态快照"
+        onClicked: {
+            page.report = page.backend.describeHome()
+            if (page.soundManager)
+                page.soundManager.play(SoundManager.Click)
+        }
+    }
+
+    Rectangle {
+        visible: page.report !== ""
+        Layout.fillWidth: true
+        implicitHeight: reportText.implicitHeight + Theme.space3 * 2
+        radius: Theme.radiusControl
+        color: Theme.inputBg
+        border.width: 1
+        border.color: Theme.borderSubtle
+
+        Text {
+            id: reportText
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Theme.space3
             text: page.report
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontCaption
+            color: Theme.textPrimary
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
         }

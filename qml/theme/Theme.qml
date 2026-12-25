@@ -1,0 +1,124 @@
+pragma Singleton
+
+import QtQuick
+
+// Central design token singleton for the dark "control cockpit" theme.
+// All colors, typography, spacing, radii and animation durations live here.
+// Contrast ratios verified against panelBg (#121826), cardBg (#1A2233),
+// elevatedBg (#222C42) and hoverBg (#28344E): readable text >= 4.5:1.
+QtObject {
+    id: theme
+
+    // Surface & border tokens
+    readonly property color panelBg: "#e6121826"          // #121826 @ ~90% opacity
+    readonly property color panelSolid: "#121826"
+    readonly property color cardBg: "#1A2233"
+    readonly property color elevatedBg: "#222C42"
+    readonly property color hoverBg: "#28344E"
+    readonly property color pressedBg: "#2F3D5B"
+    readonly property color inputBg: "#0F1522"
+    readonly property color overlayDim: "#800B0F18"
+    readonly property color borderSubtle: "#2A3650"
+    readonly property color borderStrong: "#3A4A6B"
+    readonly property color inactive: "#5A6782"
+    readonly property color inactiveBg: "#171E2E"
+    readonly property color pillOverlayBg: "#e6121826"
+
+    // Text tokens (WCAG >= 4.5:1 on all dark surfaces)
+    readonly property color textPrimary: "#F2F5FA"
+    readonly property color textSecondary: "#9AA6BF"
+    readonly property color textOnAccent: "#0D1320"
+    readonly property color alarmText: "#FF707E"          // >= 4.65:1 even on hoverBg
+    readonly property color curtainText: "#B1A5FF"        // safe on elevatedBg/hoverBg
+
+    // Semantic accents (color carries meaning: active devices & alerts only)
+    readonly property color accentLight: "#FFB547"
+    readonly property color accentCool: "#3ED6F5"
+    readonly property color accentHeat: "#FF7A45"
+    readonly property color accentCurtain: "#9B8CFF"
+    readonly property color accentSafe: "#34D399"
+    readonly property color accentAlarm: "#FF4D5E"
+    readonly property color accentNeutral: "#9AA6BF"
+
+    // Subtle tinted backgrounds for status pills / banners
+    readonly property color tintLight: "#29FFB547"
+    readonly property color tintCool: "#243ED6F5"
+    readonly property color tintHeat: "#29FF7A45"
+    readonly property color tintCurtain: "#299B8CFF"
+    readonly property color tintSafe: "#2434D399"
+    readonly property color tintAlarm: "#2EFF4D5E"
+
+    // Typography (Windows native; nothing below 13 px)
+    readonly property string fontFamily: "Segoe UI, Microsoft YaHei UI, sans-serif"
+    readonly property int fontReading: 32
+    readonly property int fontTitle: 20
+    readonly property int fontSection: 16
+    readonly property int fontBody: 14
+    readonly property int fontCaption: 13
+
+    // 8 px spacing grid (4 px half-step for tight inline groups)
+    readonly property int space1: 4
+    readonly property int space2: 8
+    readonly property int space3: 12
+    readonly property int space4: 16
+    readonly property int space5: 20
+    readonly property int space6: 24
+
+    // Corner radii
+    readonly property int radiusCard: 16
+    readonly property int radiusControl: 12
+    readonly property int radiusTrack: 4
+    readonly property int radiusPill: 999
+
+    // Sizing & touch target minimums
+    readonly property int drawerWidth: 440
+    readonly property int drawerMinWidth: 360
+    readonly property int hitTarget: 40
+    readonly property int topBarHeight: 52
+    readonly property int tabBarHeight: 56
+
+    // Motion timings (ms)
+    readonly property int animFast: 150
+    readonly property int animExpand: 220
+    readonly property int animDrawer: 280
+    readonly property int animNumber: 260
+    readonly property int animView: 600
+    readonly property int animCamera: 1000
+
+    function withAlpha(col, alpha) {
+        return Qt.rgba(col.r, col.g, col.b, alpha)
+    }
+
+    function accentForDeviceType(deviceType, mode) {
+        if (deviceType === "Light")
+            return accentLight
+        if (deviceType === "AirConditioner")
+            return mode === "制热" ? accentHeat : accentCool
+        if (deviceType === "Curtain")
+            return accentCurtain
+        if (deviceType === "Sensor")
+            return accentSafe
+        if (deviceType === "DoorLock")
+            return accentAlarm
+        return accentCool
+    }
+
+    // Approximate Kelvin (2700K-6500K) to soft RGB tint for bulbs & 3D lights.
+    function lightColorForTemp(kelvin) {
+        const t = Math.max(0, Math.min(1, (kelvin - 2700) / (6500 - 2700)))
+        if (t <= 0.45) {
+            const k = t / 0.45
+            return Qt.rgba(1.0, 0.66 + 0.22 * k, 0.28 + 0.42 * k, 1.0)
+        }
+        const k = (t - 0.45) / 0.55
+        return Qt.rgba(1.0 - 0.16 * k, 0.88 + 0.05 * k, 0.70 + 0.30 * k, 1.0)
+    }
+
+    function lightLabelForTemp(kelvin) {
+        if (kelvin <= 3300)
+            return "暖黄光"
+        if (kelvin <= 4800)
+            return "自然光"
+        return "冷白光"
+    }
+}
