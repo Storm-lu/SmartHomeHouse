@@ -64,6 +64,22 @@ bool Room::addDevice(Device* device)
 	return true;
 }
 
+bool Room::removeDevice(const QString& id)
+{
+	const QString target = id.trimmed();
+	for (int i = 0; i < m_devices.size(); ++i)
+	{
+		Device* device = m_devices.at(i);
+		if (device->id() == target)
+		{
+			m_devices.removeAt(i);
+			delete device;
+			return true;
+		}
+	}
+	return false;
+}
+
 bool Room::setAllPower(bool powered, QString* error)
 {
 	for (Device* device : m_devices)

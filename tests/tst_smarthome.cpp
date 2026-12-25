@@ -86,6 +86,7 @@ private slots:
 	void scenes();
 	void saveLoadAndValidation();
 	void logsAndSignals();
+	void doorLockAndRemoveDevice();
 };
 
 void TestSmartHomeController::initialState()
@@ -93,13 +94,13 @@ void TestSmartHomeController::initialState()
 	SmartHomeController controller;
 
 	QCOMPARE(static_cast<int>(controller.rooms().size()), 8);
-	QCOMPARE(static_cast<int>(controller.devices().size()), 13);
+	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
 	QCOMPARE(static_cast<int>(controller.scenes().size()), 4);
-	QCOMPARE(static_cast<int>(controller.types().size()), 4);
+	QCOMPARE(static_cast<int>(controller.types().size()), 5);
 	QVERIFY(controller.logs().isEmpty());
 
 	const QVariantMap livingRoom = findRoom(controller, QStringLiteral("客厅"));
-	QCOMPARE(static_cast<int>(livingRoom.value(QStringLiteral("devices")).toList().size()), 4);
+	QCOMPARE(static_cast<int>(livingRoom.value(QStringLiteral("devices")).toList().size()), 5);
 	QVERIFY(controller.roomLit(QStringLiteral("客厅")));
 	QVERIFY(controller.roomLit(QStringLiteral("主卧")));
 
@@ -107,10 +108,15 @@ void TestSmartHomeController::initialState()
 	for (const QVariant& value : controller.devices())
 	{
 		const QVariantMap device = value.toMap();
-		if (device.value(QStringLiteral("type")).toString() == QStringLiteral("Light"))
+		const QString type = device.value(QStringLiteral("type")).toString();
+		if (type == QStringLiteral("Light"))
 		{
 			QVERIFY(device.value(QStringLiteral("on")).toBool());
 			++litLights;
+		}
+		else if (type == QStringLiteral("DoorLock"))
+		{
+			QVERIFY(device.value(QStringLiteral("on")).toBool());
 		}
 		else
 		{
@@ -142,7 +148,7 @@ void TestSmartHomeController::initialState()
 	QVERIFY(controller.describe(QStringLiteral("missing")).contains(QStringLiteral("不存在")));
 	QVERIFY(controller.describeRoom(QStringLiteral("客厅")).startsWith(QStringLiteral("【客厅】")));
 	QVERIFY(controller.describeHome().contains(QStringLiteral("【阳台】")));
-	QVERIFY(controller.statistics().contains(QStringLiteral("开启设备数：8")));
+	QVERIFY(controller.statistics().contains(QStringLiteral("开启设备数：9")));
 	QVERIFY(controller.statistics().contains(QStringLiteral("场景执行次数：0")));
 
 	QCOMPARE(static_cast<int>(findScene(controller, QStringLiteral("回家")).value(QStringLiteral("actions")).toList().size()), 3);
@@ -192,7 +198,7 @@ void TestSmartHomeController::deviceManagement()
 		QStringLiteral("设备 ID 冲突：L1"));
 
 	QCOMPARE(controller.addDevice(QStringLiteral("客厅"), QStringLiteral("Light"), QStringLiteral("L9"), QStringLiteral("落地灯")), QString());
-	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
+	QCOMPARE(static_cast<int>(controller.devices().size()), 15);
 	QVariantMap added = findDevice(controller, QStringLiteral("L9"));
 	QCOMPARE(added.value(QStringLiteral("room")).toString(), QStringLiteral("客厅"));
 	QCOMPARE(added.value(QStringLiteral("type")).toString(), QStringLiteral("Light"));
@@ -269,8 +275,8 @@ void TestSmartHomeController::powerControls()
 	QCOMPARE(controller.setAllPower(true), QString());
 	for (const QVariant& value : controller.devices())
 		QVERIFY(value.toMap().value(QStringLiteral("on")).toBool());
-	QVERIFY(controller.statistics().contains(QStringLiteral("开启设备数：13")));
-	QVERIFY(controller.statistics().contains(QStringLiteral("客厅 4/4")));
+	QVERIFY(controller.statistics().contains(QStringLiteral("开启设备数：14")));
+	QVERIFY(controller.statistics().contains(QStringLiteral("客厅 5/5")));
 	QVERIFY(controller.logs().first().toString().endsWith(QStringLiteral("全屋开启")));
 }
 
@@ -363,7 +369,7 @@ void TestSmartHomeController::saveLoadAndValidation()
 	QCOMPARE(controller.load(path), QString());
 	QVERIFY(findRoom(controller, QStringLiteral("书房")).isEmpty());
 	QCOMPARE(static_cast<int>(controller.rooms().size()), 8);
-	QCOMPARE(static_cast<int>(controller.devices().size()), 13);
+	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
 	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("L1")), QStringLiteral("brightness")).value(QStringLiteral("value")).toInt(), 80);
 	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("A1")), QStringLiteral("mode")).value(QStringLiteral("value")).toString(), QStringLiteral("制冷"));
 	QVERIFY(findDevice(controller, QStringLiteral("L2")).value(QStringLiteral("on")).toBool());
@@ -386,7 +392,7 @@ void TestSmartHomeController::saveLoadAndValidation()
 	QVERIFY(writeFile(duplicatePath, duplicate));
 	const QString duplicateError = controller.load(duplicatePath);
 	QVERIFY2(duplicateError.contains(QStringLiteral("设备 ID 冲突：L1")), qPrintable(duplicateError));
-	QCOMPARE(static_cast<int>(controller.devices().size()), 13);
+	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
 	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("L1")), QStringLiteral("brightness")).value(QStringLiteral("value")).toInt(), 42);
 
 	QByteArray outOfRange = saved;
@@ -402,7 +408,7 @@ void TestSmartHomeController::saveLoadAndValidation()
 	const QString missingReferencePath = directory.filePath(QStringLiteral("missing-device.txt"));
 	QVERIFY(writeFile(missingReferencePath, missingReference));
 	QCOMPARE(controller.load(missingReferencePath), QString());
-	QCOMPARE(static_cast<int>(controller.devices().size()), 13);
+	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
 	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("L1")), QStringLiteral("brightness")).value(QStringLiteral("value")).toInt(), 80);
 	QCOMPARE(controller.runScene(QStringLiteral("回家")), QStringLiteral("设备 ID 不存在：L99"));
 }
@@ -434,6 +440,52 @@ void TestSmartHomeController::logsAndSignals()
 	const QByteArray onDisk = readFile(logPath);
 	QVERIFY(onDisk.contains("添加房间 书房"));
 	QVERIFY(onDisk.contains("错误：设备 ID 不存在：NOPE"));
+}
+
+void TestSmartHomeController::doorLockAndRemoveDevice()
+{
+	SmartHomeController controller;
+	const QVariantMap lock = findDevice(controller, QStringLiteral("D1"));
+	QVERIFY(!lock.isEmpty());
+	QCOMPARE(lock.value(QStringLiteral("type")).toString(), QStringLiteral("DoorLock"));
+	QCOMPARE(findProperty(lock, QStringLiteral("locked")).value(QStringLiteral("value")).toString(), QStringLiteral("已上锁"));
+	QCOMPARE(findProperty(lock, QStringLiteral("armed")).value(QStringLiteral("value")).toString(), QStringLiteral("布防"));
+
+	// Turning all power off must not unlock the front door.
+	QCOMPARE(controller.setAllPower(false), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("D1")), QStringLiteral("locked")).value(QStringLiteral("value")).toString(),
+		QStringLiteral("已上锁"));
+
+	QCOMPARE(controller.setValue(QStringLiteral("D1"), QStringLiteral("locked"), QStringLiteral("已解锁")), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("D1")), QStringLiteral("locked")).value(QStringLiteral("value")).toString(),
+		QStringLiteral("已解锁"));
+	QCOMPARE(controller.setValue(QStringLiteral("D1"), QStringLiteral("armed"), QStringLiteral("撤防")), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("D1")), QStringLiteral("armed")).value(QStringLiteral("value")).toString(),
+		QStringLiteral("撤防"));
+	QCOMPARE(controller.setValue(QStringLiteral("D1"), QStringLiteral("locked"), QStringLiteral("随便")),
+		QStringLiteral("可选值：已上锁/已解锁"));
+
+	// Persistence round-trip for DoorLock.
+	QTemporaryDir tempDir;
+	QVERIFY(tempDir.isValid());
+	const QString cfgPath = tempDir.filePath(QStringLiteral("lock.json"));
+	QCOMPARE(controller.save(cfgPath), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("D1"), QStringLiteral("locked"), QStringLiteral("已上锁")), QString());
+	QCOMPARE(controller.load(cfgPath), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("D1")), QStringLiteral("locked")).value(QStringLiteral("value")).toString(),
+		QStringLiteral("已解锁"));
+
+	// removeDevice validation and success.
+	QCOMPARE(controller.removeDevice(QStringLiteral("  ")), QStringLiteral("设备 ID 不能为空"));
+	QCOMPARE(controller.removeDevice(QStringLiteral("NOPE")), QStringLiteral("设备 ID 不存在：NOPE"));
+	const int beforeCount = static_cast<int>(controller.devices().size());
+	QCOMPARE(controller.removeDevice(QStringLiteral("D1")), QString());
+	QCOMPARE(static_cast<int>(controller.devices().size()), beforeCount - 1);
+	QVERIFY(findDevice(controller, QStringLiteral("D1")).isEmpty());
+
+	// Add a new DoorLock using lowercase alias.
+	QCOMPARE(controller.addDevice(QStringLiteral("客厅"), QStringLiteral("lock"), QStringLiteral("D2"), QStringLiteral("阳台门锁")), QString());
+	QCOMPARE(findDevice(controller, QStringLiteral("D2")).value(QStringLiteral("type")).toString(), QStringLiteral("DoorLock"));
 }
 
 QTEST_GUILESS_MAIN(TestSmartHomeController)

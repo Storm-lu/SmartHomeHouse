@@ -31,6 +31,13 @@ Item {
     readonly property int activeDeviceCount: devices.filter(d => d.on).length
     readonly property int totalDeviceCount: devices.length
     readonly property int offlineDeviceCount: devices.filter(d => !d.online).length
+    readonly property int unlockedDoorCount: devices.filter(d => {
+        if (d.type !== "DoorLock" || !d.props)
+            return false
+        const lockProp = d.props.find(p => p.key === "locked")
+        return lockProp && String(lockProp.value) === "已解锁"
+    }).length
+    readonly property int alertCount: offlineDeviceCount + unlockedDoorCount
 
     readonly property string primaryTemperatureText: {
         let candidate = null
@@ -65,6 +72,8 @@ Item {
     property real undoProgress: 0
 
     signal roomRequested(string roomName)
+    signal deviceHighlightRequested(string roomName, string deviceId)
+    signal replaySplashRequested()
 
     function showToast(message, kind) {
         toastMessage = message
@@ -172,6 +181,13 @@ Item {
     function openDrawer(tabIndex) {
         if (tabIndex !== undefined)
             tabBar.currentIndex = tabIndex
+        drawer.open()
+    }
+
+    function openToRoomAndDevice(roomName, deviceId) {
+        tabBar.currentIndex = 0
+        if (deviceId && deviceId !== "")
+            devicePageItem.openDevice(deviceId)
         drawer.open()
     }
 
@@ -291,7 +307,7 @@ Item {
                         Layout.preferredWidth: 10
                         Layout.preferredHeight: 10
                         radius: 5
-                        color: root.offlineDeviceCount > 0 ? Theme.accentAlarm : Theme.accentSafe
+                        color: root.alertCount > 0 ? Theme.accentAlarm : Theme.accentSafe
                     }
 
                     Text {
@@ -407,14 +423,14 @@ Item {
                         }
                     }
 
-                    // Offline / alert status
+                    // Security / offline alert status
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 60
                         radius: Theme.radiusControl
-                        color: root.offlineDeviceCount > 0 ? Theme.tintAlarm : Theme.cardBg
+                        color: root.alertCount > 0 ? Theme.tintAlarm : Theme.cardBg
                         border.width: 1
-                        border.color: root.offlineDeviceCount > 0
+                        border.color: root.alertCount > 0
                             ? Theme.withAlpha(Theme.accentAlarm, 0.5) : Theme.borderSubtle
 
                         ColumnLayout {
@@ -423,15 +439,17 @@ Item {
                             spacing: 0
 
                             Text {
-                                text: root.offlineDeviceCount > 0 ? root.offlineDeviceCount + " 离线" : "正常"
+                                text: root.offlineDeviceCount > 0
+                                    ? (root.offlineDeviceCount + " 离线")
+                                    : (root.unlockedDoorCount > 0 ? "门未锁" : "安全")
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontTitle
                                 font.weight: Font.Bold
-                                color: root.offlineDeviceCount > 0 ? Theme.alarmText : Theme.accentSafe
+                                color: root.alertCount > 0 ? Theme.alarmText : Theme.accentSafe
                                 textFormat: Text.PlainText
                             }
                             Text {
-                                text: "设备状态"
+                                text: root.alertCount > 0 ? (root.alertCount + " 项告警") : "安防状态"
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
                                 color: Theme.textSecondary
@@ -551,6 +569,7 @@ Item {
                 Layout.fillHeight: true
 
                 DevicePage {
+                    id: devicePageItem
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     backend: root.backend
@@ -558,6 +577,11 @@ Item {
                     selectedRoom: root.currentRoom
                     onResult: (error, msg) => root.run(error, undefined, msg)
                     onClearRoomFilter: root.roomRequested("")
+                    onDeviceFocused: (roomName, deviceId) => {
+                        if (roomName !== "")
+                            root.roomRequested(roomName)
+                        root.deviceHighlightRequested(roomName, deviceId)
+                    }
                 }
 
                 ScenePage {
@@ -580,6 +604,10 @@ Item {
                     backend: root.backend
                     soundManager: root.soundManager
                     onResult: (error, msg) => root.run(error, undefined, msg)
+                    onReplaySplashRequested: {
+                        drawer.close()
+                        root.replaySplashRequested()
+                    }
                 }
             }
 

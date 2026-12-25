@@ -29,6 +29,7 @@ public:
         const QString& name,
         QString* error = nullptr
     );
+    bool removeDevice(const QString& id, QString* error = nullptr);
 
     bool applyDeviceAction(
         const QString& id,

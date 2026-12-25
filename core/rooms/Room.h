@@ -22,6 +22,7 @@ public:
 
     // Takes ownership and assigns the device to this room.
     bool addDevice(Device* device);
+    bool removeDevice(const QString& id);
     bool setAllPower(bool powered, QString* error = nullptr);
     bool setLightPower(bool powered, QString* error = nullptr);
     QString describe() const;

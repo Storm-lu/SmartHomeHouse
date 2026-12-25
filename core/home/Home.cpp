@@ -118,6 +118,27 @@ bool Home::addDevice(
 	return true;
 }
 
+bool Home::removeDevice(const QString& id, QString* error)
+{
+	const QString target = id.trimmed();
+	if (target.isEmpty())
+	{
+		if (error)
+			*error = QStringLiteral("设备 ID 不能为空");
+		return false;
+	}
+
+	for (Room* room : m_rooms)
+	{
+		if (room->removeDevice(target))
+			return true;
+	}
+
+	if (error)
+		*error = QStringLiteral("设备 ID 不存在：") + target;
+	return false;
+}
+
 bool Home::applyDeviceAction(
 	const QString& id,
 	const QString& key,

@@ -112,15 +112,16 @@ void SmartHomeController::seedDemo()
 	m_home->addDevice(QStringLiteral("客厅"), QStringLiteral("AirConditioner"), QStringLiteral("A1"), QStringLiteral("空调"));
 	m_home->addDevice(QStringLiteral("客厅"), QStringLiteral("Curtain"), QStringLiteral("C1"), QStringLiteral("窗帘"));
 	m_home->addDevice(QStringLiteral("客厅"), QStringLiteral("Sensor"), QStringLiteral("S1"), QStringLiteral("传感器"));
+	m_home->addDevice(QStringLiteral("客厅"), QStringLiteral("DoorLock"), QStringLiteral("D1"), QStringLiteral("入户门锁"));
 	m_home->addDevice(QStringLiteral("主卧"), QStringLiteral("AirConditioner"), QStringLiteral("A2"), QStringLiteral("空调"));
 	m_home->addDevice(QStringLiteral("主卧"), QStringLiteral("Curtain"), QStringLiteral("C2"), QStringLiteral("窗帘"));
 
-	// The demo starts with every room's lights switched on.
+	// The demo starts with every room's lights switched on and the front door lock active.
 	for (Room* room : m_home->rooms())
 	{
 		for (Device* device : room->devices())
 		{
-			if (device->isLightSource())
+			if (device->isLightSource() || device->deviceType() == QStringLiteral("DoorLock"))
 				device->setPowered(true);
 		}
 	}
@@ -266,6 +267,14 @@ QString SmartHomeController::addDevice(
 	if (!m_home->addDevice(roomName, type, id, name, &error))
 		return fail(error);
 	return commit(QStringLiteral("添加设备 ") + id.trimmed());
+}
+
+QString SmartHomeController::removeDevice(const QString& id)
+{
+	QString error;
+	if (!m_home->removeDevice(id, &error))
+		return fail(error);
+	return commit(QStringLiteral("删除设备 ") + id.trimmed());
 }
 
 QString SmartHomeController::setPower(const QString& id, bool powered)

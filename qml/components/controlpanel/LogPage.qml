@@ -4,16 +4,26 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import SmartHomeHouse
+import "../common"
 
-// Real-data statistics, room active-device bar comparison chart and operation logs.
+// Real-data statistics, room active-device bar comparison chart and filterable operation logs.
 ScrollView {
     id: page
     property var backend: null
     property string statisticsText: ""
+    property string logFilter: "all"   // "all" | "error" | "scene"
 
     readonly property var rooms: backend ? backend.rooms : []
     readonly property var devices: backend ? backend.devices : []
     readonly property var logs: backend ? backend.logs : []
+    readonly property var filteredLogs: {
+        const base = logs.slice(0, 100)
+        if (logFilter === "error")
+            return base.filter(e => e.indexOf("错误") >= 0)
+        if (logFilter === "scene")
+            return base.filter(e => e.indexOf("场景") >= 0)
+        return base
+    }
     readonly property int activeCount: devices.filter(d => d.on).length
     readonly property int totalCount: devices.length
     readonly property int totalSceneRuns: {
@@ -254,7 +264,7 @@ ScrollView {
                         textFormat: Text.PlainText
                     }
                     Text {
-                        text: "最近 " + Math.min(100, page.logs.length) + " 条"
+                        text: page.filteredLogs.length + " 条"
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
                         color: Theme.textSecondary
@@ -262,9 +272,33 @@ ScrollView {
                     }
                 }
 
+                // Category filter chips
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
+
+                    Repeater {
+                        model: [
+                            { key: "all", label: "全部" },
+                            { key: "scene", label: "场景" },
+                            { key: "error", label: "错误" }
+                        ]
+                        delegate: CockpitButton {
+                            id: fBtn
+                            required property var modelData
+                            Layout.fillWidth: true
+                            variant: "chip"
+                            text: modelData.label
+                            active: page.logFilter === modelData.key
+                            accentColor: modelData.key === "error" ? Theme.accentAlarm : Theme.accentCool
+                            onClicked: page.logFilter = fBtn.modelData.key
+                        }
+                    }
+                }
+
                 Text {
-                    visible: page.logs.length === 0
-                    text: "暂无操作记录"
+                    visible: page.filteredLogs.length === 0
+                    text: page.logFilter === "all" ? "暂无操作记录" : "当前筛选下暂无记录"
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
                     color: Theme.textSecondary
@@ -272,7 +306,7 @@ ScrollView {
                 }
 
                 Repeater {
-                    model: page.logs.slice(0, 100)
+                    model: page.filteredLogs
                     delegate: Rectangle {
                         id: entryBox
                         required property string modelData

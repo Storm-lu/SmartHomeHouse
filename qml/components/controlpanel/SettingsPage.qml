@@ -14,6 +14,7 @@ ScrollView {
     property int sectionIndex: 0   // 0: 空间管理, 1: 配置与系统
 
     signal result(string error, string message)
+    signal replaySplashRequested()
 
     contentWidth: availableWidth
     clip: true
@@ -179,6 +180,59 @@ ScrollView {
                         color: Theme.textSecondary
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
+                    }
+                }
+            }
+
+            // Replay startup animation & quick tips
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: tipsCol.implicitHeight + Theme.space4 * 2
+                radius: Theme.radiusCard
+                color: Theme.cardBg
+                border.width: 1
+                border.color: Theme.borderSubtle
+
+                ColumnLayout {
+                    id: tipsCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Theme.space4
+                    spacing: Theme.space2
+
+                    Text {
+                        text: "体验与快捷键"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSection
+                        font.weight: Font.DemiBold
+                        color: Theme.textPrimary
+                        textFormat: Text.PlainText
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "· Esc 收起控制面板\n· 点击 3D/2D 任意房间直达对应设备卡\n· 窗帘支持直接在小窗户上左右拖拽\n· 门锁解锁需长按 0.9 秒确认"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        color: Theme.textSecondary
+                        lineHeight: 1.35
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                    }
+
+                    CockpitButton {
+                        Layout.fillWidth: true
+                        variant: "secondary"
+                        iconPath: Icons.refresh
+                        text: "重播启动动画"
+                        accentColor: Theme.accentCool
+                        tooltipText: "重新播放蓝图启动动画与 3D 墙体升起开场"
+                        onClicked: {
+                            if (page.soundManager)
+                                page.soundManager.play(SoundManager.Click)
+                            page.replaySplashRequested()
+                        }
                     }
                 }
             }

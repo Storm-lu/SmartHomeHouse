@@ -17,6 +17,8 @@ set(SMART_HOME_CORE_SOURCES
 	${SMART_HOME_ROOT}/core/devices/climate/AirConditioner.cpp
 	${SMART_HOME_ROOT}/core/devices/curtains/Curtain.h
 	${SMART_HOME_ROOT}/core/devices/curtains/Curtain.cpp
+	${SMART_HOME_ROOT}/core/devices/security/DoorLock.h
+	${SMART_HOME_ROOT}/core/devices/security/DoorLock.cpp
 	${SMART_HOME_ROOT}/core/devices/sensors/Sensor.h
 	${SMART_HOME_ROOT}/core/devices/sensors/Sensor.cpp
 	${SMART_HOME_ROOT}/core/devices/DeviceFactory.h
@@ -87,6 +89,22 @@ foreach(qml_file IN LISTS SMART_HOME_COMMON_QML_FILES)
 	list(APPEND SMART_HOME_COMMON_QML_SOURCES ${qml_path})
 endforeach()
 
+set(SMART_HOME_DEVICES_DIR ${SMART_HOME_QML_ROOT}/components/devices)
+set(SMART_HOME_DEVICES_QML_FILES
+	DeviceCardBase.qml
+	DeviceCardFactory.qml
+	LightCard.qml
+	AcCard.qml
+	CurtainCard.qml
+	SensorCard.qml
+	DoorLockCard.qml)
+set(SMART_HOME_DEVICES_QML_SOURCES)
+foreach(qml_file IN LISTS SMART_HOME_DEVICES_QML_FILES)
+	set(qml_path ${SMART_HOME_DEVICES_DIR}/${qml_file})
+	set_source_files_properties(${qml_path} PROPERTIES QT_RESOURCE_ALIAS "components/devices/${qml_file}")
+	list(APPEND SMART_HOME_DEVICES_QML_SOURCES ${qml_path})
+endforeach()
+
 set(SMART_HOME_PANEL_DIR ${SMART_HOME_QML_ROOT}/components/controlpanel)
 set(SMART_HOME_PANEL_QML_FILES
 	ControlPanel.qml
@@ -113,6 +131,7 @@ qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/house.js
 		${SMART_HOME_THEME_QML_SOURCES}
 		${SMART_HOME_COMMON_QML_SOURCES}
+		${SMART_HOME_DEVICES_QML_SOURCES}
 		${SMART_HOME_PANEL_QML_SOURCES})
 target_include_directories(SmartHomeHouse PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/audio)
 target_link_libraries(SmartHomeHouse PRIVATE smarthome_core Qt6::Quick Qt6::Quick3D Qt6::QuickControls2 Qt6::Multimedia)

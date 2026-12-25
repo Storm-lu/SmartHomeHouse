@@ -46,6 +46,7 @@ public:
         const QString& id,
         const QString& name
     );
+    Q_INVOKABLE QString removeDevice(const QString& id);
     Q_INVOKABLE QString setPower(const QString& id, bool powered);
     Q_INVOKABLE QString setValue(const QString& id, const QString& key, const QVariant& value);
     Q_INVOKABLE QString setRoomPower(const QString& name, bool powered);

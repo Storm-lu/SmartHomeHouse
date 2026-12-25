@@ -3,6 +3,7 @@
 #include "climate/AirConditioner.h"
 #include "curtains/Curtain.h"
 #include "lighting/Light.h"
+#include "security/DoorLock.h"
 #include "sensors/Sensor.h"
 
 namespace
@@ -21,6 +22,10 @@ namespace
 		if (type.compare(QStringLiteral("Sensor"), Qt::CaseInsensitive) == 0
 			|| type.compare(QStringLiteral("sensor"), Qt::CaseInsensitive) == 0)
 			return QStringLiteral("Sensor");
+		if (type.compare(QStringLiteral("DoorLock"), Qt::CaseInsensitive) == 0
+			|| type.compare(QStringLiteral("doorlock"), Qt::CaseInsensitive) == 0
+			|| type.compare(QStringLiteral("lock"), Qt::CaseInsensitive) == 0)
+			return QStringLiteral("DoorLock");
 		return {};
 	}
 }
@@ -31,7 +36,8 @@ QStringList DeviceFactory::supportedTypes()
 		QStringLiteral("Light"),
 		QStringLiteral("AirConditioner"),
 		QStringLiteral("Curtain"),
-		QStringLiteral("Sensor")
+		QStringLiteral("Sensor"),
+		QStringLiteral("DoorLock")
 	};
 }
 
@@ -46,6 +52,8 @@ QString DeviceFactory::displayName(const QString& type)
 		return QStringLiteral("窗帘");
 	if (canonical == QStringLiteral("Sensor"))
 		return QStringLiteral("温度传感器");
+	if (canonical == QStringLiteral("DoorLock"))
+		return QStringLiteral("门锁");
 	return {};
 }
 
@@ -65,6 +73,8 @@ Device* DeviceFactory::create(
 		return new Curtain(id, name);
 	if (canonical == QStringLiteral("Sensor"))
 		return new Sensor(id, name);
+	if (canonical == QStringLiteral("DoorLock"))
+		return new DoorLock(id, name);
 
 	if (error)
 		*error = QStringLiteral("不支持的设备类型：") + type;

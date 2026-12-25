@@ -23,16 +23,39 @@ Window {
     property bool night: true
     property bool tall: false
     property int sel: -1
+    property string highlightedDeviceId: ""
     property real grow: 0
     property real maxH: tall ? 280 : 120
     readonly property real wallH: grow * maxH
-    property var lamps: H.rooms.map(r => true)
+
+    // Rich real-time per-room state snapshots computed from backend
+    property var roomStates: H.rooms.map(r => ({
+        name: r[0],
+        lit: true,
+        brightness: 80,
+        colorTemp: 4000,
+        acOn: false,
+        acMode: "制冷",
+        acTemp: 26,
+        acId: "",
+        hasCurtain: false,
+        curtainOpen: 60,
+        curtainId: "",
+        hasSensor: false,
+        sensorTemp: 0,
+        hasDoorLock: false,
+        doorLocked: true,
+        doorLockId: "",
+        activeCount: 0,
+        totalCount: 0
+    }))
+
     readonly property var smartHome: homeBackend
     property SoundManager soundManager: null
 
     property real yaw: 0
     property real pitch: -89
-    property real dist: 2700
+    property real dist: 2650
     property vector3d target: Qt.vector3d(0, 0, 0)
 
     // Smooth camera horizontal offset keeps the house centered in the uncovered
@@ -42,29 +65,141 @@ Window {
         ? (controlPanel.drawerVisualOffset * 0.5) * (visibleWorldHeight / height)
         : 0
 
+    // Pickable 2D hit-boxes (blueprint coords) derived from room floor regions
+    readonly property var roomBounds: ({
+        "客厅": [566, 849, 1096, 1250],
+        "主卧": [553, 446, 1071, 824],
+        "卧室1": [1096, 248, 1508, 668],
+        "卧室2": [1534, 315, 1928, 666],
+        "餐厅": [1096, 693, 1508, 1093],
+        "厨房": [1508, 899, 1862, 1093],
+        "卫生间": [1508, 690, 1862, 873],
+        "阳台": [382, 929, 566, 1250]
+    })
+
     Behavior on maxH { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
     Behavior on yaw { enabled: !drag.pressed; NumberAnimation { duration: Theme.animCamera; easing.type: Easing.InOutCubic } }
     Behavior on pitch { enabled: !drag.pressed; NumberAnimation { duration: Theme.animCamera; easing.type: Easing.InOutCubic } }
     Behavior on dist { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
     Behavior on target { Vector3dAnimation { duration: Theme.animCamera; easing.type: Easing.InOutCubic } }
 
-    SequentialAnimation on grow {
-        PauseAnimation { duration: 1200 }
-        NumberAnimation { to: 1; duration: 1800; easing.type: Easing.OutCubic }
+    NumberAnimation {
+        id: growIntroAnim
+        target: win
+        property: "grow"
+        from: 0
+        to: 1
+        duration: 1600
+        easing.type: Easing.OutCubic
     }
-    Timer { running: true; interval: 1200; onTriggered: { win.pitch = -55; win.dist = 2000 } }
+
+    function playHouseIntro() {
+        sel = -1
+        target = Qt.vector3d(0, 0, 0)
+        yaw = 0
+        pitch = -89
+        dist = 2650
+        grow = 0
+        growIntroAnim.restart()
+        introCameraDelay.restart()
+    }
+
+    Timer {
+        id: introCameraDelay
+        interval: 120
+        onTriggered: {
+            win.pitch = -55
+            win.dist = 2000
+        }
+    }
 
     function px(x) { return (x - 1155) * k }
     function pz(y) { return (y - 749) * k }
+
+    function findProp(device, key, fallback) {
+        if (!device || !device.props)
+            return fallback
+        const p = device.props.find(item => item.key === key)
+        return p ? p.value : fallback
+    }
+
+    function roomStateFor(name) {
+        for (let i = 0; i < roomStates.length; ++i) {
+            if (roomStates[i].name === name)
+                return roomStates[i]
+        }
+        return null
+    }
+
+    function syncRoomStates() {
+        if (!smartHome)
+            return
+        const devices = smartHome.devices || []
+        roomStates = H.rooms.map(r => {
+            const roomName = r[0]
+            const roomDevs = devices.filter(d => d.room === roomName)
+            const litLights = roomDevs.filter(d => d.type === "Light" && d.on)
+            const acs = roomDevs.filter(d => d.type === "AirConditioner")
+            const activeAcs = acs.filter(d => d.on)
+            const curtains = roomDevs.filter(d => d.type === "Curtain")
+            const sensors = roomDevs.filter(d => d.type === "Sensor")
+            const locks = roomDevs.filter(d => d.type === "DoorLock")
+
+            let avgBright = 80
+            let avgTemp = 4000
+            if (litLights.length > 0) {
+                let sumB = 0
+                let sumK = 0
+                for (let i = 0; i < litLights.length; ++i) {
+                    sumB += Number(findProp(litLights[i], "brightness", 80))
+                    sumK += Number(findProp(litLights[i], "colorTemp", 4000))
+                }
+                avgBright = Math.round(sumB / litLights.length)
+                avgTemp = Math.round(sumK / litLights.length)
+            }
+
+            const mainAc = activeAcs.length > 0 ? activeAcs[0] : (acs.length > 0 ? acs[0] : null)
+            const mainCurtain = curtains.length > 0 ? curtains[0] : null
+            const mainSensor = sensors.length > 0 ? sensors[0] : null
+            const mainLock = locks.length > 0 ? locks[0] : null
+
+            return {
+                name: roomName,
+                lit: litLights.length > 0,
+                brightness: avgBright,
+                colorTemp: avgTemp,
+                acOn: activeAcs.length > 0,
+                acMode: mainAc ? String(findProp(mainAc, "mode", "制冷")) : "制冷",
+                acTemp: mainAc ? Number(findProp(mainAc, "temp", 26)) : 26,
+                acId: mainAc ? String(mainAc.id) : "",
+                hasCurtain: mainCurtain !== null,
+                curtainOpen: mainCurtain ? Number(findProp(mainCurtain, "open", 60)) : 60,
+                curtainId: mainCurtain ? String(mainCurtain.id) : "",
+                hasSensor: mainSensor !== null,
+                sensorTemp: mainSensor ? Number(findProp(mainSensor, "reading", 24.5)) : 0,
+                hasDoorLock: mainLock !== null,
+                doorLocked: locks.every(lk => String(findProp(lk, "locked", "已上锁")) === "已上锁"),
+                doorLockId: mainLock ? String(mainLock.id) : "",
+                activeCount: roomDevs.filter(d => d.on).length,
+                totalCount: roomDevs.length
+            }
+        })
+        if (!mode3d)
+            plan.requestPaint()
+    }
+
     function focusRoom(i) {
         if (i !== sel && soundManager)
             soundManager.play(SoundManager.ViewSwitch)
         sel = i
         target = i < 0 ? Qt.vector3d(0, 0, 0) : Qt.vector3d(px(H.rooms[i][1]), 0, pz(H.rooms[i][2]))
-        dist = i < 0 ? 2000 : 850
+        dist = i < 0 ? 2000 : 880
         pitch = -55
         yaw = 0
+        if (!mode3d)
+            plan.requestPaint()
     }
+
     function focusRoomByName(name) {
         if (name === "") {
             focusRoom(-1)
@@ -74,15 +209,30 @@ Window {
         if (idx >= 0)
             focusRoom(idx)
     }
-    function syncLamps() {
-        lamps = H.rooms.map(r => smartHome.roomLit(r[0]))
+
+    function openPickedTarget(roomName, deviceId) {
+        focusRoomByName(roomName)
+        highlightedDeviceId = deviceId || ""
+        controlPanel.openToRoomAndDevice(roomName, deviceId || "")
+    }
+
+    function curtainOpenForRoom(roomName) {
+        const st = roomStateFor(roomName)
+        return st && st.hasCurtain ? st.curtainOpen : 100
+    }
+
+    readonly property int livingCurtainOpen: curtainOpenForRoom("客厅")
+    readonly property int masterCurtainOpen: curtainOpenForRoom("主卧")
+    readonly property bool frontDoorLocked: {
+        const st = roomStateFor("客厅")
+        return st ? st.doorLocked : true
     }
 
     Connections {
         target: win.smartHome
-        function onStateChanged() { win.syncLamps() }
+        function onStateChanged() { win.syncRoomStates() }
     }
-    Component.onCompleted: win.syncLamps()
+    Component.onCompleted: win.syncRoomStates()
 
     component Box: Model {
         id: box
@@ -94,6 +244,7 @@ Window {
         eulerRotation.y: b[8] || 0
         materials: PrincipledMaterial { baseColor: box.b[6]; roughness: 0.75 }
     }
+
     component Seg: Model {
         id: seg
         property var s
@@ -110,7 +261,60 @@ Window {
         materials: PrincipledMaterial { baseColor: seg.col; roughness: 0.85 }
     }
 
+    // Live 3D sliding curtain pair mounted on a window segment
+    component LiveCurtainPair: Node {
+        id: curtainNode
+        property real wx: 0
+        property real wy1: 0
+        property real wy2: 0
+        property real sill: 15
+        property real openingPct: 60
+        property string roomName: ""
+        property string deviceId: ""
+
+        readonly property real span: Math.abs(wy2 - wy1)
+        readonly property real closedFraction: 1.0 - Math.max(0, Math.min(100, openingPct)) / 100.0
+        readonly property real panelLen: Math.max(18, (span * 0.5) * (0.14 + 0.86 * closedFraction))
+        readonly property real curH: Math.max(4, win.wallH - sill)
+
+        Behavior on openingPct { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+
+        Model {
+            pickable: true
+            property string pickRoom: curtainNode.roomName
+            property string pickDevice: curtainNode.deviceId
+            source: "#Cube"
+            position: Qt.vector3d(
+                win.px(curtainNode.wx),
+                curtainNode.sill + curtainNode.curH / 2,
+                win.pz(curtainNode.wy1 + curtainNode.panelLen / 2)
+            )
+            scale: Qt.vector3d(0.08, curtainNode.curH / 100, curtainNode.panelLen * win.k / 100)
+            materials: PrincipledMaterial {
+                baseColor: Theme.accentCurtain
+                roughness: 0.72
+            }
+        }
+        Model {
+            pickable: true
+            property string pickRoom: curtainNode.roomName
+            property string pickDevice: curtainNode.deviceId
+            source: "#Cube"
+            position: Qt.vector3d(
+                win.px(curtainNode.wx),
+                curtainNode.sill + curtainNode.curH / 2,
+                win.pz(curtainNode.wy2 - curtainNode.panelLen / 2)
+            )
+            scale: Qt.vector3d(0.08, curtainNode.curH / 100, curtainNode.panelLen * win.k / 100)
+            materials: PrincipledMaterial {
+                baseColor: Theme.accentCurtain
+                roughness: 0.72
+            }
+        }
+    }
+
     View3D {
+        id: view3d
         anchors.fill: parent
         environment: ExtendedSceneEnvironment {
             backgroundMode: SceneEnvironment.Color
@@ -140,16 +344,119 @@ Window {
             shadowMapQuality: Light.ShadowMapQualityVeryHigh
             shadowMapFar: 5000
         }
+
+        // Real-time room point lights driven by Light brightness AND Kelvin colorTemp
         Repeater3D {
             model: H.rooms
             delegate: PointLight {
                 required property var modelData
                 required property int index
+                readonly property var st: win.roomStates[index]
+                readonly property real brightRatio: st && st.lit ? Math.max(0.12, st.brightness / 100.0) : 0
                 position: Qt.vector3d(win.px(modelData[1]), 210, win.pz(modelData[2]))
-                color: "#ffc47f"
-                brightness: win.lamps[index] ? (win.night ? 2.6 : 0.45) : 0
+                color: st ? Theme.lightColorForTemp(st.colorTemp) : "#ffc47f"
+                brightness: brightRatio > 0
+                    ? (win.night ? (0.35 + 2.65 * brightRatio) : (0.12 + 0.55 * brightRatio))
+                    : 0
             }
         }
+
+        // Pickable room floor hit pads + subtle selection highlight border
+        Repeater3D {
+            model: H.rooms
+            delegate: Model {
+                id: roomPad
+                required property var modelData
+                required property int index
+                readonly property var roomRect: win.roomBounds[modelData[0]] || [modelData[1] - 100, modelData[2] - 100, modelData[1] + 100, modelData[2] + 100]
+                readonly property bool isSelected: win.sel === index
+                property string pickRoom: modelData[0]
+                property string pickDevice: ""
+
+                pickable: true
+                source: "#Cube"
+                position: Qt.vector3d(win.px((roomRect[0] + roomRect[2]) / 2), 2.5, win.pz((roomRect[1] + roomRect[3]) / 2))
+                scale: Qt.vector3d((roomRect[2] - roomRect[0]) * win.k / 100, 0.04, (roomRect[3] - roomRect[1]) * win.k / 100)
+                materials: PrincipledMaterial {
+                    baseColor: Theme.accentCool
+                    emissiveFactor: roomPad.isSelected ? Qt.vector3d(0.24, 0.84, 0.96) : Qt.vector3d(0, 0, 0)
+                    opacity: roomPad.isSelected ? 0.20 : 0.002
+                    lighting: PrincipledMaterial.NoLighting
+                }
+            }
+        }
+
+        // Live AC airflow halo rings above rooms with active AC (paused when off)
+        Repeater3D {
+            model: H.rooms
+            delegate: Model {
+                id: acHalo
+                required property var modelData
+                required property int index
+                readonly property var st: win.roomStates[index]
+                readonly property bool active: st !== null && st.acOn
+                readonly property color modeCol: st ? Theme.accentForDeviceType("AirConditioner", st.acMode) : Theme.accentCool
+                property string pickRoom: modelData[0]
+                property string pickDevice: st ? st.acId : ""
+
+                visible: active
+                pickable: active
+                source: "#Cylinder"
+                position: Qt.vector3d(win.px(modelData[1]), win.wallH + 38, win.pz(modelData[2]))
+                scale: Qt.vector3d(0.95, 0.03, 0.95)
+                opacity: 0.42
+                materials: PrincipledMaterial {
+                    baseColor: acHalo.modeCol
+                    emissiveFactor: Qt.vector3d(acHalo.modeCol.r, acHalo.modeCol.g, acHalo.modeCol.b)
+                    lighting: PrincipledMaterial.NoLighting
+                }
+
+                SequentialAnimation on scale {
+                    running: acHalo.active && win.mode3d
+                    loops: Animation.Infinite
+                    Vector3dAnimation { to: Qt.vector3d(1.22, 0.03, 1.22); duration: 1100; easing.type: Easing.InOutSine }
+                    Vector3dAnimation { to: Qt.vector3d(0.92, 0.03, 0.92); duration: 1100; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+
+        // Live 3D sliding curtains for Living Room (C1) and Master Bedroom (C2)
+        LiveCurtainPair {
+            wx: 392
+            wy1: 932
+            wy2: 1246
+            sill: 15
+            openingPct: win.livingCurtainOpen
+            roomName: "客厅"
+            deviceId: "C1"
+        }
+        LiveCurtainPair {
+            wx: 554
+            wy1: 512
+            wy2: 606
+            sill: 45
+            openingPct: win.masterCurtainOpen
+            roomName: "主卧"
+            deviceId: "C2"
+        }
+
+        // Live 3D front door lock status pillar (green = locked, red = unlocked)
+        Model {
+            pickable: true
+            property string pickRoom: "客厅"
+            property string pickDevice: "D1"
+            source: "#Cylinder"
+            position: Qt.vector3d(win.px(1143), Math.min(win.wallH, 115) + 26, win.pz(1237))
+            scale: Qt.vector3d(0.22, 0.14, 0.22)
+            materials: PrincipledMaterial {
+                baseColor: win.frontDoorLocked ? Theme.accentSafe : Theme.accentAlarm
+                emissiveFactor: win.frontDoorLocked
+                    ? Qt.vector3d(0.2, 0.83, 0.6)
+                    : Qt.vector3d(1.0, 0.3, 0.37)
+                lighting: PrincipledMaterial.NoLighting
+            }
+        }
+
         Repeater3D {
             model: H.items
             delegate: Box {
@@ -186,21 +493,39 @@ Window {
         }
     }
 
+    // 3D Orbit drag + Click-to-pick room or device
     MouseArea {
         id: drag
         anchors.fill: parent
         enabled: win.mode3d
-        property real lx
-        property real ly
-        onPressed: (e) => { lx = e.x; ly = e.y }
+        property real lx: 0
+        property real ly: 0
+        property real downX: 0
+        property real downY: 0
+        onPressed: (e) => {
+            lx = e.x
+            ly = e.y
+            downX = e.x
+            downY = e.y
+        }
         onPositionChanged: (e) => {
             win.yaw -= (e.x - lx) * 0.4
             win.pitch = Math.max(-89, Math.min(-15, win.pitch - (e.y - ly) * 0.3))
-            lx = e.x; ly = e.y
+            lx = e.x
+            ly = e.y
+        }
+        onReleased: (e) => {
+            if (Math.hypot(e.x - downX, e.y - downY) >= 6)
+                return
+            const hit = view3d.pick(e.x, e.y)
+            if (hit.objectHit && hit.objectHit.pickRoom) {
+                win.openPickedTarget(String(hit.objectHit.pickRoom), String(hit.objectHit.pickDevice || ""))
+            }
         }
         onWheel: (w) => win.dist = Math.max(350, Math.min(4000, win.dist * (w.angleDelta.y > 0 ? 0.85 : 1.18)))
     }
 
+    // Upgraded interactive dual-theme 2D blueprint with live state overlays
     Canvas {
         id: plan
         anchors.fill: parent
@@ -210,11 +535,29 @@ Window {
             x: -controlPanel.drawerVisualOffset * 0.5
         }
         Behavior on opacity { NumberAnimation { duration: Theme.animView } }
+
+        function screenToBlueprint(sx, sy) {
+            const s = Math.min(width / 1720, (height - 160) / 1100)
+            const ox = width / 2 - 1155 * s
+            const oy = height / 2 - 749 * s
+            return { x: (sx - ox) / s, y: (sy - oy) / s }
+        }
+
         onPaint: {
             const c = getContext("2d")
             c.reset()
             c.fillStyle = win.night ? "#0f1422" : "#faf8f4"
             c.fillRect(0, 0, width, height)
+
+            // Subtle architectural dot grid in dark mode
+            if (win.night) {
+                c.fillStyle = "rgba(154,166,191,0.10)"
+                for (let gx = 0; gx < width; gx += 40) {
+                    for (let gy = 0; gy < height; gy += 40)
+                        c.fillRect(gx, gy, 1.5, 1.5)
+                }
+            }
+
             const s = Math.min(width / 1720, (height - 160) / 1100)
             c.translate(width / 2 - 1155 * s, height / 2 - 749 * s)
             c.scale(s, s)
@@ -222,6 +565,7 @@ Window {
                 c.strokeStyle = color; c.lineWidth = t
                 c.beginPath(); c.moveTo(w[0], w[1]); c.lineTo(w[2], w[3]); c.stroke()
             }
+
             for (const b of H.items) {
                 const w = b[2] - b[0], h = b[3] - b[1]
                 c.save()
@@ -234,13 +578,93 @@ Window {
                 if (b[5] !== 0) { c.lineWidth = 1; c.strokeStyle = win.night ? "#3a4a6b" : "#6d665e"; c.stroke() }
                 c.restore()
             }
+
+            // Live radial lighting glow per room following brightness + colorTemp
+            for (let i = 0; i < H.rooms.length; ++i) {
+                const r = H.rooms[i]
+                const st = win.roomStates[i]
+                if (!st || !st.lit)
+                    continue
+                const lCol = Theme.lightColorForTemp(st.colorTemp)
+                const alpha = 0.14 + 0.36 * (st.brightness / 100.0)
+                const grad = c.createRadialGradient(r[1], r[2], 12, r[1], r[2], 210)
+                grad.addColorStop(0, Qt.rgba(lCol.r, lCol.g, lCol.b, alpha))
+                grad.addColorStop(1, Qt.rgba(lCol.r, lCol.g, lCol.b, 0))
+                c.fillStyle = grad
+                c.fillRect(r[1] - 220, r[2] - 220, 440, 440)
+            }
+
             H.walls.forEach(w => line(w, w[4] || 25, win.night ? "#6b7d9e" : "#8f8b8d"))
             H.windows.forEach(w => { line(w, 22, win.night ? "#465878" : "#8f8b8d"); line(w, 10, "#3ED6F5") })
             H.doors.forEach(d => line(d, 5, "#b88a62"))
-            c.fillStyle = win.night ? "#F2F5FA" : "#17120d"
+
+            // Selected room highlight rectangle
+            if (win.sel >= 0 && win.sel < H.rooms.length) {
+                const selectedName = H.rooms[win.sel][0]
+                const b = win.roomBounds[selectedName]
+                if (b) {
+                    c.strokeStyle = "#3ED6F5"
+                    c.lineWidth = 6
+                    c.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1])
+                }
+            }
+
+            // Door lock indicator dot on entrance door
+            c.beginPath()
+            c.arc(1143, 1237, 16, 0, Math.PI * 2)
+            c.fillStyle = win.frontDoorLocked ? "#34D399" : "#FF4D5E"
+            c.fill()
+            c.strokeStyle = "#121826"
+            c.lineWidth = 4
+            c.stroke()
+
+            // Room titles + live compact state summary
             c.textAlign = "center"
-            c.font = "bold 22px sans-serif"
-            H.rooms.forEach(r => c.fillText(r[0] + " " + r[3] + "㎡", r[1], r[2]))
+            for (let j = 0; j < H.rooms.length; ++j) {
+                const r = H.rooms[j]
+                const st = win.roomStates[j]
+                const cx = r[1]
+                const cy = r[2]
+
+                c.fillStyle = win.night ? "rgba(18,24,38,0.78)" : "rgba(250,248,244,0.86)"
+                c.fillRect(cx - 88, cy - 28, 176, st && (st.hasSensor || st.acOn || st.hasCurtain) ? 62 : 40)
+
+                c.fillStyle = win.night ? "#F2F5FA" : "#17120d"
+                c.font = "bold 21px sans-serif"
+                c.fillText(r[0] + " " + r[3] + "㎡", cx, cy - 2)
+
+                if (st) {
+                    const parts = []
+                    if (st.hasSensor)
+                        parts.push(st.sensorTemp.toFixed(1) + "°C")
+                    if (st.acOn)
+                        parts.push(st.acMode + st.acTemp + "°")
+                    if (st.hasCurtain)
+                        parts.push("帘" + st.curtainOpen + "%")
+                    if (parts.length > 0) {
+                        c.fillStyle = win.night ? "#3ED6F5" : "#0b5c73"
+                        c.font = "bold 17px sans-serif"
+                        c.fillText(parts.join(" · "), cx, cy + 24)
+                    }
+                }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: !win.mode3d
+            cursorShape: Qt.PointingHandCursor
+            onClicked: (e) => {
+                const bp = plan.screenToBlueprint(e.x, e.y)
+                for (let i = 0; i < H.rooms.length; ++i) {
+                    const name = H.rooms[i][0]
+                    const b = win.roomBounds[name]
+                    if (b && bp.x >= b[0] && bp.x <= b[2] && bp.y >= b[1] && bp.y <= b[3]) {
+                        win.openPickedTarget(name, "")
+                        return
+                    }
+                }
+            }
         }
     }
 
@@ -266,7 +690,7 @@ Window {
                 text: "2D 平面"
                 active: !win.mode3d
                 accentColor: Theme.accentCool
-                tooltipText: "切换到 2D 户型平面图"
+                tooltipText: "切换到 2D 户型平面图（点击房间可直达控制卡）"
                 onClicked: {
                     if (win.mode3d && win.soundManager)
                         win.soundManager.play(SoundManager.ViewSwitch)
@@ -280,7 +704,7 @@ Window {
                 text: "3D 立体"
                 active: win.mode3d
                 accentColor: Theme.accentCool
-                tooltipText: "切换到 3D 剖面模型视图"
+                tooltipText: "切换到 3D 剖面模型视图（点击房间可直达控制卡）"
                 onClicked: {
                     if (!win.mode3d && win.soundManager)
                         win.soundManager.play(SoundManager.ViewSwitch)
@@ -383,6 +807,14 @@ Window {
         soundManager: win.soundManager
         currentRoom: win.sel >= 0 ? H.rooms[win.sel][0] : ""
         onRoomRequested: (roomName) => win.focusRoomByName(roomName)
+        onDeviceHighlightRequested: (roomName, deviceId) => {
+            win.highlightedDeviceId = deviceId
+            if (roomName !== "")
+                win.focusRoomByName(roomName)
+        }
+        onReplaySplashRequested: {
+            splashScreen.replay()
+        }
     }
 
     Splash {
@@ -390,6 +822,9 @@ Window {
         anchors.fill: parent
         z: 999
         soundManager: win.soundManager
+        onIntroStarted: {
+            win.playHouseIntro()
+        }
         onFinished: {
             console.log("SmartHome 启动完成")
         }
