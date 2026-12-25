@@ -1,6 +1,8 @@
 #include "AppBootstrap.h"
 
 #include "audio/SoundManager.h"
+#include "../controllers/HouseEditorController.h"
+#include "../controllers/HouseLibraryController.h"
 #include "../controllers/SmartHomeController.h"
 
 #include <QGuiApplication>
@@ -17,10 +19,14 @@ int AppBootstrap::run(int argc, char *argv[])
 	// The controller owns the real Home model.  Its Q_INVOKABLE API is what the
 	// drawer's device/room/scene/storage pages call.
 	SmartHomeController controller;
+	HouseLibraryController houseLibrary(&controller);
+	HouseEditorController houseEditor(&houseLibrary);
 	SoundManager soundManager;
 
 	QQmlApplicationEngine engine;
 	engine.rootContext()->setContextProperty(QStringLiteral("homeBackend"), &controller);
+	engine.rootContext()->setContextProperty(QStringLiteral("houseLibrary"), &houseLibrary);
+	engine.rootContext()->setContextProperty(QStringLiteral("houseEditor"), &houseEditor);
 	engine.setInitialProperties({
 		{ QStringLiteral("soundManager"), QVariant::fromValue(&soundManager) }
 	});

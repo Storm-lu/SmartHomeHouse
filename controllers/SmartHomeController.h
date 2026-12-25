@@ -26,6 +26,9 @@ class SmartHomeController : public QObject
     Q_PROPERTY(QVariantList logs READ logs NOTIFY logsChanged)
     Q_PROPERTY(QVariantList types READ types CONSTANT)
     Q_PROPERTY(QString logFilePath READ logFilePath CONSTANT)
+    Q_PROPERTY(QString activeHouseId READ activeHouseId NOTIFY activeHouseChanged)
+    Q_PROPERTY(QString activeHouseName READ activeHouseName NOTIFY activeHouseChanged)
+    Q_PROPERTY(bool isDefaultHouse READ isDefaultHouse NOTIFY activeHouseChanged)
 
 public:
     explicit SmartHomeController(QObject* parent = nullptr);
@@ -37,6 +40,20 @@ public:
     QVariantList logs() const;
     QVariantList types() const;
     QString logFilePath() const;
+    QString activeHouseId() const;
+    QString activeHouseName() const;
+    bool isDefaultHouse() const;
+
+    // Non-destructive switching between the built-in default house and a custom house.
+    bool activateDefaultHouse();
+    QString activateCustomHouse(
+        const QString& houseId,
+        const QString& houseName,
+        std::unique_ptr<Home> home,
+        const QList<Scene>& scenes
+    );
+    const Home* activeHome() const;
+    const QList<Scene>& activeScenes() const;
 
     Q_INVOKABLE QString addRoom(const QString& name);
     Q_INVOKABLE QString removeRoom(const QString& name);
@@ -74,6 +91,7 @@ public:
 signals:
     void stateChanged();
     void logsChanged();
+    void activeHouseChanged();
 
 private:
     void seedDemo();
@@ -83,6 +101,10 @@ private:
 
     std::unique_ptr<Home> m_home;
     QList<Scene> m_scenes;
+    std::unique_ptr<Home> m_defaultHome;
+    QList<Scene> m_defaultScenes;
+    QString m_activeHouseId = QStringLiteral("default");
+    QString m_activeHouseName = QStringLiteral("默认示范户型");
     LogBook m_log;
 };
 

@@ -214,6 +214,80 @@ QString SmartHomeController::logFilePath() const
 	return m_log.filePath();
 }
 
+QString SmartHomeController::activeHouseId() const
+{
+	return m_activeHouseId;
+}
+
+QString SmartHomeController::activeHouseName() const
+{
+	return m_activeHouseName;
+}
+
+bool SmartHomeController::isDefaultHouse() const
+{
+	return m_activeHouseId == QStringLiteral("default");
+}
+
+const Home* SmartHomeController::activeHome() const
+{
+	return m_home.get();
+}
+
+const QList<Scene>& SmartHomeController::activeScenes() const
+{
+	return m_scenes;
+}
+
+bool SmartHomeController::activateDefaultHouse()
+{
+	if (m_activeHouseId == QStringLiteral("default"))
+		return true;
+
+	if (m_defaultHome)
+	{
+		m_home = std::move(m_defaultHome);
+		m_scenes = m_defaultScenes;
+		m_defaultScenes.clear();
+	}
+	m_activeHouseId = QStringLiteral("default");
+	m_activeHouseName = QStringLiteral("默认示范户型");
+	m_log.append(QStringLiteral("切换至默认示范户型"));
+	emit activeHouseChanged();
+	emit stateChanged();
+	emit logsChanged();
+	return true;
+}
+
+QString SmartHomeController::activateCustomHouse(
+	const QString& houseId,
+	const QString& houseName,
+	std::unique_ptr<Home> home,
+	const QList<Scene>& scenes
+)
+{
+	if (!home)
+		return fail(QStringLiteral("自定义房屋数据无效"));
+	if (houseId.trimmed().isEmpty() || houseId == QStringLiteral("default"))
+		return fail(QStringLiteral("自定义房屋 ID 无效"));
+
+	if (m_activeHouseId == QStringLiteral("default"))
+	{
+		m_defaultHome = std::move(m_home);
+		m_defaultScenes = m_scenes;
+	}
+
+	m_home = std::move(home);
+	m_scenes = scenes;
+	m_activeHouseId = houseId.trimmed();
+	m_activeHouseName = houseName.trimmed().isEmpty() ? QStringLiteral("自定义房屋") : houseName.trimmed();
+	m_log.append(QStringLiteral("切换至自定义房屋「%1」").arg(m_activeHouseName));
+	emit activeHouseChanged();
+	emit stateChanged();
+	emit logsChanged();
+	return {};
+}
+
 QString SmartHomeController::commit(const QString& message)
 {
 	m_log.append(message);

@@ -3,60 +3,62 @@
 ## 目录分工
 
 - `app/`：应用入口、启动引导与 GUI 音效层。
-  - `AppBootstrap` 创建 `SmartHomeController` 与 `SoundManager`，暴露给 QML。
+  - `AppBootstrap` 创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController` 与 `SoundManager`，分别注入 QML 上下文与初始属性。
   - `app/audio/`：基于 `Qt6::Multimedia` 的 `SoundManager` 与 `SoundSynthesizer`（含 12 种音效、节流与无设备静默降级）。
-- `core/`：领域模型与业务规则（`smarthome_core`，仅依赖 `Qt6::Core`）。
-  - `core/devices/base/Device.*`：设备抽象基类，统一 ID、名称、房间、供电/在线状态、属性描述与动作校验。
-  - `core/devices/lighting|climate|curtains|security|sensors/`：`Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor` 五种派生设备。
-  - `core/devices/DeviceFactory.*`：按类型关键字创建派生设备，并列出可添加类型。
-  - `core/rooms/Room.*`：房间设备集合、添加/移除设备、整间供电与状态描述。
-  - `core/home/Home.*`：全屋设备/房间查找与增删、设备动作执行与状态描述。
+- `core/`：领域模型与业务规则（`smarthome_core`，**仅依赖 `Qt6::Core`**，不使用 `QColor` / `QVector3D` / `QPolygonF` / `QUndoStack`）。
+  - `core/devices/`：抽象基类 `Device`、5 种派生设备（`Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor`）及 `DeviceFactory`。
+  - `core/rooms/Room.*`：房间运行时设备集合、添加/移除设备、整间供电与状态描述。
+  - `core/home/Home.*`：全屋运行时设备/房间查找与增删、动作执行与状态描述。
   - `core/scenes/Scene.*`：场景动作、启用状态、执行次数与序列化。
   - `core/logging/LogBook.*`：带时间戳的内存与文件操作日志。
-- `infrastructure/persistence/ConfigStorage.*`：配置文件的 JSON 校验、读写与加载失败原状态保护。
-- `controllers/SmartHomeController.*`：QML 与领域层之间的外观层，集中暴露属性、操作接口与 `stateChanged` / `logsChanged` 通知。
-- `qml/`：GPU 启动动画、2D/3D 视图、设计令牌、图标库、基础控件、设备卡片与控制面板。
-- `tests/tst_smarthome.cpp`：基于 Qt Test 的控制器、5 类设备、删除设备、房间、场景、存储与信号测试。
+  - `core/layout/`（自定义房屋空间与编辑领域模型）：
+    - `LayoutTypes.h`：`LayoutPoint`、`LayoutRect`、`WallProjection`、`WallSegment3D`、`ValidationIssue`、`HouseSummary` 及默认常量。
+    - `LayoutItem.*`：抽象空间元素基类，封装 ID/名称/坐标/旋转并声明多态契约。
+    - `RoomItem.*` / `WallItem.*` / `OpeningItem.*` / `DevicePlacementItem.*`：具体布局元素子类（`RoomItem` 避免与 `core/rooms/Room.h` 重名）。
+    - `LayoutItemFactory.*`：按类型键创建或从 JSON 反序列化具体 `LayoutItem`。
+    - `HouseDocument.*`：聚合根，负责共享墙计算、门窗墙体自动分段（`splitWallSegments`）、`schemaVersion` 校验以及与运行时 `Home`/`Scene` 互转。
+    - `LayoutValidator.*`：启用前完整校验与编辑时实时放置校验。
+    - `commands/LayoutCommand.*` 与 `commands/CommandHistory.*`：经典命令模式实现撤销/重做栈、相邻拖拽合并与脏状态跟踪。
+- `infrastructure/persistence/`：
+  - `ConfigStorage.*`：原有默认配置/单文件 JSON 读写与校验（100% 兼容旧格式）。
+  - `HouseStorage.*`：自定义房屋原子存储（`QSaveFile` 写盘至 `AppDataLocation/houses/*.json`）、`.drafts/` 自动恢复草稿、导入/导出、损坏与高版本文件中文报错保护，以及内置 `default` 只读防护。
+- `controllers/`：QML 与领域层之间的外观层（同样仅链接 `Qt6::Core`）。
+  - `SmartHomeController.*`：主控制面板外观层，支持内置默认房屋与自定义房屋双槽无损切换。
+  - `HouseLibraryController.*`：管理「我的房屋」列表、增删改查、导入/导出、启用前校验及设备状态防抖回写。
+  - `HouseEditorController.*`：2D 编辑器控制器，驱动命令栈、草稿定时自动保存、吸附与实时校验。
+- `qml/`：GPU 启动动画、默认与自定义 2D/3D 视图、设计令牌、图标库、基础控件、设备卡片、控制面板与编辑器 UI。
+- `tests/`：
+  - `tst_smarthome.cpp`：控制器、5 类设备、删除设备、房间、场景、存储与信号测试（10 项通过）。
+  - `tst_layout.cpp`：布局模型、工厂、共享墙、墙体分段、校验、命令模式、原子存储与端到端切换测试（9 项通过）。
 
 ## QML 模块结构
 
 ```text
 qml/
-├── Main.qml                             # 3D 剖面视图 / 2D 蓝图 / 双向拾取联动 / 视角防遮挡
-├── Splash.qml                           # GPU 矢量蓝图启动动画（QtQuick.Shapes，支持跳过与重播）
-├── house.js                             # 固定户型墙体、门窗、家具与房间坐标数据
-├── theme/
-│   ├── Theme.qml                        # 单例设计令牌（色彩、WCAG 对比度、字号、间距、动效）
-│   ├── Icons.qml                        # 单例 24×24 SVG 线条图标路径库
-│   └── SvgIcon.qml                      # 基于 Shape + PathSvg 的矢量图标组件
+├── Main.qml                                  # 默认 3D/2D 视图 + 自定义房屋条件切换 + 窗口未保存拦截
+├── Splash.qml                                # GPU 矢量蓝图启动动画（QtQuick.Shapes，支持跳过与重播）
+├── house.js                                  # 内置默认示范户型几何数据（只读，保持原样）
+├── theme/                                    # 单例 Theme / Icons 与矢量 SvgIcon
 └── components/
-    ├── common/                          # 驾驶舱通用控件（≥40×40 热区、统一焦点环与 Tooltip）
-    │   ├── CockpitButton.qml
-    │   ├── CockpitSwitch.qml
-    │   ├── CockpitField.qml
-    │   ├── CockpitCombo.qml
-    │   └── CockpitSlider.qml
-    ├── devices/                         # 可复用设备卡片与类型工厂
-    │   ├── DeviceCardBase.qml
-    │   ├── DeviceCardFactory.qml
-    │   ├── LightCard.qml
-    │   ├── AcCard.qml
-    │   ├── CurtainCard.qml
-    │   ├── SensorCard.qml
-    │   └── DoorLockCard.qml
-    └── controlpanel/                    # 440 px 右侧抽屉与 4 个分页
-        ├── ControlPanel.qml
-        ├── DevicePage.qml
-        ├── ScenePage.qml
-        ├── LogPage.qml
-        ├── SettingsPage.qml
-        ├── RoomPage.qml                 # 嵌入 SettingsPage -> 空间管理
-        └── StoragePage.qml              # 嵌入 SettingsPage -> 存储与系统
+    ├── common/                               # 驾驶舱通用控件（≥40×40 热区、统一焦点环与 Tooltip）
+    ├── devices/                              # DeviceCardBase + DeviceCardFactory + 5 类专属设备卡
+    ├── controlpanel/                         # 440 px 右侧抽屉（左缘附随 `+` 自定义房屋按钮）与 4 个分页
+    ├── house/
+    │   └── MyHousesDialog.qml                # 「我的房屋」管理弹窗
+    ├── editor/
+    │   ├── HouseEditorOverlay.qml            # 全屏编辑器外壳（顶栏/快捷键/草稿恢复/退出确认）
+    │   ├── EditorPalette.qml                 # 左侧工具栏（选择/房间/墙/门/窗/设备）
+    │   ├── EditorCanvas2D.qml                # 顶视 2D 网格吸附画布
+    │   └── EditorInspector.qml               # 右侧属性检查器与实时校验问题列表
+    └── customhouse/
+        ├── CustomHouseScene3D.qml            # 数据驱动 3D 渲染（主界面与编辑器预览共用）
+        └── CustomHousePlan2D.qml             # 主界面自定义房屋 2D 平面图
 ```
 
 ## 关键设计决策
 
-- **无 `QQuickWidget` 开销**：项目本身为纯 Qt Quick + Qt Quick 3D，直接以 `Drawer` 叠加在 `View3D` 之上，抽屉开合时通过 `PerspectiveCamera.x` 与 2D `Transform.Translate` 平滑左移避让，零 FBO 重建开销。
-- **单一主题源**：所有颜色、字号（下限 `13 px`）、圆角、间距与动效集中于 `Theme.qml`，错误文字使用专用 `alarmText` 保证全表面对比度 ≥ `4.5:1`。
-- **真实数据原则**：统计页与趋势线仅展示后端真实状态与运行时采样，不伪造功耗或随机历史曲线。
-- **安全与防呆**：`DoorLock` 与电源开关解耦（“全屋关”不会解锁门锁）；解锁需长按 `0.9 s`；删除房间/设备均需二次确认；批量关灯/全屋关提供 `5 s` 撤销条。
+- **默认房屋绝对只读**：默认房屋几何（`house.js`）与初始设备（`seedDemo()`）原封不动保留；每次启动固定加载默认房屋；`HouseStorage` 在底层拒绝覆盖或删除 ID 为 `default` 的文件。
+- **双槽状态隔离**：`SmartHomeController` 在切去自定义房屋时暂存 `m_defaultHome` / `m_defaultScenes`，切回后无损还原默认房屋状态。
+- **无 CSG 墙体门窗切口**：由 `HouseDocument::splitWallSegments` 在 C++ 层将含门窗的墙切分为实墙、窗台下段、过梁上段与门窗扇，QML 仅用 `Repeater3D` 绘制。
+- **实时光源数量上限控制**：`CustomHouseScene3D` 将实时 `PointLight` 限制为最多 8 个（优先分配给当前亮灯房间），其余状态标记采用自发光材质，确保跨 GPU 驱动稳定流畅。
+- **安全与防呆**：`DoorLock` 与电源开关解耦（解锁需长按 `0.9 s`）；删除房间/设备/房屋均需二次确认；批量关灯/全屋关提供 `5 s` 撤销条；编辑器退出有未保存变更时提示 `保存并退出 / 不保存 / 取消`。

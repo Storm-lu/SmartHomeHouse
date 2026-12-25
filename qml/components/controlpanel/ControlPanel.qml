@@ -74,6 +74,7 @@ Item {
     signal roomRequested(string roomName)
     signal deviceHighlightRequested(string roomName, string deviceId)
     signal replaySplashRequested()
+    signal housesPanelRequested()
 
     function showToast(message, kind) {
         toastMessage = message
@@ -229,6 +230,27 @@ Item {
         sequence: "Escape"
         enabled: drawer.opened
         onActivated: drawer.close()
+    }
+
+    // Floating "+" custom house button attached to the outer left edge of the drawer.
+    // Moves smoothly with the drawer and remains visible when the drawer is closed.
+    CockpitButton {
+        id: customHouseTrigger
+        x: root.width - root.drawerVisualOffset - width - Theme.space3
+        y: Theme.space4
+        width: Theme.hitTarget + 4
+        height: Theme.hitTarget + 4
+        variant: "primary"
+        accentColor: Theme.accentCool
+        iconPath: Icons.plus
+        iconSize: 20
+        buttonRadius: Theme.radiusPill
+        tooltipText: "自定义房屋"
+        onClicked: {
+            if (root.soundManager)
+                root.soundManager.play(SoundManager.Click)
+            root.housesPanelRequested()
+        }
     }
 
     // Floating trigger pill when drawer is closed

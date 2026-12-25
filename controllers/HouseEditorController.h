@@ -1,0 +1,151 @@
+#ifndef HOUSEEDITORCONTROLLER_H
+#define HOUSEEDITORCONTROLLER_H
+
+#include "../core/layout/HouseDocument.h"
+#include "../core/layout/commands/CommandHistory.h"
+
+#include <QObject>
+#include <QString>
+#include <QTimer>
+#include <QVariant>
+#include <QVariantList>
+#include <QVariantMap>
+
+#include <memory>
+
+class HouseLibraryController;
+
+// QML-facing controller for the 2D/3D house editor. Owns the working
+// HouseDocument, CommandHistory undo/redo stack, draft autosave timer,
+// and exposes flat Q_INVOKABLE editing operations.
+class HouseEditorController : public QObject
+{
+	Q_OBJECT
+	Q_PROPERTY(bool active READ isActive NOTIFY activeChanged)
+	Q_PROPERTY(QString houseId READ houseId NOTIFY documentChanged)
+	Q_PROPERTY(QString houseName READ houseName NOTIFY documentChanged)
+	Q_PROPERTY(bool dirty READ isDirty NOTIFY stateChanged)
+	Q_PROPERTY(bool canUndo READ canUndo NOTIFY stateChanged)
+	Q_PROPERTY(bool canRedo READ canRedo NOTIFY stateChanged)
+	Q_PROPERTY(QString undoDescription READ undoDescription NOTIFY stateChanged)
+	Q_PROPERTY(QString redoDescription READ redoDescription NOTIFY stateChanged)
+	Q_PROPERTY(QString activeTool READ activeTool WRITE setActiveTool NOTIFY toolChanged)
+	Q_PROPERTY(QString pendingRoomType READ pendingRoomType WRITE setPendingRoomType NOTIFY toolChanged)
+	Q_PROPERTY(QString pendingDeviceType READ pendingDeviceType WRITE setPendingDeviceType NOTIFY toolChanged)
+	Q_PROPERTY(QString selectedId READ selectedId WRITE setSelectedId NOTIFY selectionChanged)
+	Q_PROPERTY(QVariantMap selectedItem READ selectedItem NOTIFY selectionChanged)
+	Q_PROPERTY(QVariantMap layout READ layout NOTIFY documentChanged)
+	Q_PROPERTY(QVariantList validationIssues READ validationIssues NOTIFY documentChanged)
+	Q_PROPERTY(bool hasDraftRecovery READ hasDraftRecovery NOTIFY draftChanged)
+	Q_PROPERTY(QVariantList roomTypeOptions READ roomTypeOptions CONSTANT)
+	Q_PROPERTY(QVariantList deviceTypeOptions READ deviceTypeOptions CONSTANT)
+
+public:
+	explicit HouseEditorController(
+		HouseLibraryController* libraryController,
+		QObject* parent = nullptr
+	);
+
+	bool isActive() const;
+	QString houseId() const;
+	QString houseName() const;
+	bool isDirty() const;
+	bool canUndo() const;
+	bool canRedo() const;
+	QString undoDescription() const;
+	QString redoDescription() const;
+	QString activeTool() const;
+	void setActiveTool(const QString& tool);
+	QString pendingRoomType() const;
+	void setPendingRoomType(const QString& roomType);
+	QString pendingDeviceType() const;
+	void setPendingDeviceType(const QString& deviceType);
+	QString selectedId() const;
+	void setSelectedId(const QString& id);
+	QVariantMap selectedItem() const;
+	QVariantMap layout() const;
+	QVariantList validationIssues() const;
+	bool hasDraftRecovery() const;
+	QVariantList roomTypeOptions() const;
+	QVariantList deviceTypeOptions() const;
+
+	// Session lifecycle
+	Q_INVOKABLE QString openHouse(const QString& id);
+	Q_INVOKABLE QString openNewHouse(const QString& name);
+	Q_INVOKABLE void closeEditor();
+	Q_INVOKABLE QString restoreDraft();
+	Q_INVOKABLE void discardDraft();
+	Q_INVOKABLE QString save();
+	Q_INVOKABLE QString renameHouse(const QString& newName);
+
+	// Drawing & editing commands (all go through CommandHistory for undo/redo)
+	Q_INVOKABLE QString addRoomRect(
+		double x,
+		double y,
+		double width,
+		double depth,
+		const QString& name = QString(),
+		const QString& roomType = QString()
+	);
+	Q_INVOKABLE QString addWallSegment(double x1, double y1, double x2, double y2);
+	Q_INVOKABLE QString addOpeningAt(const QString& kind, double x, double y);
+	Q_INVOKABLE QString addDeviceAt(const QString& deviceType, double x, double y);
+
+	Q_INVOKABLE QString moveItemTo(const QString& id, double x, double y, bool merge = false);
+	Q_INVOKABLE QString moveWallEndpoint(const QString& wallId, bool isEnd, double x, double y, bool merge = false);
+	Q_INVOKABLE QString slideOpeningTo(const QString& openingId, double x, double y, bool merge = false);
+	Q_INVOKABLE QString nudgeSelected(double dx, double dy);
+	Q_INVOKABLE QString updateProperty(const QString& id, const QString& key, const QVariant& value);
+	Q_INVOKABLE QString duplicateSelected();
+	Q_INVOKABLE QString deleteSelected();
+	Q_INVOKABLE QString deleteItem(const QString& id);
+
+	// Undo / redo
+	Q_INVOKABLE bool undo();
+	Q_INVOKABLE bool redo();
+
+	// Live snapping & validation helpers for EditorCanvas2D
+	Q_INVOKABLE QVariantMap snapPoint(double x, double y, double snapRadius = 0.25) const;
+	Q_INVOKABLE QVariantMap previewOpeningAt(const QString& kind, double x, double y, const QString& ignoreId = QString()) const;
+	Q_INVOKABLE QVariantMap previewDeviceAt(const QString& deviceType, double x, double y) const;
+	Q_INVOKABLE QString hitTest(double x, double y) const;
+	Q_INVOKABLE bool canActivateCurrentHouse() const;
+
+	void setStorageDirectory(const QString& dir);
+
+signals:
+	void activeChanged();
+	void documentChanged();
+	void stateChanged();
+	void toolChanged();
+	void selectionChanged();
+	void draftChanged();
+	void statusMessage(const QString& message, bool isError);
+
+private slots:
+	void autosaveDraft();
+
+private:
+	QString executeCommand(std::unique_ptr<LayoutCommand> cmd);
+	QString nextDefaultRoomName(const QString& roomType) const;
+	QString nextDefaultDeviceName(const QString& deviceType) const;
+	QString storageDir() const;
+	void rebuildCaches();
+	void scheduleDraft();
+
+	HouseLibraryController* m_library = nullptr;
+	std::unique_ptr<HouseDocument> m_document;
+	CommandHistory m_history;
+	QTimer m_draftTimer;
+	QString m_storageDir;
+	bool m_active = false;
+	bool m_hasDraftRecovery = false;
+	QString m_activeTool = QStringLiteral("select");
+	QString m_pendingRoomType = QStringLiteral("living");
+	QString m_pendingDeviceType = QStringLiteral("Light");
+	QString m_selectedId;
+	QVariantMap m_layoutCache;
+	QVariantList m_issuesCache;
+};
+
+#endif // HOUSEEDITORCONTROLLER_H

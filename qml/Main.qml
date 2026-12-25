@@ -7,6 +7,9 @@ import SmartHomeHouse
 import "house.js" as H
 import "components/common"
 import "components/controlpanel"
+import "components/house"
+import "components/editor"
+import "components/customhouse"
 
 Window {
     id: win
@@ -51,7 +54,19 @@ Window {
     }))
 
     readonly property var smartHome: homeBackend
+    readonly property var houseLib: houseLibrary
+    readonly property var houseEdit: houseEditor
+    readonly property bool isDefaultHouse: houseLib ? houseLib.isDefaultHouse : true
+    readonly property bool editorActive: houseEdit ? houseEdit.active : false
+    readonly property var activeCustomLayout: houseLib ? houseLib.activeLayout : ({})
+    property string customSelectedRoom: ""
     property SoundManager soundManager: null
+
+    readonly property var activeRoomList: isDefaultHouse
+        ? H.rooms.map(r => ({ name: r[0], area: r[3] }))
+        : ((activeCustomLayout && activeCustomLayout.rooms)
+            ? activeCustomLayout.rooms.map(r => ({ name: String(r.name), area: Number(r.area || 0).toFixed(1) }))
+            : [])
 
     property real yaw: 0
     property real pitch: -89
@@ -184,8 +199,10 @@ Window {
                 totalCount: roomDevs.length
             }
         })
-        if (!mode3d)
+        if (!mode3d) {
             plan.requestPaint()
+            customPlan2d.requestPaint()
+        }
     }
 
     function focusRoom(i) {
@@ -196,11 +213,20 @@ Window {
         dist = i < 0 ? 2000 : 880
         pitch = -55
         yaw = 0
-        if (!mode3d)
+        if (!mode3d) {
             plan.requestPaint()
+            customPlan2d.requestPaint()
+        }
     }
 
     function focusRoomByName(name) {
+        if (!isDefaultHouse) {
+            if (name !== customSelectedRoom && soundManager)
+                soundManager.play(SoundManager.ViewSwitch)
+            customSelectedRoom = name
+            customScene3d.focusRoom(name)
+            return
+        }
         if (name === "") {
             focusRoom(-1)
             return
@@ -316,6 +342,7 @@ Window {
     View3D {
         id: view3d
         anchors.fill: parent
+        visible: win.isDefaultHouse && !win.editorActive
         environment: ExtendedSceneEnvironment {
             backgroundMode: SceneEnvironment.Color
             clearColor: win.night ? "#0f1422" : "#e7dfd2"
@@ -497,7 +524,7 @@ Window {
     MouseArea {
         id: drag
         anchors.fill: parent
-        enabled: win.mode3d
+        enabled: win.isDefaultHouse && !win.editorActive && win.mode3d
         property real lx: 0
         property real ly: 0
         property real downX: 0
@@ -529,7 +556,7 @@ Window {
     Canvas {
         id: plan
         anchors.fill: parent
-        opacity: win.mode3d ? 0 : 1
+        opacity: win.isDefaultHouse && !win.editorActive && !win.mode3d ? 1 : 0
         visible: opacity > 0
         transform: Translate {
             x: -controlPanel.drawerVisualOffset * 0.5
@@ -652,7 +679,7 @@ Window {
 
         MouseArea {
             anchors.fill: parent
-            enabled: !win.mode3d
+            enabled: win.isDefaultHouse && !win.editorActive && !win.mode3d
             cursorShape: Qt.PointingHandCursor
             onClicked: (e) => {
                 const bp = plan.screenToBlueprint(e.x, e.y)
@@ -668,8 +695,33 @@ Window {
         }
     }
 
+    // Data-driven 3D & 2D views for user-defined custom houses
+    CustomHouseScene3D {
+        id: customScene3d
+        visible: !win.isDefaultHouse && !win.editorActive && win.mode3d
+        layout: win.activeCustomLayout
+        runtimeDevices: win.smartHome ? win.smartHome.devices : []
+        night: win.night
+        tall: win.tall
+        selectedRoomName: win.customSelectedRoom
+        cameraOffsetX: win.cameraOffsetX
+        onItemPicked: (roomName, deviceId) => win.openPickedTarget(roomName, deviceId)
+    }
+
+    CustomHousePlan2D {
+        id: customPlan2d
+        visible: !win.isDefaultHouse && !win.editorActive && !win.mode3d
+        layout: win.activeCustomLayout
+        runtimeDevices: win.smartHome ? win.smartHome.devices : []
+        night: win.night
+        selectedRoomName: win.customSelectedRoom
+        drawerOffset: controlPanel.drawerVisualOffset
+        onItemPicked: (roomName, deviceId) => win.openPickedTarget(roomName, deviceId)
+    }
+
     // Unified dark cockpit top toolbar
     Rectangle {
+        visible: !win.editorActive
         x: Theme.space4
         y: Theme.space4
         height: Theme.hitTarget + Theme.space2
@@ -722,8 +774,10 @@ Window {
                     win.night = !win.night
                     if (win.soundManager)
                         win.soundManager.play(win.night ? SoundManager.SwitchOn : SoundManager.SwitchOff)
-                    if (!win.mode3d)
+                    if (!win.mode3d) {
                         plan.requestPaint()
+                        customPlan2d.requestPaint()
+                    }
                 }
             }
             CockpitButton {
@@ -750,7 +804,7 @@ Window {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.space4
         height: Theme.hitTarget + Theme.space2
-        visible: win.mode3d
+        visible: !win.editorActive && win.mode3d
 
         Rectangle {
             anchors.centerIn: parent
@@ -778,22 +832,24 @@ Window {
                     CockpitButton {
                         variant: "chip"
                         text: "全屋"
-                        active: win.sel < 0
+                        active: win.isDefaultHouse ? (win.sel < 0) : (win.customSelectedRoom === "")
                         accentColor: Theme.accentCool
                         tooltipText: "重置 3D 视角到全屋总览"
-                        onClicked: win.focusRoom(-1)
+                        onClicked: win.focusRoomByName("")
                     }
                     Repeater {
-                        model: H.rooms
+                        model: win.activeRoomList
                         delegate: CockpitButton {
+                            id: bottomRoomPill
                             required property var modelData
-                            required property int index
                             variant: "chip"
-                            text: modelData[0]
-                            active: win.sel === index
+                            text: String(modelData.name)
+                            active: win.isDefaultHouse
+                                ? (win.sel >= 0 && H.rooms[win.sel][0] === String(modelData.name))
+                                : (win.customSelectedRoom === String(modelData.name))
                             accentColor: Theme.accentCool
-                            tooltipText: "聚焦「" + modelData[0] + "」（" + modelData[3] + "㎡）"
-                            onClicked: win.focusRoom(index)
+                            tooltipText: "聚焦「" + String(modelData.name) + "」（" + String(modelData.area) + "㎡）"
+                            onClicked: win.focusRoomByName(String(bottomRoomPill.modelData.name))
                         }
                     }
                 }
@@ -803,9 +859,12 @@ Window {
 
     ControlPanel {
         id: controlPanel
+        visible: !win.editorActive
         backend: win.smartHome
         soundManager: win.soundManager
-        currentRoom: win.sel >= 0 ? H.rooms[win.sel][0] : ""
+        currentRoom: win.isDefaultHouse
+            ? (win.sel >= 0 ? H.rooms[win.sel][0] : "")
+            : win.customSelectedRoom
         onRoomRequested: (roomName) => win.focusRoomByName(roomName)
         onDeviceHighlightRequested: (roomName, deviceId) => {
             win.highlightedDeviceId = deviceId
@@ -815,6 +874,50 @@ Window {
         onReplaySplashRequested: {
             splashScreen.replay()
         }
+        onHousesPanelRequested: {
+            myHousesDialog.open()
+        }
+    }
+
+    MyHousesDialog {
+        id: myHousesDialog
+        library: win.houseLib
+        soundManager: win.soundManager
+        onNewHouseEditRequested: (name) => {
+            if (win.houseEdit)
+                win.houseEdit.openNewHouse(name)
+        }
+        onEditRequested: (houseId) => {
+            if (win.houseEdit)
+                win.houseEdit.openHouse(houseId)
+        }
+        onHouseActivated: (houseId) => {
+            win.customSelectedRoom = ""
+            if (houseId === "default")
+                win.focusRoom(-1)
+            else
+                customScene3d.frameAll()
+        }
+    }
+
+    HouseEditorOverlay {
+        id: editorOverlay
+        editor: win.houseEdit
+        soundManager: win.soundManager
+        onExitCompleted: (houseId) => {
+            if (win.houseLib)
+                win.houseLib.refresh()
+        }
+    }
+
+    onClosing: (close) => {
+        if (win.editorActive && win.houseEdit && win.houseEdit.dirty) {
+            close.accepted = false
+            editorOverlay.requestExit()
+            return
+        }
+        if (win.houseLib)
+            win.houseLib.persistActiveCustomState()
     }
 
     Splash {

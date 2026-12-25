@@ -31,10 +31,37 @@ set(SMART_HOME_CORE_SOURCES
 	${SMART_HOME_ROOT}/core/scenes/Scene.cpp
 	${SMART_HOME_ROOT}/core/logging/LogBook.h
 	${SMART_HOME_ROOT}/core/logging/LogBook.cpp
+	${SMART_HOME_ROOT}/core/layout/LayoutTypes.h
+	${SMART_HOME_ROOT}/core/layout/LayoutItem.h
+	${SMART_HOME_ROOT}/core/layout/LayoutItem.cpp
+	${SMART_HOME_ROOT}/core/layout/WallItem.h
+	${SMART_HOME_ROOT}/core/layout/WallItem.cpp
+	${SMART_HOME_ROOT}/core/layout/OpeningItem.h
+	${SMART_HOME_ROOT}/core/layout/OpeningItem.cpp
+	${SMART_HOME_ROOT}/core/layout/RoomItem.h
+	${SMART_HOME_ROOT}/core/layout/RoomItem.cpp
+	${SMART_HOME_ROOT}/core/layout/DevicePlacementItem.h
+	${SMART_HOME_ROOT}/core/layout/DevicePlacementItem.cpp
+	${SMART_HOME_ROOT}/core/layout/LayoutItemFactory.h
+	${SMART_HOME_ROOT}/core/layout/LayoutItemFactory.cpp
+	${SMART_HOME_ROOT}/core/layout/HouseDocument.h
+	${SMART_HOME_ROOT}/core/layout/HouseDocument.cpp
+	${SMART_HOME_ROOT}/core/layout/LayoutValidator.h
+	${SMART_HOME_ROOT}/core/layout/LayoutValidator.cpp
+	${SMART_HOME_ROOT}/core/layout/commands/LayoutCommand.h
+	${SMART_HOME_ROOT}/core/layout/commands/LayoutCommand.cpp
+	${SMART_HOME_ROOT}/core/layout/commands/CommandHistory.h
+	${SMART_HOME_ROOT}/core/layout/commands/CommandHistory.cpp
 	${SMART_HOME_ROOT}/infrastructure/persistence/ConfigStorage.h
 	${SMART_HOME_ROOT}/infrastructure/persistence/ConfigStorage.cpp
+	${SMART_HOME_ROOT}/infrastructure/persistence/HouseStorage.h
+	${SMART_HOME_ROOT}/infrastructure/persistence/HouseStorage.cpp
 	${SMART_HOME_ROOT}/controllers/SmartHomeController.h
-	${SMART_HOME_ROOT}/controllers/SmartHomeController.cpp)
+	${SMART_HOME_ROOT}/controllers/SmartHomeController.cpp
+	${SMART_HOME_ROOT}/controllers/HouseLibraryController.h
+	${SMART_HOME_ROOT}/controllers/HouseLibraryController.cpp
+	${SMART_HOME_ROOT}/controllers/HouseEditorController.h
+	${SMART_HOME_ROOT}/controllers/HouseEditorController.cpp)
 
 qt_add_library(smarthome_core STATIC ${SMART_HOME_CORE_SOURCES})
 target_include_directories(smarthome_core PUBLIC ${SMART_HOME_ROOT})
@@ -121,6 +148,40 @@ foreach(qml_file IN LISTS SMART_HOME_PANEL_QML_FILES)
 	list(APPEND SMART_HOME_PANEL_QML_SOURCES ${qml_path})
 endforeach()
 
+set(SMART_HOME_HOUSE_DIR ${SMART_HOME_QML_ROOT}/components/house)
+set(SMART_HOME_HOUSE_QML_FILES
+	MyHousesDialog.qml)
+set(SMART_HOME_HOUSE_QML_SOURCES)
+foreach(qml_file IN LISTS SMART_HOME_HOUSE_QML_FILES)
+	set(qml_path ${SMART_HOME_HOUSE_DIR}/${qml_file})
+	set_source_files_properties(${qml_path} PROPERTIES QT_RESOURCE_ALIAS "components/house/${qml_file}")
+	list(APPEND SMART_HOME_HOUSE_QML_SOURCES ${qml_path})
+endforeach()
+
+set(SMART_HOME_EDITOR_DIR ${SMART_HOME_QML_ROOT}/components/editor)
+set(SMART_HOME_EDITOR_QML_FILES
+	HouseEditorOverlay.qml
+	EditorPalette.qml
+	EditorCanvas2D.qml
+	EditorInspector.qml)
+set(SMART_HOME_EDITOR_QML_SOURCES)
+foreach(qml_file IN LISTS SMART_HOME_EDITOR_QML_FILES)
+	set(qml_path ${SMART_HOME_EDITOR_DIR}/${qml_file})
+	set_source_files_properties(${qml_path} PROPERTIES QT_RESOURCE_ALIAS "components/editor/${qml_file}")
+	list(APPEND SMART_HOME_EDITOR_QML_SOURCES ${qml_path})
+endforeach()
+
+set(SMART_HOME_CUSTOM3D_DIR ${SMART_HOME_QML_ROOT}/components/customhouse)
+set(SMART_HOME_CUSTOM3D_QML_FILES
+	CustomHouseScene3D.qml
+	CustomHousePlan2D.qml)
+set(SMART_HOME_CUSTOM3D_QML_SOURCES)
+foreach(qml_file IN LISTS SMART_HOME_CUSTOM3D_QML_FILES)
+	set(qml_path ${SMART_HOME_CUSTOM3D_DIR}/${qml_file})
+	set_source_files_properties(${qml_path} PROPERTIES QT_RESOURCE_ALIAS "components/customhouse/${qml_file}")
+	list(APPEND SMART_HOME_CUSTOM3D_QML_SOURCES ${qml_path})
+endforeach()
+
 qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 	SOURCES
 		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.h
@@ -132,7 +193,10 @@ qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 		${SMART_HOME_THEME_QML_SOURCES}
 		${SMART_HOME_COMMON_QML_SOURCES}
 		${SMART_HOME_DEVICES_QML_SOURCES}
-		${SMART_HOME_PANEL_QML_SOURCES})
+		${SMART_HOME_PANEL_QML_SOURCES}
+		${SMART_HOME_HOUSE_QML_SOURCES}
+		${SMART_HOME_EDITOR_QML_SOURCES}
+		${SMART_HOME_CUSTOM3D_QML_SOURCES})
 target_include_directories(SmartHomeHouse PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/audio)
 target_link_libraries(SmartHomeHouse PRIVATE smarthome_core Qt6::Quick Qt6::Quick3D Qt6::QuickControls2 Qt6::Multimedia)
 
@@ -143,4 +207,8 @@ if(SMART_HOME_BUILD_TESTS)
 	qt_add_executable(tst_smarthome ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_smarthome.cpp)
 	target_link_libraries(tst_smarthome PRIVATE smarthome_core Qt6::Test)
 	add_test(NAME tst_smarthome COMMAND tst_smarthome)
+
+	qt_add_executable(tst_layout ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_layout.cpp)
+	target_link_libraries(tst_layout PRIVATE smarthome_core Qt6::Test)
+	add_test(NAME tst_layout COMMAND tst_layout)
 endif()

@@ -57,6 +57,17 @@ QtObject {
     readonly property string room: "M4 4h16v16H4V4 Z M4 12h9 M13 4v8 M13 15v5"
     readonly property string play: "M7 5l12 7-12 7V5 Z"
 
+    // House editor tools
+    readonly property string cursor: "M5 3l14 9-6 2-3 6L5 3 Z"
+    readonly property string wall: "M3 7h18v10H3V7 Z M9 7v5 M15 12v5 M3 12h18"
+    readonly property string door: "M6 20V4h12v16 M3 20h18 M14 12h0.01"
+    readonly property string windowPane: "M4 5h16v14H4V5 Z M12 5v14 M4 12h16"
+    readonly property string redo: "M15 14l5-5-5-5 M20 9H9.5a5.5 5.5 0 1 0 0 11H12"
+    readonly property string copy: "M9 9h10v10H9V9 Z M5 15V5h10"
+    readonly property string edit: "M4 20h4l10-10-4-4L4 16v4 Z M13 7l4 4"
+    readonly property string upload: "M12 16V4 M7 9l5-5 5 5 M4 20h16"
+    readonly property string download: "M12 4v12 M7 11l5 5 5-5 M4 20h16"
+
     function forDeviceType(deviceType) {
         if (deviceType === "Light")
             return light

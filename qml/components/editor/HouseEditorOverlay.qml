@@ -1,0 +1,453 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import SmartHomeHouse
+import "../common"
+import "../customhouse"
+
+// Dedicated full-screen house editor overlay hiding the right control drawer.
+// Supports 2D floor-plan drafting, instant 3D preview, undo/redo, draft recovery,
+// and Save / Don't Save / Cancel prompt on exit with unsaved changes.
+Rectangle {
+    id: overlay
+    anchors.fill: parent
+    color: Theme.panelSolid
+    visible: editor && editor.active
+    z: 700
+    focus: visible
+
+    property var editor: null
+    property SoundManager soundManager: null
+
+    property bool preview3d: false
+    property bool exitConfirmVisible: false
+    property string bannerText: ""
+    property bool bannerError: false
+
+    signal exitCompleted(string houseId)
+
+    function showBanner(msg, isErr) {
+        bannerText = msg
+        bannerError = isErr
+        bannerTimer.restart()
+    }
+
+    function requestExit() {
+        if (editor && editor.dirty) {
+            exitConfirmVisible = true
+            return
+        }
+        finishExit()
+    }
+
+    function finishExit() {
+        const hid = editor ? editor.houseId : ""
+        exitConfirmVisible = false
+        preview3d = false
+        if (editor)
+            editor.closeEditor()
+        exitCompleted(hid)
+    }
+
+    Connections {
+        target: overlay.editor
+        function onStatusMessage(message, isError) {
+            overlay.showBanner(message, isError)
+        }
+    }
+
+    Timer {
+        id: bannerTimer
+        interval: 3200
+        onTriggered: overlay.bannerText = ""
+    }
+
+    // Keyboard shortcuts
+    Shortcut { sequence: "Ctrl+Z"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.undo() }
+    Shortcut { sequence: "Ctrl+Y"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.redo() }
+    Shortcut { sequence: "Ctrl+S"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.save() }
+    Shortcut { sequence: "Ctrl+D"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.duplicateSelected() }
+    Shortcut { sequence: "Delete"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.deleteSelected() }
+    Shortcut {
+        sequence: "Escape"
+        enabled: overlay.visible
+        onActivated: {
+            if (overlay.exitConfirmVisible)
+                overlay.exitConfirmVisible = false
+            else if (editorCanvas.chainingWall || editorCanvas.drawingRoom)
+                editorCanvas.cancelActiveToolOperation()
+            else if (overlay.editor && overlay.editor.activeTool !== "select")
+                overlay.editor.activeTool = "select"
+        }
+    }
+    Shortcut { sequence: "Left"; enabled: overlay.visible && !overlay.preview3d; onActivated: if (overlay.editor) overlay.editor.nudgeSelected(-0.1, 0) }
+    Shortcut { sequence: "Right"; enabled: overlay.visible && !overlay.preview3d; onActivated: if (overlay.editor) overlay.editor.nudgeSelected(0.1, 0) }
+    Shortcut { sequence: "Up"; enabled: overlay.visible && !overlay.preview3d; onActivated: if (overlay.editor) overlay.editor.nudgeSelected(0, -0.1) }
+    Shortcut { sequence: "Down"; enabled: overlay.visible && !overlay.preview3d; onActivated: if (overlay.editor) overlay.editor.nudgeSelected(0, 0.1) }
+
+    Keys.onPressed: (e) => {
+        if (e.key === Qt.Key_Space)
+            editorCanvas.spaceHeld = true
+    }
+    Keys.onReleased: (e) => {
+        if (e.key === Qt.Key_Space)
+            editorCanvas.spaceHeld = false
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        // ── Top Bar ─────────────────────────────────────────────────────────
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 56
+            color: Theme.cardBg
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: Theme.borderSubtle
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theme.space4
+                anchors.rightMargin: Theme.space4
+                spacing: Theme.space2
+
+                SvgIcon {
+                    pathData: Icons.edit
+                    size: 18
+                    color: Theme.accentCool
+                }
+
+                CockpitField {
+                    Layout.preferredWidth: 220
+                    text: overlay.editor ? overlay.editor.houseName : ""
+                    placeholderText: "房屋名称"
+                    onEditingFinished: {
+                        if (overlay.editor && text.trim() !== "" && text !== overlay.editor.houseName)
+                            overlay.editor.renameHouse(text)
+                    }
+                }
+
+                Text {
+                    visible: overlay.editor && overlay.editor.dirty
+                    text: "· 未保存"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaption
+                    color: Theme.accentLight
+                    textFormat: Text.PlainText
+                }
+
+                Item { Layout.fillWidth: true }
+
+                CockpitButton {
+                    variant: "ghost"
+                    iconPath: Icons.undo
+                    text: "撤销"
+                    enabled: overlay.editor && overlay.editor.canUndo
+                    tooltipText: overlay.editor && overlay.editor.canUndo
+                        ? ("撤销：" + overlay.editor.undoDescription + " (Ctrl+Z)") : "无可撤销操作"
+                    onClicked: if (overlay.editor) overlay.editor.undo()
+                }
+
+                CockpitButton {
+                    variant: "ghost"
+                    iconPath: Icons.redo
+                    text: "重做"
+                    enabled: overlay.editor && overlay.editor.canRedo
+                    tooltipText: overlay.editor && overlay.editor.canRedo
+                        ? ("重做：" + overlay.editor.redoDescription + " (Ctrl+Y)") : "无可重做操作"
+                    onClicked: if (overlay.editor) overlay.editor.redo()
+                }
+
+                CockpitButton {
+                    variant: "chip"
+                    iconPath: overlay.preview3d ? Icons.view2d : Icons.view3d
+                    text: overlay.preview3d ? "返回 2D 编辑" : "3D 预览"
+                    active: overlay.preview3d
+                    accentColor: Theme.accentCool
+                    onClicked: {
+                        overlay.preview3d = !overlay.preview3d
+                        if (overlay.preview3d)
+                            editorPreview3d.frameAll()
+                        if (overlay.soundManager)
+                            overlay.soundManager.play(SoundManager.ViewSwitch)
+                    }
+                }
+
+                CockpitButton {
+                    variant: "primary"
+                    accentColor: Theme.accentSafe
+                    iconPath: Icons.save
+                    text: "保存"
+                    tooltipText: "保存房屋配置 (Ctrl+S)"
+                    onClicked: {
+                        if (!overlay.editor)
+                            return
+                        const err = overlay.editor.save()
+                        if (overlay.soundManager)
+                            overlay.soundManager.play(err ? SoundManager.Error : SoundManager.Success)
+                    }
+                }
+
+                CockpitButton {
+                    variant: "secondary"
+                    iconPath: Icons.exit
+                    text: "退出"
+                    onClicked: overlay.requestExit()
+                }
+            }
+        }
+
+        // Draft recovery banner
+        Rectangle {
+            visible: overlay.editor && overlay.editor.hasDraftRecovery
+            Layout.fillWidth: true
+            Layout.preferredHeight: 42
+            color: Theme.tintLight
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theme.space4
+                anchors.rightMargin: Theme.space4
+                spacing: Theme.space2
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "检测到上次未保存的自动恢复草稿，是否恢复？"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaption
+                    color: Theme.accentLight
+                    textFormat: Text.PlainText
+                }
+
+                CockpitButton {
+                    variant: "primary"
+                    accentColor: Theme.accentLight
+                    text: "恢复草稿"
+                    onClicked: if (overlay.editor) overlay.editor.restoreDraft()
+                }
+
+                CockpitButton {
+                    variant: "ghost"
+                    text: "忽略"
+                    onClicked: if (overlay.editor) overlay.editor.discardDraft()
+                }
+            }
+        }
+
+        // ── Main Workspace (Left Palette + Center Canvas/3D + Right Inspector) ──
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
+            EditorPalette {
+                Layout.fillHeight: true
+                editor: overlay.editor
+                soundManager: overlay.soundManager
+                visible: !overlay.preview3d
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                EditorCanvas2D {
+                    id: editorCanvas
+                    anchors.fill: parent
+                    visible: !overlay.preview3d
+                    editor: overlay.editor
+                    onStatusReported: (msg, isErr) => overlay.showBanner(msg, isErr)
+                }
+
+                CustomHouseScene3D {
+                    id: editorPreview3d
+                    visible: overlay.preview3d
+                    layout: overlay.editor ? overlay.editor.layout : ({})
+                    night: true
+                    tall: false
+                    interactiveCamera: true
+                }
+
+                // Inline status toast at bottom center of canvas
+                Rectangle {
+                    visible: overlay.bannerText !== ""
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: Theme.space3
+                    width: Math.min(parent.width - Theme.space6, bannerLbl.implicitWidth + Theme.space5)
+                    height: 36
+                    radius: Theme.radiusPill
+                    color: overlay.bannerError ? Theme.tintAlarm : Theme.elevatedBg
+                    border.width: 1
+                    border.color: overlay.bannerError ? Theme.accentAlarm : Theme.accentSafe
+
+                    Text {
+                        id: bannerLbl
+                        anchors.centerIn: parent
+                        text: overlay.bannerText
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontCaption
+                        color: overlay.bannerError ? Theme.alarmText : Theme.textPrimary
+                        textFormat: Text.PlainText
+                    }
+                }
+            }
+
+            EditorInspector {
+                Layout.fillHeight: true
+                editor: overlay.editor
+                soundManager: overlay.soundManager
+                onStatusReported: (msg, isErr) => overlay.showBanner(msg, isErr)
+            }
+        }
+
+        // ── Bottom Status Bar ───────────────────────────────────────────────
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 32
+            color: Theme.cardBg
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 1
+                color: Theme.borderSubtle
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theme.space4
+                anchors.rightMargin: Theme.space4
+                spacing: Theme.space4
+
+                Text {
+                    text: "坐标：(" + editorCanvas.cursorWorldX.toFixed(1) + " m, " + editorCanvas.cursorWorldY.toFixed(1) + " m)"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaption
+                    font.features: ({ "tnum": 1 })
+                    color: Theme.textSecondary
+                    textFormat: Text.PlainText
+                }
+
+                Text {
+                    text: "缩放：" + Math.round(editorCanvas.pixelsPerMeter / 56 * 100) + "%"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaption
+                    color: Theme.textSecondary
+                    textFormat: Text.PlainText
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: {
+                        const t = overlay.editor ? overlay.editor.activeTool : "select"
+                        if (overlay.preview3d) return "3D 实时预览：拖拽旋转视角 · 滚轮缩放"
+                        if (t === "room") return "房间工具：拖拽矩形创建房间并自动合并相邻共享墙 · 滚轮缩放"
+                        if (t === "wall") return "墙壁工具：连续点击画墙，按住 Shift 自由角度，右键/Esc 结束"
+                        if (t === "door") return "门工具：靠近墙体点击放置门，自动校验不重叠/不越界"
+                        if (t === "window") return "窗工具：靠近墙体点击放置窗，可在右侧检查器调整窗台高"
+                        if (t === "device") return "设备工具：点击房间内放置智能设备（窗帘/门锁可自动吸附门窗）"
+                        return "选择工具：点击选中 · 拖拽移动 · 方向键微调 0.1m · Space/中键拖动画布 · Ctrl+Z/Y/S/D/Del"
+                    }
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaption
+                    color: Theme.accentCool
+                    textFormat: Text.PlainText
+                }
+            }
+        }
+    }
+
+    // Unsaved changes confirmation dialog (保存 / 不保存 / 取消)
+    Rectangle {
+        visible: overlay.exitConfirmVisible
+        anchors.fill: parent
+        color: Theme.overlayDim
+        z: 10
+
+        MouseArea { anchors.fill: parent }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 380
+            height: 168
+            radius: Theme.radiusCard
+            color: Theme.panelSolid
+            border.width: 1
+            border.color: Theme.borderStrong
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Theme.space5
+                spacing: Theme.space3
+
+                Text {
+                    text: "有未保存的修改"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontTitle
+                    font.weight: Font.Bold
+                    color: Theme.textPrimary
+                    textFormat: Text.PlainText
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "是否在退出编辑器前保存当前更改？"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontBody
+                    color: Theme.textSecondary
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
+
+                    CockpitButton {
+                        variant: "secondary"
+                        text: "取消"
+                        onClicked: overlay.exitConfirmVisible = false
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    CockpitButton {
+                        variant: "danger"
+                        text: "不保存"
+                        onClicked: {
+                            if (overlay.editor)
+                                overlay.editor.discardDraft()
+                            overlay.finishExit()
+                        }
+                    }
+
+                    CockpitButton {
+                        variant: "primary"
+                        accentColor: Theme.accentSafe
+                        text: "保存并退出"
+                        onClicked: {
+                            if (!overlay.editor)
+                                return
+                            const err = overlay.editor.save()
+                            if (!err)
+                                overlay.finishExit()
+                            else
+                                overlay.exitConfirmVisible = false
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
