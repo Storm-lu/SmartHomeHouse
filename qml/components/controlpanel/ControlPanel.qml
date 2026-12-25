@@ -233,13 +233,19 @@ Item {
     }
 
     // Floating "+" custom house button attached to the outer left edge of the drawer.
-    // Moves smoothly with the drawer and remains visible when the drawer is closed.
+    // When the drawer is closed it sits cleanly to the left of the "控制面板" pill
+    // without overlapping, and moves smoothly with the drawer when opened.
     CockpitButton {
         id: customHouseTrigger
-        x: root.width - root.drawerVisualOffset - width - Theme.space3
+        readonly property real closedRightReserved: openTrigger.width + Theme.space4 + Theme.space2
+        readonly property real openRightReserved: root.drawerVisualOffset + Theme.space3
+        readonly property real rightOffset: drawer.position < 0.05
+            ? closedRightReserved
+            : Math.max(openRightReserved, closedRightReserved * (1.0 - drawer.position))
+        x: root.width - width - rightOffset
         y: Theme.space4
-        width: Theme.hitTarget + 4
-        height: Theme.hitTarget + 4
+        width: Theme.hitTarget
+        height: Theme.hitTarget
         variant: "primary"
         accentColor: Theme.accentCool
         iconPath: Icons.plus
