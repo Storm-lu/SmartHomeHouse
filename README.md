@@ -2,6 +2,28 @@
 
 基于 Qt 6 Quick / Qt Quick 3D 的全屋智能控制系统课程作业。采用统一的暗色“控制驾驶舱”设计系统、GPU 矢量蓝图启动动画、2D/3D 双向联动数字孪生视图、右侧抽屉式控制面板，以及**支持用户设计 2D 平面图并自动生成 3D 房屋的自定义户型编辑器**。
 
+## 项目结构
+
+```text
+SmartHomeHouse/
+├── app/                        # 应用入口、AppBootstrap 启动引导、audio/ 音效层
+├── controllers/                # QML 外观层：SmartHome / HouseLibrary / HouseEditor 控制器
+├── core/                       # 领域模型（仅依赖 Qt6::Core）
+│   ├── devices/                # Device 基类、5 类设备、DeviceFactory
+│   ├── home/  rooms/  scenes/  logging/
+│   └── layout/                 # 自定义房屋布局模型、校验与 commands/ 撤销重做
+├── infrastructure/persistence/ # 配置与房屋 JSON 持久化
+├── qml/                        # Qt Quick 界面：Main、Splash、theme/、components/
+├── tests/                      # Qt Test 单元测试（tst_smarthome / tst_layout）
+├── docs/                       # 用户手册、架构说明、API 与 OOP 报告素材
+├── CMakeLists.txt              # 唯一 CMake 构建入口
+├── CMakePresets.json
+├── README.md
+└── .gitignore
+```
+
+目录职责、依赖方向与本次清理记录见 [项目结构说明](docs/project_structure.md)。
+
 ## 主要功能
 
 - **控制驾驶舱抽屉（440 px）**：顶部全屋实时摘要（开启数、传感器室温、门锁/离线告警）、一键场景栏、房间芯片联动栏、底部 4 个分页（`设备 / 场景 / 日志 / 设置`）以及支持 **5 秒撤销（Undo）** 的批量操作提示条。
@@ -19,23 +41,25 @@
 
 要求：Qt 6.5 或更高版本（含 `Quick`、`Quick3D`、`QuickControls2`、`Multimedia`，本机使用 **Qt 6.11.2 MSVC 2022 64-bit** 验证）、CMake 3.21+ 和支持 C++17 的编译器。
 
-推荐用 Qt Creator 打开根目录 [CMakeLists.txt](CMakeLists.txt)，选择桌面套件后构建并运行 `SmartHomeHouse`。也可以在已加载 MSVC 环境的终端中：
+推荐用 Qt Creator 打开根目录 [CMakeLists.txt](CMakeLists.txt)，选择桌面套件后构建并运行 `SmartHomeHouse`。也可以在已加载 MSVC 生成环境、安装 Ninja 的终端中使用预设：
 
 ```powershell
-cmake -S . -B build -DCMAKE_PREFIX_PATH="D:/Qt/6.11.2/msvc2022_64" -DSMART_HOME_BUILD_TESTS=ON
-cmake --build build --target SmartHomeHouse tst_smarthome tst_layout
-.\build\SmartHomeHouse.exe
+cmake --preset x64-debug -DSMART_HOME_BUILD_TESTS=ON
+cmake --build out/build/x64-debug --target SmartHomeHouse tst_smarthome tst_layout
+.\out\build\x64-debug\SmartHomeHouse.exe
 ```
 
-运行全部单元测试（本机构建目录为 `.dsh-build`，按实际输出目录调整）：
+运行全部单元测试（需保证 Qt 的 `bin` 目录在 `PATH` 中，且系统临时目录可写）：
 
 ```powershell
-.\.dsh-build\tst_smarthome.exe
-.\.dsh-build\tst_layout.exe
+ctest --test-dir out/build/x64-debug --output-on-failure
 ```
+
+> [CMakePresets.json](CMakePresets.json) 中的 Qt 路径为 `D:/Qt/6.11.2/msvc2022_64`；如本机不同，可通过 `-DQt6_DIR=...` 覆盖或改用 Qt Creator 套件。构建产物集中在 `out/build/` 下，不污染源码目录。
 
 ## 文档
 
+- [项目结构说明](docs/project_structure.md)
 - [用户手册](docs/user_manual.md)
 - [架构说明](docs/architecture.md)
 - [QML / C++ 接口说明](docs/api.md)
@@ -43,7 +67,7 @@ cmake --build build --target SmartHomeHouse tst_smarthome tst_layout
 
 ## 验证
 
-- **后端单元测试**：
+- **后端单元测试**（结构清理后已于 2026-12-25 重新构建并运行）：
   - `tst_smarthome.exe`：**10 项通过、0 项失败**（含 `DoorLock` 安全逻辑、JSON 存取往返与 `removeDevice` 校验）。
   - `tst_layout.exe`：**9 项通过、0 项失败**（含 `LayoutItem` 多态与工厂、共享墙合并与门窗墙体分段、校验规则、命令模式撤销/重做与合并、原子保存与损坏/高版本文件保护、运行时 `Home` 桥接及端到端切换与状态恢复）。
 - **静态检查**：仓库全部 **31 个 QML 文件**通过 `qmllint`，退出码 `0`、无错误、无警告、无提示。
