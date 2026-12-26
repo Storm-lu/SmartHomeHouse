@@ -99,6 +99,9 @@ QtObject {
     // Caption buttons stay plain and compact like native Windows glyphs.
     readonly property int windowControlWidth: 40
     readonly property int windowControlHeight: 28
+    // The icons live in a 24-unit viewBox but only span 14–16 units. Keeping
+    // that canvas at 15 px yields the ~10 px Windows 11 caption glyph.
+    readonly property int windowGlyphSize: 15
     readonly property int windowControlsWidth: windowControlWidth * 3
     readonly property int windowControlsMargin: 8
     readonly property color windowCloseHover: "#C42B1C"

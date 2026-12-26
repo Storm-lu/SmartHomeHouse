@@ -3,7 +3,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Shapes
 import SmartHomeHouse
 
-// Plain Windows-style caption button: a thin glyph on an unframed hit area.
+// Plain Windows 11-style caption button: a compact 10 px glyph on an
+// unframed hit area. The glyph uses the shared 24-unit icon coordinate space.
 Button {
     id: control
     property string iconPath: ""
@@ -29,13 +30,14 @@ Button {
     contentItem: Shape {
         id: glyph
         anchors.centerIn: parent
-        width: 14
-        height: 14
+        width: Theme.windowGlyphSize
+        height: Theme.windowGlyphSize
         antialiasing: true
         preferredRendererType: Shape.CurveRenderer
         transform: Scale {
-            xScale: glyph.width / 24
-            yScale: glyph.height / 24
+            // Scale the 24-unit icon path to the native Windows caption size.
+            xScale: Theme.windowGlyphSize / 24
+            yScale: Theme.windowGlyphSize / 24
         }
 
         ShapePath {
