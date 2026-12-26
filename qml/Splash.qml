@@ -1,332 +1,310 @@
+// qmllint disable unqualified
+// startupState is the StartupFlow object injected by the application engine.
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Shapes
 import SmartHomeHouse
-import "house.js" as H
 
-// GPU-accelerated startup blueprint animation using Theme tokens and QtQuick.Shapes.
-// Avoids per-frame Canvas repaints, supports click / key skip, and emits
-// introStarted() right as the curtain lifts so Main.qml's 3D walls rise visibly.
-Rectangle {
-    id: splash
-    anchors.fill: parent
-    color: Theme.panelSolid
-    focus: visible
+// Copilot startup splash: a dedicated frameless, transparent window. The
+// first window shows a blueprint sketch, then a left-to-right light sweep
+// reveals the rendered 3D house. All loading happens in StartupFlow and the
+// status/progress properties below reflect those real stages.
+Window {
+    id: splashRoot
+    width: 720
+    height: 450
+    visible: false
+    flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+    color: "transparent"
+    title: "SmartHomeHouse · Copilot"
 
-    property SoundManager soundManager: null
-    property real timeline: 0
-    property bool finishedEmitted: false
+    property real reveal: 0
+    readonly property bool revealing: reveal > 0 && reveal < 1
 
-    signal introStarted()
-    signal finished()
-
-    readonly property string stageText: {
-        if (timeline < 0.30)
-            return "正在加载建筑户型…"
-        if (timeline < 0.62)
-            return "正在初始化智能设备…"
-        if (timeline < 0.90)
-            return "正在同步 3D 数字孪生…"
-        return "准备就绪"
+    function startShow() {
+        introAnim.stop()
+        wipeAnim.stop()
+        reveal = 0
+        cardRoot.opacity = 0
+        introAnim.restart()
+        cardRoot.forceActiveFocus()
     }
 
-    function clamp01(v) {
-        return Math.max(0, Math.min(1, v))
+    onActiveChanged: {
+        if (active)
+            cardRoot.forceActiveFocus()
+    }
+    onClosing: (close) => {
+        close.accepted = false
+        startupState.requestSkip()
     }
 
-    function easeOutCubic(v) {
-        const t = clamp01(v)
-        return 1 - Math.pow(1 - t, 3)
-    }
-
-    function replay() {
-        finishedEmitted = false
-        opacity = 1
-        visible = true
-        timeline = 0
-        focus = true
-        if (soundManager)
-            soundManager.play(SoundManager.Startup)
-        fadeOut.stop()
-        timelineAnim.restart()
-    }
-
-    function skip() {
-        if (!visible || fadeOut.running)
-            return
-        if (soundManager)
-            soundManager.play(SoundManager.Click)
-        timelineAnim.stop()
-        timeline = 1
-        startExit()
-    }
-
-    function startExit() {
-        if (!finishedEmitted) {
-            finishedEmitted = true
-            splash.introStarted()
+    Connections {
+        target: startupState
+        function onSplashShown() {
+            splashRoot.startShow()
         }
-        fadeOut.restart()
     }
 
-    onSoundManagerChanged: if (soundManager && visible) soundManager.playStartupOnce()
-    Component.onCompleted: if (soundManager && visible) soundManager.playStartupOnce()
+    // Soft layered rim around the floating card (transparent Window corners).
+    Rectangle {
+        x: 2
+        y: 1
+        width: 716
+        height: 447
+        radius: 30
+        color: "#23000000"
+        antialiasing: true
+    }
+    Rectangle {
+        x: 6
+        y: 4
+        width: 708
+        height: 441
+        radius: 26
+        color: "#45000000"
+        antialiasing: true
+    }
 
-    Keys.onPressed: (event) => {
-        if (visible) {
+    Rectangle {
+        id: cardRoot
+        x: 10
+        y: 8
+        width: 700
+        height: 432
+        radius: 22
+        opacity: 0
+        border.width: 1
+        border.color: "#2B3B56"
+        antialiasing: true
+        focus: true
+
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#152238" }
+            GradientStop { position: 0.52; color: "#0D182B" }
+            GradientStop { position: 1.0; color: "#080F1D" }
+        }
+
+        Keys.onPressed: (event) => {
+            startupState.requestSkip()
             event.accepted = true
-            skip()
+        }
+
+        // Title block
+        Text {
+            id: titleText
+            x: 42
+            y: 15
+            text: "SmartHomeHouse"
+            color: Theme.textPrimary
+            font.family: Theme.fontFamily
+            font.pixelSize: 40
+            font.weight: Font.DemiBold
+            font.letterSpacing: 0.2
+        }
+        Row {
+            x: 44
+            y: 72
+            spacing: 8
+            Text {
+                text: "Copilot"
+                color: Theme.accentCool
+                font.family: Theme.fontFamily
+                font.pixelSize: 17
+                font.weight: Font.DemiBold
+                font.letterSpacing: 0.4
+            }
+            Rectangle {
+                width: 3
+                height: 3
+                radius: 1.5
+                color: "#607089"
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Text {
+                text: "v" + startupState.version
+                color: Theme.textSecondary
+                font.family: Theme.fontFamily
+                font.pixelSize: 13
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+
+        // A restrained accent rule opposite the title.
+        Rectangle {
+            anchors.right: parent.right
+            anchors.rightMargin: 42
+            y: 31
+            width: 76
+            height: 2
+            radius: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#003ED6F5" }
+                GradientStop { position: 1.0; color: "#CC3ED6F5" }
+            }
+        }
+        Text {
+            anchors.right: parent.right
+            anchors.rightMargin: 42
+            y: 41
+            text: "DIGITAL TWIN"
+            color: "#7D96BD"
+            font.family: Theme.fontFamily
+            font.pixelSize: 9
+            font.weight: Font.DemiBold
+            font.letterSpacing: 2.2
+        }
+
+        // Sketch -> render reveal.
+        Item {
+            id: heroArea
+            x: 87
+            y: 92
+            width: 526
+            height: 290
+
+            Image {
+                id: blueprintImage
+                anchors.fill: parent
+                source: "qrc:/splash/blueprint.png"
+                fillMode: Image.Stretch
+                smooth: true
+                mipmap: true
+                opacity: 1 - splashRoot.reveal
+            }
+
+            Rectangle {
+                id: scanGlow
+                x: heroArea.width * splashRoot.reveal - width
+                y: 0
+                width: 44
+                height: heroArea.height
+                visible: splashRoot.revealing
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "#003ED6F5" }
+                    GradientStop { position: 1.0; color: "#443ED6F5" }
+                }
+            }
+
+            Item {
+                id: renderClip
+                x: 0
+                y: 0
+                height: heroArea.height
+                width: heroArea.width * splashRoot.reveal
+                clip: true
+
+                Image {
+                    id: heroImage
+                    width: heroArea.width
+                    height: heroArea.height
+                    source: "qrc:/splash/hero-house.png"
+                    fillMode: Image.Stretch
+                    smooth: true
+                    mipmap: true
+                }
+            }
+
+            Rectangle {
+                id: scanLine
+                x: heroArea.width * splashRoot.reveal - width / 2
+                y: 0
+                width: 2
+                height: heroArea.height
+                radius: 1
+                color: "#D9ECFBFF"
+                visible: splashRoot.revealing
+            }
+        }
+
+        // Honest, live loading state.
+        Row {
+            x: 42
+            y: 387
+            spacing: 9
+            Rectangle {
+                id: statusDot
+                width: 6
+                height: 6
+                radius: 3
+                color: Theme.accentCool
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Text {
+                id: statusText
+                text: startupState.status
+                color: Theme.textSecondary
+                font.family: Theme.fontFamily
+                font.pixelSize: 14
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+        Text {
+            id: metaText
+            anchors.right: parent.right
+            anchors.rightMargin: 42
+            y: 389
+            text: "v" + startupState.version + "  ·  Qt " + startupState.qtVersion + "  ·  © 2026 Storm-lu"
+            color: Theme.textSecondary
+            opacity: 0.72
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+        }
+
+        Rectangle {
+            id: progressTrack
+            x: 42
+            y: 413
+            width: parent.width - 84
+            height: 3
+            radius: 1.5
+            color: "#23324A"
+
+            Rectangle {
+                id: progressFill
+                width: Math.max(2, progressTrack.width * startupState.progress)
+                height: parent.height
+                radius: parent.radius
+                color: Theme.accentCool
+
+                Behavior on width {
+                    NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                }
+            }
         }
     }
 
     NumberAnimation {
-        id: timelineAnim
-        target: splash
-        property: "timeline"
+        id: introAnim
+        target: cardRoot
+        property: "opacity"
         from: 0
         to: 1
-        duration: 2800
-        easing.type: Easing.InOutQuad
-        running: true
-        onFinished: splash.startExit()
+        duration: 250
+        easing.type: Easing.OutCubic
+        onFinished: wipeAnim.restart()
     }
-
-    SequentialAnimation {
-        id: fadeOut
-        PauseAnimation { duration: 180 }
-        NumberAnimation {
-            target: splash
-            property: "opacity"
-            to: 0
-            duration: 620
-            easing.type: Easing.OutCubic
-        }
-        PropertyAction {
-            target: splash
-            property: "visible"
-            value: false
-        }
-        ScriptAction {
-            script: splash.finished()
-        }
-    }
-
-    // Subtle cockpit radial vignette backdrop
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#131C30" }
-            GradientStop { position: 0.55; color: Theme.panelSolid }
-            GradientStop { position: 1.0; color: "#090D16" }
-        }
-    }
-
-    // Architectural blueprint stage centered cleanly across 1280x720 / 1920x1080
-    Item {
-        id: stage
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: -42
-        width: Math.min(parent.width * 0.84, 960)
-        height: Math.min(parent.height * 0.62, 540)
-
-        readonly property real scaleFactor: Math.min(width / 1720, height / 1120)
-        readonly property real ox: width / 2 - 1155 * scaleFactor
-        readonly property real oy: height / 2 - 749 * scaleFactor
-
-        function bx(x) { return ox + x * scaleFactor }
-        function by(y) { return oy + y * scaleFactor }
-
-        // Soft glowing room pools appearing sequentially
-        Repeater {
-            model: H.rooms
-            delegate: Rectangle {
-                required property var modelData
-                required property int index
-                readonly property real localP: splash.easeOutCubic((splash.timeline - 0.36 - index * 0.045) * 3.8)
-                readonly property real poolSize: 290 * stage.scaleFactor
-
-                x: stage.bx(modelData[1]) - poolSize / 2
-                y: stage.by(modelData[2]) - poolSize / 2
-                width: poolSize
-                height: poolSize
-                radius: poolSize / 2
-                opacity: localP * 0.24
-                scale: 0.6 + 0.4 * localP
-                color: index % 2 === 0 ? Theme.accentLight : Theme.accentCool
-            }
-        }
-
-        // Progressive vector blueprint walls & windows via QtQuick.Shapes
-        Repeater {
-            model: H.walls.concat(H.windows)
-            delegate: Shape {
-                id: wallLine
-                required property var modelData
-                required property int index
-                readonly property int totalLines: H.walls.length + H.windows.length
-                readonly property bool isWindow: index >= H.walls.length
-                readonly property real localP: splash.easeOutCubic(
-                    (splash.timeline - 0.42 * (index / totalLines)) * 5.2
-                )
-                readonly property real x1: stage.bx(modelData[0])
-                readonly property real y1: stage.by(modelData[1])
-                readonly property real x2: stage.bx(modelData[2])
-                readonly property real y2: stage.by(modelData[3])
-
-                anchors.fill: parent
-                antialiasing: true
-                preferredRendererType: Shape.CurveRenderer
-                visible: localP > 0.01
-
-                ShapePath {
-                    strokeColor: wallLine.isWindow ? Theme.accentLight : Theme.accentCool
-                    strokeWidth: wallLine.isWindow ? 2.6 : 3.2
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    strokeStyle: ShapePath.SolidLine
-
-                    startX: wallLine.x1
-                    startY: wallLine.y1
-                    PathLine {
-                        x: wallLine.x1 + (wallLine.x2 - wallLine.x1) * wallLine.localP
-                        y: wallLine.y1 + (wallLine.y2 - wallLine.y1) * wallLine.localP
-                    }
-                }
-            }
-        }
-
-        // Smart node dots lighting up in every room center
-        Repeater {
-            model: H.rooms
-            delegate: Item {
-                required property var modelData
-                required property int index
-                readonly property real localP: splash.easeOutCubic((splash.timeline - 0.48 - index * 0.04) * 5.0)
-                x: stage.bx(modelData[1])
-                y: stage.by(modelData[2])
-                opacity: localP
-                scale: 0.5 + 0.5 * localP
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: 24
-                    height: 24
-                    radius: 12
-                    color: Theme.withAlpha(Theme.accentCool, 0.22)
-                    border.width: 1
-                    border.color: Theme.accentCool
-                }
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: Theme.textPrimary
-                }
-            }
-        }
-    }
-
-    // Bottom brand crest + eased progress bar + stage label + skip hint
-    Column {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.space6 + Theme.space3
-        spacing: Theme.space3
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.space3
-            opacity: splash.easeOutCubic((splash.timeline - 0.14) * 3.2)
-
-            Rectangle {
-                width: 40
-                height: 40
-                radius: Theme.radiusControl
-                color: Theme.tintCool
-                border.width: 1
-                border.color: Theme.withAlpha(Theme.accentCool, 0.55)
-                anchors.verticalCenter: parent.verticalCenter
-
-                SvgIcon {
-                    anchors.centerIn: parent
-                    pathData: Icons.view3d
-                    size: 22
-                    color: Theme.accentCool
-                }
-            }
-
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 0
-
-                Text {
-                    text: "SmartHome"
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 28
-                    font.weight: Font.Bold
-                    color: Theme.textPrimary
-                    textFormat: Text.PlainText
-                }
-
-                Text {
-                    text: "全屋智能控制驾驶舱"
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontCaption
-                    color: Theme.textSecondary
-                    textFormat: Text.PlainText
-                }
-            }
-        }
-
-        // Progress bar track
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 320
-            height: 4
-            radius: 2
-            color: Theme.elevatedBg
-            clip: true
-
-            Rectangle {
-                height: parent.height
-                width: parent.width * splash.timeline
-                radius: 2
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: Theme.accentCool }
-                    GradientStop { position: 1.0; color: Theme.accentLight }
-                }
-            }
-        }
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.space3
-
-            Text {
-                text: splash.stageText
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontCaption
-                color: Theme.accentCool
-                textFormat: Text.PlainText
-            }
-
-            Text {
-                text: "·  点击屏幕或按任意键跳过"
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontCaption
-                color: Theme.textSecondary
-                textFormat: Text.PlainText
-            }
-        }
+    NumberAnimation {
+        id: wipeAnim
+        target: splashRoot
+        property: "reveal"
+        from: 0
+        to: 1
+        duration: 1200
+        easing.type: Easing.InOutCubic
     }
 
     MouseArea {
         anchors.fill: parent
+        z: 100
         cursorShape: Qt.PointingHandCursor
-        onClicked: splash.skip()
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton
+        onPressed: (mouse) => {
+            cardRoot.forceActiveFocus()
+            startupState.requestSkip()
+        }
     }
 }

@@ -17,7 +17,7 @@ Window {
     height: 720
     minimumWidth: 960
     minimumHeight: 600
-    visible: true
+    visible: startupState.mainWindowVisible
     title: "SmartHome 全屋智能驾驶舱"
     color: Theme.panelSolid
 
@@ -914,7 +914,7 @@ Window {
                 win.focusRoomByName(roomName)
         }
         onReplaySplashRequested: {
-            splashScreen.replay()
+            startupState.requestReplay()
         }
         onHousesPanelRequested: {
             myHousesDialog.open()
@@ -962,15 +962,10 @@ Window {
             win.houseLib.persistActiveCustomState()
     }
 
-    Splash {
-        id: splashScreen
-        anchors.fill: parent
-        z: 999
-        soundManager: win.soundManager
-        onIntroStarted: {
+    Connections {
+        target: startupState
+        function onHandoverFinished() {
             win.playHouseIntro()
-        }
-        onFinished: {
             console.log("SmartHome 启动完成")
         }
     }

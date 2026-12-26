@@ -9,6 +9,7 @@ SmartHomeHouse/
 ├── app/                          # 应用入口与启动引导
 │   ├── main.cpp
 │   ├── AppBootstrap.{h,cpp}
+│   ├── StartupFlow.{h,cpp}       # Splash/主窗口生命周期、真实启动阶段、交接、跳过与重播
 │   └── audio/                    # SoundManager、SoundSynthesizer
 ├── controllers/                  # QML 外观层（仅依赖 Qt6::Core）
 │   ├── SmartHomeController.{h,cpp}
@@ -32,6 +33,7 @@ SmartHomeHouse/
 │       └── customhouse/          # 自定义房屋 2D/3D 视图
 ├── resources/                    # 应用图标与 Windows 版本资源（1.0.0 发布时加入）
 │   ├── icons/                    # app.ico（9 个尺寸）与 app.png（512 px 预览）
+│   ├── splash/                   # blueprint.png（蓝图线稿）与 hero-house.png（真实 3D 场景封面）
 │   └── windows/                  # SmartHomeHouse.rc：EXE 图标与版本信息
 ├── packaging/windows/            # 发布打包：Inno Setup 脚本、中文语言文件、图标生成器
 ├── tests/                        # tst_smarthome.cpp、tst_layout.cpp

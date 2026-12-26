@@ -77,6 +77,8 @@ qt_add_executable(SmartHomeHouse
 	${CMAKE_CURRENT_SOURCE_DIR}/app/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h
+	${CMAKE_CURRENT_SOURCE_DIR}/app/StartupFlow.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/app/StartupFlow.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.h)
 set_source_files_properties(
@@ -220,6 +222,13 @@ qt_add_resources(SmartHomeHouse "smarthome_icons"
 	PREFIX "/icons"
 	BASE ${SMART_HOME_ICON_DIR}
 	FILES ${SMART_HOME_ICON_DIR}/app.ico)
+set(SMART_HOME_SPLASH_DIR ${SMART_HOME_ROOT}/resources/splash)
+qt_add_resources(SmartHomeHouse "smarthome_splash"
+	PREFIX "/splash"
+	BASE ${SMART_HOME_SPLASH_DIR}
+	FILES
+		${SMART_HOME_SPLASH_DIR}/blueprint.png
+		${SMART_HOME_SPLASH_DIR}/hero-house.png)
 if(WIN32)
 	target_sources(SmartHomeHouse PRIVATE ${SMART_HOME_ROOT}/resources/windows/SmartHomeHouse.rc)
 endif()

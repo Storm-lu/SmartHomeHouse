@@ -5,7 +5,8 @@
 ## 目录分工
 
 - `app/`：应用入口、启动引导与 GUI 音效层。
-  - `AppBootstrap` 创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController` 与 `SoundManager`，分别注入 QML 上下文与初始属性。
+  - `AppBootstrap` 创建 `StartupFlow`；`StartupFlow` 先加载独立的 `Splash` 窗口，再按真实启动阶段创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController`、`SkySettings` 与 `SoundManager`，注入 QML 上下文与初始属性；等主窗口画出首帧后，以约 320 ms 交叉淡入并发出交接信号。
+  - `app/StartupFlow.*`：两个 QQuickWindow 的生命周期、`QQmlApplicationEngine`、真实启动阶段（读取配置 / 注册设备类型 / 载入户型 / 初始化音频 / 构建三维场景 / 就绪）、跳过等待、跨淡交接、焦点保护与设置页重播。
   - `app/audio/`：基于 `Qt6::Multimedia` 的 `SoundManager` 与 `SoundSynthesizer`（含 12 种音效、节流与无设备静默降级）。
 - `core/`：领域模型与业务规则（`smarthome_core`，**仅依赖 `Qt6::Core`**，不使用 `QColor` / `QVector3D` / `QPolygonF` / `QUndoStack`）。
   - `core/devices/`：抽象基类 `Device`、5 种派生设备（`Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor`）及 `DeviceFactory`。
@@ -28,17 +29,17 @@
   - `SmartHomeController.*`：主控制面板外观层，支持内置默认房屋与自定义房屋双槽无损切换。
   - `HouseLibraryController.*`：管理「我的房屋」列表、增删改查、导入/导出、启用前校验及设备状态防抖回写。
   - `HouseEditorController.*`：2D 编辑器控制器，驱动命令栈、草稿定时自动保存、吸附与实时校验。
-- `qml/`：GPU 启动动画、默认与自定义 2D/3D 视图、设计令牌、图标库、基础控件、设备卡片、控制面板与编辑器 UI。
+- `qml/`：工业 CAD 风格“蓝图 → 实景”启动画面、默认与自定义 2D/3D 视图、设计令牌、图标库、基础控件、设备卡片、控制面板与编辑器 UI。
 - `tests/`：
   - `tst_smarthome.cpp`：控制器、5 类设备、删除设备、房间、场景、存储与信号测试（10 项通过）。
-  - `tst_layout.cpp`：布局模型、工厂、共享墙、墙体分段、校验、命令模式、原子存储与端到端切换测试（9 项通过）。
+  - `tst_layout.cpp`：布局模型、工厂、共享墙、墙体分段、校验、命令模式、原子存储与端到端切换测试（10 项通过）。
 
 ## QML 模块结构
 
 ```text
 qml/
 ├── Main.qml                                  # 默认 3D/2D 视图 + 自定义房屋条件切换 + 窗口未保存拦截
-├── Splash.qml                                # GPU 矢量蓝图启动动画（QtQuick.Shapes，支持跳过与重播）
+├── Splash.qml                                # 独立无边框 Splash：淡入、蓝图→实景擦除、状态与进度、点击/按键跳过
 ├── house.js                                  # 内置默认示范户型几何数据（只读，保持原样）
 ├── theme/                                    # 单例 Theme / Icons 与矢量 SvgIcon
 └── components/
