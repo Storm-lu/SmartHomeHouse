@@ -25,7 +25,7 @@ Get-FileHash .\SmartHomeHouse-Setup-1.0.0-x64.exe -Algorithm SHA256
 
 ```text
 SmartHomeHouse/
-├── app/                        # 应用入口、AppBootstrap 启动引导、audio/ 音效层
+├── app/                        # 应用入口、AppBootstrap 启动引导、audio/ 音效层、sky/ 天空效果层
 ├── controllers/                # QML 外观层：SmartHome / HouseLibrary / HouseEditor 控制器
 ├── core/                       # 领域模型（仅依赖 Qt6::Core）
 │   ├── devices/                # Device 基类、5 类设备、DeviceFactory
@@ -35,7 +35,7 @@ SmartHomeHouse/
 ├── qml/                        # Qt Quick 界面：Main、Splash、theme/、components/
 ├── resources/                  # 应用图标与 Windows 版本/图标资源
 ├── packaging/windows/          # Inno Setup 安装脚本、中文语言文件、图标生成器
-├── tests/                      # Qt Test 单元测试（tst_smarthome / tst_layout）
+├── tests/                      # Qt Test 单元测试（tst_smarthome / tst_layout / tst_sky）
 ├── docs/                       # 用户手册、架构说明、API 与 OOP 报告素材
 ├── CMakeLists.txt              # 唯一 CMake 构建入口
 ├── CMakePresets.json
@@ -56,6 +56,7 @@ SmartHomeHouse/
   - **可靠本地存储与命令模式撤销/重做**：基于 `QSaveFile` 原子写盘至 `AppDataLocation/houses/*.json`，内置 `.drafts/` 自动恢复草稿、退出未保存提示（`保存并退出 / 不保存 / 取消`），并对损坏或高版本 JSON 文件提供明确中文报错保护。
 - **可视化设备卡片体系**：基于 `DeviceCardBase` + `DeviceCardFactory`，为 5 类设备（灯、空调、窗帘、温度传感器、门锁）提供专属交互卡片（色温光晕、270° 温控表盘、窗帘拖拽开合、实时采样折线图、门锁长按 0.9 秒解锁确认）。
 - **2D/3D 双向深度联动**：点击 3D/2D 中任意房间或设备指示模型，自动聚焦视角、打开抽屉并展开对应设备卡；在卡片点击“定位房间”可反向聚焦。
+- **夜间流星雨**：仅在主视图夜间模式下显示，位于 3D 房屋与 2D 平面图之后（不会遮住房屋、抽屉、弹窗，日间与编辑器内不出现）。约每 2–6 秒划过一颗带渐隐拖尾的暖色流星，偶发三颗连发；切换昼夜时 600 ms 淡入淡出。可在 **设置 → 存储与系统 → 天空效果 → 夜间流星雨** 关闭，默认开启并自动保存。
 - **GPU 矢量启动动画**：基于 `QtQuick.Shapes` 逐笔绘出建筑蓝图、房间光晕与节点脉冲，支持点击/按键跳过及在设置页一键重播。
 
 ## 构建与运行
@@ -66,7 +67,7 @@ SmartHomeHouse/
 
 ```powershell
 cmake --preset x64-debug -DSMART_HOME_BUILD_TESTS=ON
-cmake --build out/build/x64-debug --target SmartHomeHouse tst_smarthome tst_layout
+cmake --build out/build/x64-debug --target SmartHomeHouse tst_smarthome tst_layout tst_sky
 .\out\build\x64-debug\SmartHomeHouse.exe
 ```
 

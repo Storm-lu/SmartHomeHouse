@@ -61,6 +61,8 @@ Window {
     readonly property var activeCustomLayout: houseLib ? houseLib.activeLayout : ({})
     property string customSelectedRoom: ""
     property SoundManager soundManager: null
+    property SkySettings skySettings: null
+    readonly property bool meteorShowerOn: win.skySettings ? win.skySettings.meteorShowerEnabled : true
 
     readonly property var activeRoomList: isDefaultHouse
         ? H.rooms.map(r => ({ name: r[0], area: r[3] }))
@@ -339,13 +341,32 @@ Window {
         }
     }
 
+    // Sky backdrop shared by the default/custom houses and their 2D plans.
+    // It sits below every view and control; the decorative meteor layer never
+    // handles input.
+    Rectangle {
+        id: skyBackdrop
+        anchors.fill: parent
+        visible: !win.editorActive
+        color: win.night ? Theme.skyNight : (win.mode3d ? Theme.skyDay3d : Theme.skyDayPlan)
+        Behavior on color { ColorAnimation { duration: Theme.animView; easing.type: Easing.InOutCubic } }
+
+        MeteorShowerItem {
+            anchors.fill: parent
+            active: win.night && !win.editorActive && win.meteorShowerOn
+            fadeDuration: Theme.animSkyFade
+        }
+    }
+
     View3D {
         id: view3d
         anchors.fill: parent
         visible: win.isDefaultHouse && !win.editorActive
         environment: ExtendedSceneEnvironment {
-            backgroundMode: SceneEnvironment.Color
-            clearColor: win.night ? "#0f1422" : "#e7dfd2"
+            // Transparent at night so the shared sky backdrop and its meteors
+            // show through behind the house. Day lighting is unchanged.
+            backgroundMode: win.night ? SceneEnvironment.Transparent : SceneEnvironment.Color
+            clearColor: Theme.skyDay3d
             antialiasingMode: SceneEnvironment.MSAA
             antialiasingQuality: SceneEnvironment.High
             aoEnabled: true
@@ -573,8 +594,9 @@ Window {
         onPaint: {
             const c = getContext("2d")
             c.reset()
-            c.fillStyle = win.night ? "#0f1422" : "#faf8f4"
-            c.fillRect(0, 0, width, height)
+            // The shared sky backdrop supplies the base colour so this Canvas
+            // stays transparent and the meteor shower remains visible below it.
+            c.clearRect(0, 0, width, height)
 
             // Subtle architectural dot grid in dark mode
             if (win.night) {
@@ -702,6 +724,7 @@ Window {
         layout: win.activeCustomLayout
         runtimeDevices: win.smartHome ? win.smartHome.devices : []
         night: win.night
+        transparentBackground: win.night
         tall: win.tall
         selectedRoomName: win.customSelectedRoom
         cameraOffsetX: win.cameraOffsetX
@@ -862,6 +885,7 @@ Window {
         visible: !win.editorActive
         backend: win.smartHome
         soundManager: win.soundManager
+        skySettings: win.skySettings
         currentRoom: win.isDefaultHouse
             ? (win.sel >= 0 ? H.rooms[win.sel][0] : "")
             : win.customSelectedRoom

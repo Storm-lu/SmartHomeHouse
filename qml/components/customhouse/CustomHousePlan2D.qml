@@ -57,8 +57,9 @@ Canvas {
     onPaint: {
         const c = getContext("2d")
         c.reset()
-        c.fillStyle = night ? "#0f1422" : "#faf8f4"
-        c.fillRect(0, 0, width, height)
+        // Transparent over the shared sky backdrop (Main.qml) so night meteors
+        // stay visible behind the floor plan. The night dot grid is kept.
+        c.clearRect(0, 0, width, height)
 
         if (night) {
             c.fillStyle = "rgba(154,166,191,0.10)"

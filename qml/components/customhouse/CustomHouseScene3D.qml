@@ -19,6 +19,8 @@ Item {
     property string selectedRoomName: ""
     property real cameraOffsetX: 0
     property bool interactiveCamera: true
+    // Opt-in transparency for the main app's shared night-sky backdrop.
+    property bool transparentBackground: false
 
     readonly property var bounds: layout && layout.bounds ? layout.bounds : ({ x: 0, y: 0, width: 10, depth: 8, centerX: 5, centerY: 4 })
     readonly property var rooms: layout && layout.rooms ? layout.rooms : []
@@ -124,7 +126,7 @@ Item {
         id: customView3D
         anchors.fill: parent
         environment: ExtendedSceneEnvironment {
-            backgroundMode: SceneEnvironment.Color
+            backgroundMode: root.transparentBackground ? SceneEnvironment.Transparent : SceneEnvironment.Color
             clearColor: root.night ? "#0f1422" : "#e7dfd2"
             antialiasingMode: SceneEnvironment.MSAA
             antialiasingQuality: SceneEnvironment.High

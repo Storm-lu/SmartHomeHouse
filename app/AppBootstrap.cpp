@@ -1,6 +1,7 @@
 #include "AppBootstrap.h"
 
 #include "audio/SoundManager.h"
+#include "sky/SkySettings.h"
 #include "../controllers/HouseEditorController.h"
 #include "../controllers/HouseLibraryController.h"
 #include "../controllers/SmartHomeController.h"
@@ -24,6 +25,7 @@ int AppBootstrap::run(int argc, char *argv[])
 	SmartHomeController controller;
 	HouseLibraryController houseLibrary(&controller);
 	HouseEditorController houseEditor(&houseLibrary);
+	SkySettings skySettings;
 	SoundManager soundManager;
 
 	QQmlApplicationEngine engine;
@@ -31,7 +33,8 @@ int AppBootstrap::run(int argc, char *argv[])
 	engine.rootContext()->setContextProperty(QStringLiteral("houseLibrary"), &houseLibrary);
 	engine.rootContext()->setContextProperty(QStringLiteral("houseEditor"), &houseEditor);
 	engine.setInitialProperties({
-		{ QStringLiteral("soundManager"), QVariant::fromValue(&soundManager) }
+		{ QStringLiteral("soundManager"), QVariant::fromValue(&soundManager) },
+		{ QStringLiteral("skySettings"), QVariant::fromValue(&skySettings) }
 	});
 	engine.loadFromModule("SmartHomeHouse", "Main");
 	return engine.rootObjects().isEmpty() ? -1 : app.exec();

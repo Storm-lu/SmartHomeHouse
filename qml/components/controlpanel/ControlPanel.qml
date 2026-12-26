@@ -16,6 +16,7 @@ Item {
 
     property var backend: null
     property SoundManager soundManager: null
+    property SkySettings skySettings: null
     property string currentRoom: ""
 
     readonly property bool drawerOpen: drawer.opened
@@ -631,6 +632,7 @@ Item {
                     Layout.fillHeight: true
                     backend: root.backend
                     soundManager: root.soundManager
+                    skySettings: root.skySettings
                     onResult: (error, msg) => root.run(error, undefined, msg)
                     onReplaySplashRequested: {
                         drawer.close()

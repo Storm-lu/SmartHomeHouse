@@ -189,6 +189,12 @@ qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 	SOURCES
 		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.h
 		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkyEffectItem.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkyEffectItem.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.cpp
 	QML_FILES
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/Main.qml
 		${CMAKE_CURRENT_SOURCE_DIR}/qml/Splash.qml
@@ -200,7 +206,9 @@ qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 		${SMART_HOME_HOUSE_QML_SOURCES}
 		${SMART_HOME_EDITOR_QML_SOURCES}
 		${SMART_HOME_CUSTOM3D_QML_SOURCES})
-target_include_directories(SmartHomeHouse PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/audio)
+target_include_directories(SmartHomeHouse PRIVATE
+	${CMAKE_CURRENT_SOURCE_DIR}/app/audio
+	${CMAKE_CURRENT_SOURCE_DIR}/app/sky)
 target_link_libraries(SmartHomeHouse PRIVATE smarthome_core Qt6::Quick Qt6::Quick3D Qt6::QuickControls2 Qt6::Multimedia)
 
 # Application icon (window, taskbar and Explorer), Windows version metadata
@@ -226,4 +234,16 @@ if(SMART_HOME_BUILD_TESTS)
 	qt_add_executable(tst_layout ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_layout.cpp)
 	target_link_libraries(tst_layout PRIVATE smarthome_core Qt6::Test)
 	add_test(NAME tst_layout COMMAND tst_layout)
+
+	qt_add_executable(tst_sky
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_sky.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkyEffectItem.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkyEffectItem.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.cpp)
+	target_include_directories(tst_sky PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/sky)
+	target_link_libraries(tst_sky PRIVATE Qt6::Quick Qt6::Test)
+	add_test(NAME tst_sky COMMAND tst_sky)
 endif()

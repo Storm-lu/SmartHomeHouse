@@ -85,6 +85,12 @@ QtObject {
     readonly property int animView: 600
     readonly property int animCamera: 1000
 
+    // Sky backdrop (shared by the 3D scenes and the transparent 2D plans)
+    readonly property color skyNight: "#0f1422"
+    readonly property color skyDay3d: "#e7dfd2"
+    readonly property color skyDayPlan: "#faf8f4"
+    readonly property int animSkyFade: 600
+
     function withAlpha(col, alpha) {
         return Qt.rgba(col.r, col.g, col.b, alpha)
     }

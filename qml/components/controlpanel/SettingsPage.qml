@@ -11,6 +11,7 @@ ScrollView {
     id: page
     property var backend: null
     property SoundManager soundManager: null
+    property SkySettings skySettings: null
     property int sectionIndex: 0   // 0: 空间管理, 1: 配置与系统
 
     signal result(string error, string message)
@@ -180,6 +181,78 @@ ScrollView {
                         color: Theme.textSecondary
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
+                    }
+                }
+            }
+
+            // Sky effects card
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: skyCol.implicitHeight + Theme.space4 * 2
+                radius: Theme.radiusCard
+                color: Theme.cardBg
+                border.width: 1
+                border.color: Theme.borderSubtle
+
+                ColumnLayout {
+                    id: skyCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Theme.space4
+                    spacing: Theme.space3
+
+                    Text {
+                        text: "天空效果"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSection
+                        font.weight: Font.DemiBold
+                        color: Theme.textPrimary
+                        textFormat: Text.PlainText
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.space2
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+
+                            Text {
+                                text: "夜间流星雨"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontBody
+                                font.weight: Font.Medium
+                                color: Theme.textPrimary
+                                textFormat: Text.PlainText
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "夜间模式下，在 3D 场景与 2D 平面图后方随机划过流星。"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontCaption
+                                color: Theme.textSecondary
+                                wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
+                            }
+                        }
+
+                        CockpitSwitch {
+                            Layout.alignment: Qt.AlignVCenter
+                            enabled: page.skySettings !== null
+                            checked: page.skySettings ? page.skySettings.meteorShowerEnabled : true
+                            accentColor: Theme.accentCool
+                            tooltipText: "切换夜间流星雨（立即生效并自动保存）"
+                            onToggled: {
+                                if (!page.skySettings)
+                                    return
+                                page.skySettings.meteorShowerEnabled = checked
+                                if (page.soundManager)
+                                    page.soundManager.play(checked ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+                            }
+                        }
                     }
                 }
             }
