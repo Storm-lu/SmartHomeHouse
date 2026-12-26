@@ -24,7 +24,7 @@ QtObject {
     readonly property color inactiveBg: "#171E2E"
     readonly property color pillOverlayBg: "#e6121826"
 
-    // Frosted glass chrome (drawer, toolbars, dialogs, toasts, window controls).
+    // Frosted glass chrome (drawer, toolbars, dialogs, toasts).
     // The dark tint keeps primary text above 4.5:1 even over the bright day scene.
     readonly property color glassTint: "#0B1322"
     readonly property real glassFillOpacity: 0.66
@@ -96,10 +96,12 @@ QtObject {
     readonly property int tabBarHeight: 56
 
     // Custom window chrome (drawn inside the expanded client area).
-    readonly property int windowControlWidth: 46
-    readonly property int windowControlHeight: 32
+    // Caption buttons stay plain and compact like native Windows glyphs.
+    readonly property int windowControlWidth: 40
+    readonly property int windowControlHeight: 28
     readonly property int windowControlsWidth: windowControlWidth * 3
     readonly property int windowControlsMargin: 8
+    readonly property color windowCloseHover: "#C42B1C"
     // Horizontal space reserved so floating title-bar actions stay clear of
     // the caption buttons while the native title bar is hidden.
     readonly property int windowContentRightInset: windowControlsWidth + windowControlsMargin + space2

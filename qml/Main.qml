@@ -920,6 +920,7 @@ Window {
         skySettings: win.skySettings
         chromeRightInset: Theme.windowContentRightInset
         topChromeInset: Theme.windowChromeHeight
+        externalEditingActive: win.editorActive || myHousesDialog.visible
         currentRoom: win.isDefaultHouse
             ? (win.sel >= 0 ? H.rooms[win.sel][0] : "")
             : win.customSelectedRoom
@@ -933,7 +934,8 @@ Window {
             startupState.requestReplay()
         }
         onHousesPanelRequested: {
-            myHousesDialog.open()
+            if (!win.editorActive && !controlPanel.drawerOpen)
+                myHousesDialog.open()
         }
     }
 
@@ -972,6 +974,10 @@ Window {
         parent: Overlay.overlay
         window: win
         z: 100000
+        // Plain glyphs have no glass plate, so flip their ink when the bright
+        // day scene is directly behind them. Dark surfaces keep light glyphs.
+        glyphColor: (win.night || win.editorActive || myHousesDialog.visible
+            || controlPanel.drawerVisualOffset > 1) ? Theme.textPrimary : Theme.panelSolid
     }
 
     onClosing: (close) => {

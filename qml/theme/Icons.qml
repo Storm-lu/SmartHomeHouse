@@ -7,7 +7,7 @@ QtObject {
     id: icons
 
     readonly property string menu: "M4 6h16 M4 12h16 M4 18h16"
-    readonly property string close: "M6 6l12 12 M18 6L6 18"
+    readonly property string close: "M5 5l14 14 M19 5L5 19"
     readonly property string search: "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14 Z M20 20l-4.2-4.2"
     readonly property string volumeOn: "M11 5L6 9H3v6h3l5 4V5 Z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13"
     readonly property string volumeOff: "M11 5L6 9H3v6h3l5 4V5 Z M16 9l5 6 M21 9l-5 6"
@@ -18,8 +18,8 @@ QtObject {
     readonly property string info: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 Z M12 11v5 M12 8h0.01"
     readonly property string undo: "M9 14L4 9l5-5 M4 9h10.5a5.5 5.5 0 1 1 0 11H12"
     readonly property string plus: "M12 5v14 M5 12h14"
-    readonly property string minus: "M5 12h14"
-    readonly property string windowMaximize: "M6 6h12v12H6V6 Z"
+    readonly property string minus: "M4 12h16"
+    readonly property string windowMaximize: "M5 5h14v14H5V5 Z"
     readonly property string windowRestore: "M8 8V4h12v12h-4 M4 8h12v12H4V8 Z"
     readonly property string trash: "M4 7h16 M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"
     readonly property string chevronRight: "M9 6l6 6-6 6"

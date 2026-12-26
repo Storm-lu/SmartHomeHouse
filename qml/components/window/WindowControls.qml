@@ -10,29 +10,24 @@ Item {
     readonly property bool maximized: window !== null
         && (window.visibility === Window.Maximized || window.visibility === Window.FullScreen)
     property int pointerButton: -1
+    property color glyphColor: Theme.textPrimary
 
     implicitWidth: Theme.windowControlsWidth
     implicitHeight: Theme.windowControlHeight
-
-    GlassSurface {
-        anchors.fill: parent
-        cornerRadius: Theme.radiusControl
-        tintOpacity: 0.68
-        shadowBlur: 16
-        shadowOpacity: 0.24
-    }
 
     Row {
         anchors.fill: parent
 
         WindowButton {
             iconPath: Icons.minus
+            glyphColor: root.glyphColor
             tooltipText: "最小化"
             forcedHover: root.pointerButton === 0
             onClicked: if (root.window) root.window.showMinimized()
         }
         WindowButton {
             iconPath: root.maximized ? Icons.windowRestore : Icons.windowMaximize
+            glyphColor: root.glyphColor
             tooltipText: root.maximized ? "还原" : "最大化"
             forcedHover: root.pointerButton === 1
             onClicked: {
@@ -47,6 +42,7 @@ Item {
         WindowButton {
             danger: true
             iconPath: Icons.close
+            glyphColor: root.glyphColor
             tooltipText: "关闭"
             forcedHover: root.pointerButton === 2
             onClicked: if (root.window) root.window.close()

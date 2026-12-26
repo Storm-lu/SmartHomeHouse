@@ -12,6 +12,7 @@ Item {
     readonly property bool resizeEnabled: window !== null
         && window.visibility !== Window.Maximized && window.visibility !== Window.FullScreen
     property int resizeEdges: 0
+    property color glyphColor: Theme.textPrimary
 
     width: window ? window.width : 0
     height: window ? window.height : 0
@@ -121,6 +122,7 @@ Item {
         anchors.topMargin: Theme.windowControlsMargin
         anchors.rightMargin: Theme.windowControlsMargin
         window: root.window
+        glyphColor: root.glyphColor
     }
 
 }

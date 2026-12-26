@@ -20,6 +20,10 @@ Item {
     property string currentRoom: ""
     property real chromeRightInset: 0
     property real topChromeInset: 0
+    // True while a house dialog or the house editor owns the interaction.
+    // The drawer and the editor are mutually exclusive; the trigger shows that
+    // state by dimming instead of letting the two surfaces overlap.
+    property bool externalEditingActive: false
 
     readonly property bool drawerOpen: drawer.opened
     readonly property real drawerWidth: Math.min(Theme.drawerWidth, Math.max(Theme.drawerMinWidth, width * 0.42))
@@ -28,6 +32,7 @@ Item {
     readonly property var rooms: backend ? backend.rooms : []
     readonly property var devices: backend ? backend.devices : []
     readonly property var scenes: backend ? backend.scenes : []
+    readonly property bool editorTriggerAvailable: !drawer.opened && !externalEditingActive
 
     readonly property bool hasCurrentRoom: currentRoom !== ""
         && rooms.some(room => room.name === currentRoom)
@@ -183,16 +188,25 @@ Item {
     }
 
     function openDrawer(tabIndex) {
+        if (externalEditingActive)
+            return
         if (tabIndex !== undefined)
             tabBar.currentIndex = tabIndex
         drawer.open()
     }
 
     function openToRoomAndDevice(roomName, deviceId) {
+        if (externalEditingActive)
+            return
         tabBar.currentIndex = 0
         if (deviceId && deviceId !== "")
             devicePageItem.openDevice(deviceId)
         drawer.open()
+    }
+
+    onExternalEditingActiveChanged: {
+        if (externalEditingActive && drawer.opened)
+            drawer.close()
     }
 
     onCurrentRoomChanged: {
@@ -256,8 +270,15 @@ Item {
         iconPath: Icons.plus
         iconSize: 20
         buttonRadius: Theme.radiusPill
-        tooltipText: "自定义房屋"
+        tooltipText: root.editorTriggerAvailable
+            ? "自定义房屋"
+            : (drawer.opened ? "请先收起控制面板，再编辑房屋" : "正在编辑房屋")
+        enabled: root.editorTriggerAvailable
+        opacity: enabled ? 1 : 0.36
+        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
         onClicked: {
+            if (!enabled)
+                return
             if (root.soundManager)
                 root.soundManager.play(SoundManager.Click)
             root.housesPanelRequested()
@@ -272,15 +293,16 @@ Item {
         anchors.rightMargin: Theme.space4 + root.chromeRightInset
         anchors.topMargin: Theme.space4
         visible: drawer.position < 0.05
-        opacity: visible ? 1 : 0
+        enabled: !root.externalEditingActive
+        opacity: visible ? (enabled ? 1 : 0.36) : 0
         glass: true
         iconPath: Icons.menu
         text: "控制面板"
-        tooltipText: "打开控制面板 (Esc 关闭)"
+        tooltipText: enabled ? "打开控制面板 (Esc 关闭)" : "编辑房屋时不可打开控制面板"
         accentColor: Theme.accentCool
         textColor: Theme.textPrimary
         buttonRadius: Theme.radiusPill
-        onClicked: drawer.open()
+        onClicked: if (enabled) drawer.open()
 
         Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
     }
