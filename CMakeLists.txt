@@ -193,6 +193,8 @@ qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkyEffectItem.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.h
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SnowfallItem.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SnowfallItem.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.h
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.cpp
 	QML_FILES
@@ -241,6 +243,8 @@ if(SMART_HOME_BUILD_TESTS)
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkyEffectItem.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.h
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/MeteorShowerItem.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SnowfallItem.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SnowfallItem.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.h
 		${CMAKE_CURRENT_SOURCE_DIR}/app/sky/SkySettings.cpp)
 	target_include_directories(tst_sky PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/sky)

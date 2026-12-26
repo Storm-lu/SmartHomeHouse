@@ -63,6 +63,7 @@ Window {
     property SoundManager soundManager: null
     property SkySettings skySettings: null
     readonly property bool meteorShowerOn: win.skySettings ? win.skySettings.meteorShowerEnabled : true
+    readonly property bool snowfallOn: win.skySettings ? win.skySettings.snowfallEnabled : true
 
     readonly property var activeRoomList: isDefaultHouse
         ? H.rooms.map(r => ({ name: r[0], area: r[3] }))
@@ -740,6 +741,23 @@ Window {
         selectedRoomName: win.customSelectedRoom
         drawerOffset: controlPanel.drawerVisualOffset
         onItemPicked: (roomName, deviceId) => win.openPickedTarget(roomName, deviceId)
+    }
+
+    // Winter snow sits above both the 3D and 2D scenic views but below the
+    // toolbar, pills, control drawer and dialogs.  HoverHandler is passive, so
+    // clicks, drags, camera rotation and picking pass straight through it.
+    SnowfallItem {
+        id: snowLayer
+        anchors.fill: parent
+        active: !win.editorActive && win.snowfallOn
+        fadeDuration: Theme.animSkyFade
+
+        HoverHandler {
+            id: snowPointer
+            blocking: false
+            onPointChanged: snowLayer.pointerMoved(point.position.x, point.position.y)
+            onHoveredChanged: if (!hovered) snowLayer.clearPointer()
+        }
     }
 
     // Unified dark cockpit top toolbar

@@ -254,6 +254,50 @@ ScrollView {
                             }
                         }
                     }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.space2
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+
+                            Text {
+                                text: "冬季飘雪"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontBody
+                                font.weight: Font.Medium
+                                color: Theme.textPrimary
+                                textFormat: Text.PlainText
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "主视图上方飘落柔和雪花；鼠标划过时可带起一阵微风。默认在 12 月至 2 月开启。"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontCaption
+                                color: Theme.textSecondary
+                                wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
+                            }
+                        }
+
+                        CockpitSwitch {
+                            Layout.alignment: Qt.AlignVCenter
+                            enabled: page.skySettings !== null
+                            checked: page.skySettings ? page.skySettings.snowfallEnabled : true
+                            accentColor: Theme.accentCool
+                            tooltipText: "切换冬季飘雪（立即生效并自动保存）"
+                            onToggled: {
+                                if (!page.skySettings)
+                                    return
+                                page.skySettings.snowfallEnabled = checked
+                                if (page.soundManager)
+                                    page.soundManager.play(checked ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+                            }
+                        }
+                    }
                 }
             }
 

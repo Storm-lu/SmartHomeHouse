@@ -17,6 +17,7 @@ class SkySettings : public QObject
 	QML_NAMED_ELEMENT(SkySettings)
 	QML_UNCREATABLE("SkySettings is injected by AppBootstrap")
 	Q_PROPERTY(bool meteorShowerEnabled READ meteorShowerEnabled WRITE setMeteorShowerEnabled NOTIFY meteorShowerEnabledChanged FINAL)
+	Q_PROPERTY(bool snowfallEnabled READ snowfallEnabled WRITE setSnowfallEnabled NOTIFY snowfallEnabledChanged FINAL)
 
 public:
 	explicit SkySettings(QObject* parent = nullptr);
@@ -26,13 +27,18 @@ public:
 
 	bool meteorShowerEnabled() const;
 	void setMeteorShowerEnabled(bool enabled);
+	bool snowfallEnabled() const;
+	void setSnowfallEnabled(bool enabled);
+	static bool isWinterMonth(int month);
 
 signals:
 	void meteorShowerEnabledChanged();
+	void snowfallEnabledChanged();
 
 private:
 	std::unique_ptr<QSettings> m_settings;
 	bool m_meteorShowerEnabled = true;
+	bool m_snowfallEnabled = false;
 };
 
 #endif // SKYSETTINGS_H
