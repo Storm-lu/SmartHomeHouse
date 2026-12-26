@@ -23,21 +23,6 @@ Item {
     property real panOriginY: 0
     property bool spaceHeld: false
 
-    // Active drag states
-    property bool drawingRoom: false
-    property real dragStartX: 0
-    property real dragStartY: 0
-    property real dragCurrX: 0
-    property real dragCurrY: 0
-
-    property bool chainingWall: false
-    property real wallAnchorX: 0
-    property real wallAnchorY: 0
-
-    property string draggingItemId: ""
-    property string draggingEndpoint: ""   // "" | "start" | "end"
-    property real moveOffsetX: 0
-    property real moveOffsetY: 0
     property bool shiftHeld: false
 
     property var ghostPreview: null
@@ -49,6 +34,11 @@ Item {
     readonly property var devices: layout && layout.devices ? layout.devices : []
     readonly property string selectedId: editor ? editor.selectedId : ""
     readonly property string activeTool: editor ? editor.activeTool : "select"
+    // In-progress (uncommitted) draft state lives in the C++ controller so
+    // right-click and Esc share one cancel path. "" | "room" | "wall" |
+    // "move" | "endpoint" | "opening"
+    readonly property string pendingOperation: editor ? editor.pendingOperation : ""
+    readonly property var pendingGeometry: editor ? editor.pendingGeometry : ({})
 
     signal statusReported(string msg, bool isError)
 
@@ -69,15 +59,6 @@ Item {
         return "rgba(" + r + "," + g + "," + b + "," + alpha + ")"
     }
 
-    function cancelActiveToolOperation() {
-        drawingRoom = false
-        chainingWall = false
-        draggingItemId = ""
-        draggingEndpoint = ""
-        ghostPreview = null
-        canvas.requestPaint()
-    }
-
     function fitToContent() {
         if (!layout || !layout.bounds)
             return
@@ -90,31 +71,19 @@ Item {
         canvas.requestPaint()
     }
 
-    function constrainedWallEnd(ax, ay, tx, ty) {
-        let ex = tx
-        let ey = ty
-        if (editor) {
-            const sp = editor.snapPoint(tx, ty, 0.28)
-            ex = Number(sp.x)
-            ey = Number(sp.y)
-        } else {
-            ex = snap(tx)
-            ey = snap(ty)
-        }
-        if (!shiftHeld) {
-            if (Math.abs(ex - ax) >= Math.abs(ey - ay))
-                ey = ay
-            else
-                ex = ax
-        }
-        return { x: ex, y: ey }
-    }
-
     onLayoutChanged: canvas.requestPaint()
     onSelectedIdChanged: canvas.requestPaint()
-    onActiveToolChanged: cancelActiveToolOperation()
+    onActiveToolChanged: {
+        ghostPreview = null
+        canvas.requestPaint()
+    }
     onWidthChanged: canvas.requestPaint()
     onHeightChanged: canvas.requestPaint()
+
+    Connections {
+        target: root.editor
+        function onPendingChanged() { canvas.requestPaint() }
+    }
 
     Canvas {
         id: canvas
@@ -285,13 +254,14 @@ Item {
                 c.fillText(String(d.id), sx, sy + 20)
             }
 
-            // Active room drag preview
-            if (root.drawingRoom) {
-                const x1 = Math.min(root.dragStartX, root.dragCurrX)
-                const y1 = Math.min(root.dragStartY, root.dragCurrY)
-                const w = Math.abs(root.dragCurrX - root.dragStartX)
-                const h = Math.abs(root.dragCurrY - root.dragStartY)
-                const valid = w >= 0.8 && h >= 0.8
+            // Active room drag preview (owned by the controller)
+            if (root.pendingOperation === "room" && root.pendingGeometry.width !== undefined) {
+                const g = root.pendingGeometry
+                const x1 = Number(g.x)
+                const y1 = Number(g.y)
+                const w = Number(g.width)
+                const h = Number(g.depth)
+                const valid = Boolean(g.valid)
                 const sx = root.worldToScreenX(x1)
                 const sy = root.worldToScreenY(y1)
                 const sw = w * ppm
@@ -307,14 +277,14 @@ Item {
                 c.fillText(w.toFixed(1) + " × " + h.toFixed(1) + " m (" + (w * h).toFixed(1) + "㎡)", sx + sw * 0.5, sy + sh * 0.5)
             }
 
-            // Active wall chaining preview
-            if (root.chainingWall) {
-                const x1 = root.worldToScreenX(root.wallAnchorX)
-                const y1 = root.worldToScreenY(root.wallAnchorY)
-                const end = root.constrainedWallEnd(root.wallAnchorX, root.wallAnchorY, root.cursorWorldX, root.cursorWorldY)
-                const x2 = root.worldToScreenX(end.x)
-                const y2 = root.worldToScreenY(end.y)
-                const len = Math.hypot(end.x - root.wallAnchorX, end.y - root.wallAnchorY)
+            // Active wall chaining preview (owned by the controller)
+            if (root.pendingOperation === "wall" && root.pendingGeometry.x1 !== undefined) {
+                const g = root.pendingGeometry
+                const x1 = root.worldToScreenX(g.x1)
+                const y1 = root.worldToScreenY(g.y1)
+                const x2 = root.worldToScreenX(g.x2)
+                const y2 = root.worldToScreenY(g.y2)
+                const len = Number(g.length)
                 c.strokeStyle = "#3ED6F5"
                 c.lineWidth = Math.max(4, 0.2 * ppm)
                 c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke()
@@ -364,7 +334,7 @@ Item {
 
     // Friendly empty-state guide
     Rectangle {
-        visible: root.rooms.length === 0 && root.walls.length === 0 && !root.drawingRoom && !root.chainingWall
+        visible: root.rooms.length === 0 && root.walls.length === 0 && root.pendingOperation === ""
         anchors.centerIn: parent
         width: 340
         height: 82
@@ -409,39 +379,33 @@ Item {
             }
 
             if (e.button === Qt.RightButton) {
-                root.cancelActiveToolOperation()
+                // Right-click is the same single cancel path as Esc: abandon
+                // an unfinished draft (a pending wall keeps the wall tool) or
+                // leave a non-select tool. Only the controller changes state.
+                if (root.editor)
+                    root.editor.cancelPendingOperation()
+                root.ghostPreview = null
+                canvas.requestPaint()
                 return
             }
 
-            if (!root.editor)
+            if (!root.editor || e.button !== Qt.LeftButton)
                 return
 
             if (root.activeTool === "room") {
-                const sp = root.editor.snapPoint(wx, wy, 0.25)
-                root.drawingRoom = true
-                root.dragStartX = Number(sp.x)
-                root.dragStartY = Number(sp.y)
-                root.dragCurrX = root.dragStartX
-                root.dragCurrY = root.dragStartY
+                root.editor.beginRoomDraft(wx, wy)
                 canvas.requestPaint()
                 return
             }
 
             if (root.activeTool === "wall") {
-                const sp = root.editor.snapPoint(wx, wy, 0.28)
-                if (!root.chainingWall) {
-                    root.chainingWall = true
-                    root.wallAnchorX = Number(sp.x)
-                    root.wallAnchorY = Number(sp.y)
+                if (root.pendingOperation !== "wall") {
+                    root.editor.beginWallDraft(wx, wy)
                 } else {
-                    const end = root.constrainedWallEnd(root.wallAnchorX, root.wallAnchorY, wx, wy)
-                    const err = root.editor.addWallSegment(root.wallAnchorX, root.wallAnchorY, end.x, end.y)
-                    if (err) {
+                    root.editor.updateWallDraft(wx, wy, root.shiftHeld)
+                    const err = root.editor.commitWallDraft()
+                    if (err)
                         root.statusReported(err, true)
-                    } else {
-                        root.wallAnchorX = end.x
-                        root.wallAnchorY = end.y
-                    }
                 }
                 canvas.requestPaint()
                 return
@@ -470,13 +434,15 @@ Item {
                     const d1 = Math.hypot(e.x - root.worldToScreenX(w.startX), e.y - root.worldToScreenY(w.startY))
                     const d2 = Math.hypot(e.x - root.worldToScreenX(w.endX), e.y - root.worldToScreenY(w.endY))
                     if (d1 <= 12) {
-                        root.draggingItemId = String(w.id)
-                        root.draggingEndpoint = "start"
+                        const err = root.editor.beginWallEndpointDrag(String(w.id), false)
+                        if (err)
+                            root.statusReported(err, true)
                         return
                     }
                     if (d2 <= 12) {
-                        root.draggingItemId = String(w.id)
-                        root.draggingEndpoint = "end"
+                        const err = root.editor.beginWallEndpointDrag(String(w.id), true)
+                        if (err)
+                            root.statusReported(err, true)
                         return
                     }
                 }
@@ -485,11 +451,9 @@ Item {
             const hitId = root.editor.hitTest(wx, wy)
             root.editor.selectedId = hitId
             if (hitId !== "") {
-                const sel = root.editor.selectedItem
-                root.draggingItemId = hitId
-                root.draggingEndpoint = ""
-                root.moveOffsetX = wx - Number(sel.x || 0)
-                root.moveOffsetY = wy - Number(sel.y || 0)
+                const err = root.editor.beginItemDrag(hitId, wx, wy)
+                if (err)
+                    root.statusReported(err, true)
             }
             canvas.requestPaint()
         }
@@ -508,37 +472,34 @@ Item {
             root.cursorWorldX = wx
             root.cursorWorldY = wy
 
-            if (root.drawingRoom && root.editor) {
-                const sp = root.editor.snapPoint(wx, wy, 0.25)
-                root.dragCurrX = Number(sp.x)
-                root.dragCurrY = Number(sp.y)
+            if (!root.editor)
+                return
+
+            const op = root.pendingOperation
+            if (op === "room") {
+                root.editor.updateRoomDraft(wx, wy)
                 canvas.requestPaint()
                 return
             }
 
-            if (root.chainingWall) {
+            if (op === "wall") {
+                root.editor.updateWallDraft(wx, wy, root.shiftHeld)
                 canvas.requestPaint()
                 return
             }
 
-            if (root.draggingItemId !== "" && root.editor && (e.buttons & Qt.LeftButton)) {
-                if (root.draggingEndpoint === "start" || root.draggingEndpoint === "end") {
-                    root.editor.moveWallEndpoint(
-                        root.draggingItemId, root.draggingEndpoint === "end", wx, wy, true
-                    )
-                } else {
-                    root.editor.moveItemTo(
-                        root.draggingItemId, wx - root.moveOffsetX, wy - root.moveOffsetY, true
-                    )
-                }
+            if ((op === "move" || op === "endpoint" || op === "opening") && (e.buttons & Qt.LeftButton)) {
+                // Preview only: the document is shown mid-drag but the command
+                // history is not touched until the pointer is released.
+                root.editor.updateItemDrag(wx, wy)
                 canvas.requestPaint()
                 return
             }
 
-            if (root.editor && (root.activeTool === "door" || root.activeTool === "window")) {
+            if (root.activeTool === "door" || root.activeTool === "window") {
                 root.ghostPreview = root.editor.previewOpeningAt(root.activeTool, wx, wy)
                 canvas.requestPaint()
-            } else if (root.editor && root.activeTool === "device") {
+            } else if (root.activeTool === "device") {
                 root.ghostPreview = root.editor.previewDeviceAt(root.editor.pendingDeviceType, wx, wy)
                 canvas.requestPaint()
             }
@@ -549,13 +510,10 @@ Item {
                 root.panning = false
                 return
             }
-            if (root.drawingRoom && root.editor) {
-                const err = root.editor.addRoomRect(
-                    root.dragStartX, root.dragStartY,
-                    root.dragCurrX - root.dragStartX,
-                    root.dragCurrY - root.dragStartY
-                )
-                root.drawingRoom = false
+            if (!root.editor)
+                return
+            if (root.pendingOperation === "room") {
+                const err = root.editor.commitRoomDraft()
                 if (err)
                     root.statusReported(err, true)
                 else
@@ -563,8 +521,14 @@ Item {
                 canvas.requestPaint()
                 return
             }
-            root.draggingItemId = ""
-            root.draggingEndpoint = ""
+            if (root.pendingOperation === "move"
+                    || root.pendingOperation === "endpoint"
+                    || root.pendingOperation === "opening") {
+                const err = root.editor.commitItemDrag()
+                if (err)
+                    root.statusReported(err, true)
+                canvas.requestPaint()
+            }
         }
 
         onWheel: (w) => {

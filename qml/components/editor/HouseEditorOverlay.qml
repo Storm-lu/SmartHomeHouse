@@ -75,10 +75,8 @@ Rectangle {
         onActivated: {
             if (overlay.exitConfirmVisible)
                 overlay.exitConfirmVisible = false
-            else if (editorCanvas.chainingWall || editorCanvas.drawingRoom)
-                editorCanvas.cancelActiveToolOperation()
-            else if (overlay.editor && overlay.editor.activeTool !== "select")
-                overlay.editor.activeTool = "select"
+            else if (overlay.editor)
+                overlay.editor.cancelPendingOperation()
         }
     }
     Shortcut { sequence: "Left"; enabled: overlay.visible && !overlay.preview3d; onActivated: if (overlay.editor) overlay.editor.nudgeSelected(-0.1, 0) }
@@ -352,6 +350,10 @@ Rectangle {
                     text: {
                         const t = overlay.editor ? overlay.editor.activeTool : "select"
                         if (overlay.preview3d) return "3D 实时预览：拖拽旋转视角 · 滚轮缩放"
+                        const pending = overlay.editor ? overlay.editor.pendingOperation : ""
+                        if (pending === "room") return "房间工具：拖拽绘制房间，松开确认 · 自动合并相邻共享墙 · 右键 / Esc 取消"
+                        if (pending === "wall") return "墙壁工具：点击确定下一段墙，按住 Shift 自由角度 · 右键 / Esc 取消"
+                        if (pending === "move" || pending === "endpoint" || pending === "opening") return "正在拖拽：松开确认新位置 · 右键 / Esc 取消并恢复原位"
                         if (t === "room") return "房间工具：拖拽矩形创建房间并自动合并相邻共享墙 · 滚轮缩放"
                         if (t === "wall") return "墙壁工具：连续点击画墙，按住 Shift 自由角度，右键/Esc 结束"
                         if (t === "door") return "门工具：靠近墙体点击放置门，自动校验不重叠/不越界"

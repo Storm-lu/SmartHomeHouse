@@ -84,6 +84,7 @@ private slots:
 	void storageAtomicAndCorruptionProtection();
 	void runtimeHomeBridge();
 	void libraryAndEditorSwitching();
+	void cancelPendingOperation();
 };
 
 void TestLayout::factoryAndPolymorphism()
@@ -337,6 +338,295 @@ void TestLayout::libraryAndEditorSwitching()
 	QCOMPARE(static_cast<int>(home2.rooms().size()), 2);
 	QCOMPARE(static_cast<int>(library2.activeLayout().value(QStringLiteral("openings")).toList().size()), 2);
 	QVERIFY(home2.describe(customLightId).contains(QStringLiteral("亮度 25")));
+}
+
+void TestLayout::cancelPendingOperation()
+{
+	QTemporaryDir tempDir;
+	QVERIFY(tempDir.isValid());
+	const QString baseDir = tempDir.path();
+
+	SmartHomeController home;
+	HouseLibraryController library(&home);
+	library.setStorageDirectory(baseDir);
+	HouseEditorController editor(&library);
+	editor.setStorageDirectory(baseDir);
+
+	// ── A small committed house: one room, one door, one device ────────────
+	QCOMPARE(editor.openNewHouse(QStringLiteral("取消测试")), QString());
+	QCOMPARE(editor.addRoomRect(0, 0, 5, 4, QStringLiteral("客厅"), QStringLiteral("living")), QString());
+	QCOMPARE(editor.addOpeningAt(QStringLiteral("door"), 2.0, 0.0), QString());
+	QCOMPARE(editor.addDeviceAt(QStringLiteral("Light"), 2.5, 2.0), QString());
+	QCOMPARE(editor.save(), QString());
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.layout().value(QStringLiteral("rooms")).toList().size(), 1);
+	QCOMPARE(editor.layout().value(QStringLiteral("walls")).toList().size(), 4);
+	QCOMPARE(editor.layout().value(QStringLiteral("openings")).toList().size(), 1);
+	QCOMPARE(editor.layout().value(QStringLiteral("devices")).toList().size(), 1);
+	const QVariantMap cleanLayout = editor.layout();
+	const QString cleanUndo = editor.undoDescription();
+	const bool cleanCanRedo = editor.canRedo();
+
+	// ── 1. A half-drawn room rectangle: preview updates, cancel rolls back ──
+	QVERIFY(editor.beginRoomDraft(1.0, 1.0));
+	QCOMPARE(editor.pendingOperation(), QStringLiteral("room"));
+	QVERIFY(editor.updateRoomDraft(3.0, 3.0));
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("width")).toDouble(), 2.0);
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("depth")).toDouble(), 2.0);
+	QVERIFY(editor.pendingGeometry().value(QStringLiteral("valid")).toBool());
+	QVERIFY(!editor.isDirty());
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.pendingOperation(), QString());
+	QVERIFY(editor.pendingGeometry().isEmpty());
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.layout(), cleanLayout);
+	QCOMPARE(editor.undoDescription(), cleanUndo);
+	QCOMPARE(editor.canRedo(), cleanCanRedo);
+	// The left button being released after the cancel must create nothing.
+	QCOMPARE(editor.commitRoomDraft(), QString());
+	QCOMPARE(editor.pendingOperation(), QString());
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.layout(), cleanLayout);
+
+	// ── 2. Wall chaining: a committed segment survives, the preview does not ─
+	editor.setActiveTool(QStringLiteral("wall"));
+	// Wall tool with nothing pending returns to select.
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.activeTool(), QStringLiteral("select"));
+	QCOMPARE(editor.pendingOperation(), QString());
+	// Idle select: cancel does nothing and never deletes/undoes committed data.
+	QVERIFY(!editor.cancelPendingOperation());
+	QCOMPARE(editor.activeTool(), QStringLiteral("select"));
+	QCOMPARE(editor.layout(), cleanLayout);
+	QCOMPARE(editor.undoDescription(), cleanUndo);
+
+	editor.setActiveTool(QStringLiteral("wall"));
+	QVERIFY(editor.beginWallDraft(0.0, 4.0));
+	QCOMPARE(editor.pendingOperation(), QStringLiteral("wall"));
+	QVERIFY(editor.updateWallDraft(2.0, 4.0, false));
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("length")).toDouble(), 2.0);
+	QCOMPARE(editor.commitWallDraft(), QString());
+	// The first segment is now committed; the chain keeps a pending start point.
+	QCOMPARE(editor.pendingOperation(), QStringLiteral("wall"));
+	QCOMPARE(editor.layout().value(QStringLiteral("walls")).toList().size(), 5);
+	QVERIFY(editor.isDirty());
+	QCOMPARE(editor.undoDescription(), QStringLiteral("添加墙体"));
+	const QVariantMap afterWallCommit = editor.layout();
+
+	// Preview a second, free-angle segment then cancel it.
+	QVERIFY(editor.updateWallDraft(4.0, 2.0, true));
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("x2")).toDouble(), 4.0);
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("y2")).toDouble(), 2.0);
+	QVERIFY(editor.updateWallDraft(4.0, 2.0, false));
+	// Equal horizontal/vertical deltas align horizontally to the anchor.
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("x2")).toDouble(), 4.0);
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("y2")).toDouble(), 4.0);
+	QVERIFY(editor.updateWallDraft(2.6, 2.0, false));
+	// Vertical delta dominates: the preview locks to the anchor's X column.
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("x2")).toDouble(), 2.0);
+	QCOMPARE(editor.pendingGeometry().value(QStringLiteral("y2")).toDouble(), 2.0);
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.pendingOperation(), QString());
+	QVERIFY(editor.pendingGeometry().isEmpty());
+	QCOMPARE(editor.activeTool(), QStringLiteral("wall"));   // tool stays active
+	QCOMPARE(editor.layout(), afterWallCommit);              // placed segment stays
+	QCOMPARE(editor.undoDescription(), QStringLiteral("添加墙体"));
+	QVERIFY(editor.isDirty());
+	// Nothing was pushed by the cancel: one undo removes the committed wall.
+	QVERIFY(editor.undo());
+	QCOMPARE(editor.layout().value(QStringLiteral("walls")).toList().size(), 4);
+	QCOMPARE(editor.undoDescription(), cleanUndo);
+	QVERIFY(editor.redo());
+	QCOMPARE(editor.layout().value(QStringLiteral("walls")).toList().size(), 5);
+	QCOMPARE(editor.undoDescription(), QStringLiteral("添加墙体"));
+	// With nothing pending now, cancel leaves the wall tool for the select tool.
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.activeTool(), QStringLiteral("select"));
+	QCOMPARE(editor.layout(), afterWallCommit);
+	QCOMPARE(editor.undoDescription(), QStringLiteral("添加墙体"));
+
+	// ── 3. Door / window / device previews: one cancel returns to select ────
+	for (const QString& tool : { QStringLiteral("door"), QStringLiteral("window"), QStringLiteral("device") })
+	{
+		editor.setActiveTool(tool);
+		QCOMPARE(editor.activeTool(), tool);
+		QVERIFY(editor.cancelPendingOperation());
+		QCOMPARE(editor.activeTool(), QStringLiteral("select"));
+		QCOMPARE(editor.layout(), afterWallCommit);
+		QCOMPARE(editor.undoDescription(), QStringLiteral("添加墙体"));
+	}
+
+	// Normalise the history to a clean, saved state before object drag tests.
+	QCOMPARE(editor.save(), QString());
+	const QVariantMap savedLayout = editor.layout();
+	QVERIFY(!editor.isDirty());
+	const QString savedUndo = editor.undoDescription();
+	QVERIFY(!editor.canRedo());
+
+	// ── 4. Dragging an existing device: snap back on cancel ─────────────────
+	QCOMPARE(savedLayout.value(QStringLiteral("devices")).toList().size(), 1);
+	const QVariantMap deviceBefore = savedLayout.value(QStringLiteral("devices")).toList().first().toMap();
+	const QString deviceId = deviceBefore.value(QStringLiteral("id")).toString();
+	QCOMPARE(deviceBefore.value(QStringLiteral("x")).toDouble(), 2.5);
+	QCOMPARE(deviceBefore.value(QStringLiteral("y")).toDouble(), 2.0);
+
+	QCOMPARE(editor.beginItemDrag(deviceId, 2.5, 2.0), QString());
+	QCOMPARE(editor.pendingOperation(), QStringLiteral("move"));
+	QCOMPARE(editor.updateItemDrag(4.0, 3.0), QString());
+	QCOMPARE(editor.layout().value(QStringLiteral("devices")).toList().first().toMap()
+		.value(QStringLiteral("x")).toDouble(), 4.0);
+	QCOMPARE(editor.layout().value(QStringLiteral("devices")).toList().first().toMap()
+		.value(QStringLiteral("y")).toDouble(), 3.0);
+	QVERIFY(!editor.isDirty());                    // preview is not a modification
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.pendingOperation(), QString());
+	QCOMPARE(editor.layout(), savedLayout);      // original position restored
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.undoDescription(), savedUndo);
+	QVERIFY(!editor.canRedo());                  // no redo entry left behind
+	// Releasing the left button after cancel commits nothing either.
+	QCOMPARE(editor.commitItemDrag(), QString());
+	QCOMPARE(editor.layout(), savedLayout);
+	QVERIFY(!editor.isDirty());
+
+	// Committing a real drag still produces exactly one undoable command.
+	QCOMPARE(editor.beginItemDrag(deviceId, 2.5, 2.0), QString());
+	QCOMPARE(editor.updateItemDrag(4.0, 3.0), QString());
+	QCOMPARE(editor.commitItemDrag(), QString());
+	QCOMPARE(editor.pendingOperation(), QString());
+	QCOMPARE(editor.layout().value(QStringLiteral("devices")).toList().first().toMap()
+		.value(QStringLiteral("x")).toDouble(), 4.0);
+	QCOMPARE(editor.layout().value(QStringLiteral("devices")).toList().first().toMap()
+		.value(QStringLiteral("y")).toDouble(), 3.0);
+	QVERIFY(editor.isDirty());
+	QCOMPARE(editor.undoDescription(), QStringLiteral("移动元素"));
+	QVERIFY(editor.undo());
+	QCOMPARE(editor.layout(), savedLayout);
+	QVERIFY(editor.redo());
+	QCOMPARE(editor.layout().value(QStringLiteral("devices")).toList().first().toMap()
+		.value(QStringLiteral("x")).toDouble(), 4.0);
+	QCOMPARE(editor.save(), QString());
+	const QVariantMap movedLayout = editor.layout();
+	QVERIFY(!editor.isDirty());
+	const QString movedUndo = editor.undoDescription();
+	QCOMPARE(movedUndo, QStringLiteral("移动元素"));
+
+	// Clicking without a preview or ending where you started adds no command.
+	QCOMPARE(editor.beginItemDrag(deviceId, 4.0, 3.0), QString());
+	QCOMPARE(editor.commitItemDrag(), QString());
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.undoDescription(), movedUndo);
+	QCOMPARE(editor.beginItemDrag(deviceId, 4.0, 3.0), QString());
+	QCOMPARE(editor.updateItemDrag(6.0, 2.0), QString());
+	QVERIFY(editor.layout() != movedLayout);
+	QCOMPARE(editor.updateItemDrag(4.0, 3.0), QString());
+	QCOMPARE(editor.commitItemDrag(), QString());
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.layout(), movedLayout);
+	QCOMPARE(editor.undoDescription(), movedUndo);
+
+	// Grabbing an item away from its centre keeps that offset while dragging.
+	QCOMPARE(editor.beginItemDrag(deviceId, 4.3, 3.2), QString());
+	QCOMPARE(editor.updateItemDrag(5.3, 3.2), QString());
+	const QVariantMap shiftedDevice = editor.layout()
+		.value(QStringLiteral("devices")).toList().first().toMap();
+	QCOMPARE(shiftedDevice.value(QStringLiteral("x")).toDouble(), 5.0);
+	QCOMPARE(shiftedDevice.value(QStringLiteral("y")).toDouble(), 3.0);
+	QVERIFY(!editor.isDirty());
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.layout(), movedLayout);
+	QVERIFY(!editor.isDirty());
+
+	// ── 5. Dragging a door on its wall: cancel restores wall + offset ───────
+	QVERIFY(!editor.isDirty());
+	const QVariantMap doorBefore = movedLayout.value(QStringLiteral("openings")).toList().first().toMap();
+	const QString doorId = doorBefore.value(QStringLiteral("id")).toString();
+	const double doorX = doorBefore.value(QStringLiteral("x")).toDouble();
+	const double doorY = doorBefore.value(QStringLiteral("y")).toDouble();
+	QCOMPARE(editor.beginItemDrag(doorId, doorX, doorY), QString());
+	QCOMPARE(editor.pendingOperation(), QStringLiteral("opening"));
+	QCOMPARE(editor.updateItemDrag(doorX + 0.5, doorY), QString());
+	const QVariantMap doorPreview = editor.layout().value(QStringLiteral("openings")).toList().first().toMap();
+	QVERIFY(qAbs(doorPreview.value(QStringLiteral("offset")).toDouble()
+		- doorBefore.value(QStringLiteral("offset")).toDouble()) > 0.01);
+	QVERIFY(!editor.isDirty());
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.pendingOperation(), QString());
+	QCOMPARE(editor.layout(), movedLayout);
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.undoDescription(), movedUndo);
+	QVERIFY(!editor.canRedo());
+
+	// An off-centre grab moves the door by the pointer delta, not to the pointer.
+	QCOMPARE(editor.beginItemDrag(doorId, doorX + 0.2, doorY), QString());
+	QCOMPARE(editor.updateItemDrag(doorX + 0.7, doorY), QString());
+	QCOMPARE(
+		editor.layout().value(QStringLiteral("openings")).toList().first().toMap()
+			.value(QStringLiteral("offset")),
+		doorPreview.value(QStringLiteral("offset"))
+	);
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.layout(), movedLayout);
+	QVERIFY(!editor.isDirty());
+
+	// ── 6. Dragging a wall endpoint: cancel restores both endpoints ─────────
+	QVariantMap wallBefore;
+	for (const QVariant& entry : movedLayout.value(QStringLiteral("walls")).toList())
+	{
+		const QVariantMap candidate = entry.toMap();
+		if (candidate.value(QStringLiteral("startY")).toDouble()
+			== candidate.value(QStringLiteral("endY")).toDouble())
+		{
+			wallBefore = candidate;
+			break;
+		}
+	}
+	QVERIFY(!wallBefore.isEmpty());
+	const QString wallId = wallBefore.value(QStringLiteral("id")).toString();
+	const double endX = wallBefore.value(QStringLiteral("endX")).toDouble();
+	const double endY = wallBefore.value(QStringLiteral("endY")).toDouble();
+	QCOMPARE(editor.beginWallEndpointDrag(wallId, true), QString());
+	QCOMPARE(editor.pendingOperation(), QStringLiteral("endpoint"));
+	QCOMPARE(editor.updateItemDrag(endX - 0.5, endY + 0.5), QString());
+	auto wallById = [&](const QVariantMap& layout) {
+		for (const QVariant& entry : layout.value(QStringLiteral("walls")).toList())
+		{
+			const QVariantMap map = entry.toMap();
+			if (map.value(QStringLiteral("id")).toString() == wallId)
+				return map;
+		}
+		return QVariantMap();
+	};
+	const QVariantMap wallPreview = wallById(editor.layout());
+	QCOMPARE(wallPreview.value(QStringLiteral("endX")).toDouble(), endX - 0.5);
+	QCOMPARE(wallPreview.value(QStringLiteral("endY")).toDouble(), endY + 0.5);
+	QVERIFY(!editor.isDirty());
+	// Too-short preview is rejected without touching the displayed wall.
+	QVERIFY(!editor.updateItemDrag(endX - 4.9, endY).isEmpty());
+	QCOMPARE(wallById(editor.layout()).value(QStringLiteral("endX")).toDouble(), endX - 0.5);
+	QVERIFY(editor.cancelPendingOperation());
+	QCOMPARE(editor.pendingOperation(), QString());
+	// A preview replaces the item in the document list (existing drag commands
+	// behave the same), so compare the restored wall by identity.
+	QCOMPARE(wallById(editor.layout()), wallBefore);
+	QVERIFY(editor.layout() != QVariantMap());
+	QVERIFY(!editor.isDirty());
+	QCOMPARE(editor.undoDescription(), movedUndo);
+	QVERIFY(!editor.canRedo());
+	QCOMPARE(editor.commitItemDrag(), QString());
+	QCOMPARE(wallById(editor.layout()), wallBefore);
+
+	// A committed endpoint drag is one undoable "调整墙体" command.
+	QCOMPARE(editor.beginWallEndpointDrag(wallId, true), QString());
+	QCOMPARE(editor.updateItemDrag(endX - 0.5, endY + 0.5), QString());
+	QCOMPARE(editor.commitItemDrag(), QString());
+	QCOMPARE(editor.pendingOperation(), QString());
+	QCOMPARE(wallById(editor.layout()).value(QStringLiteral("endX")).toDouble(), endX - 0.5);
+	QVERIFY(editor.isDirty());
+	QCOMPARE(editor.undoDescription(), QStringLiteral("调整墙体"));
+	QVERIFY(editor.undo());
+	QCOMPARE(wallById(editor.layout()), wallBefore);
+	QCOMPARE(editor.undoDescription(), movedUndo);
 }
 
 QTEST_GUILESS_MAIN(TestLayout)

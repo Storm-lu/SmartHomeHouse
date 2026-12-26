@@ -39,6 +39,8 @@ class HouseEditorController : public QObject
 	Q_PROPERTY(bool hasDraftRecovery READ hasDraftRecovery NOTIFY draftChanged)
 	Q_PROPERTY(QVariantList roomTypeOptions READ roomTypeOptions CONSTANT)
 	Q_PROPERTY(QVariantList deviceTypeOptions READ deviceTypeOptions CONSTANT)
+	Q_PROPERTY(QString pendingOperation READ pendingOperation NOTIFY pendingChanged)
+	Q_PROPERTY(QVariantMap pendingGeometry READ pendingGeometry NOTIFY pendingChanged)
 
 public:
 	explicit HouseEditorController(
@@ -68,6 +70,8 @@ public:
 	bool hasDraftRecovery() const;
 	QVariantList roomTypeOptions() const;
 	QVariantList deviceTypeOptions() const;
+	QString pendingOperation() const;
+	QVariantMap pendingGeometry() const;
 
 	// Session lifecycle
 	Q_INVOKABLE QString openHouse(const QString& id);
@@ -100,6 +104,21 @@ public:
 	Q_INVOKABLE QString deleteSelected();
 	Q_INVOKABLE QString deleteItem(const QString& id);
 
+	// Pending (uncommitted) drafts for every drawing/moving tool. Nothing here
+	// touches the undo stack; right-click and Esc both end in
+	// cancelPendingOperation(), which aborts the draft in a single place.
+	Q_INVOKABLE bool beginRoomDraft(double x, double y);
+	Q_INVOKABLE bool updateRoomDraft(double x, double y);
+	Q_INVOKABLE QString commitRoomDraft();
+	Q_INVOKABLE bool beginWallDraft(double x, double y);
+	Q_INVOKABLE bool updateWallDraft(double x, double y, bool freeAngle = false);
+	Q_INVOKABLE QString commitWallDraft();
+	Q_INVOKABLE QString beginItemDrag(const QString& id, double x, double y);
+	Q_INVOKABLE QString beginWallEndpointDrag(const QString& wallId, bool isEnd);
+	Q_INVOKABLE QString updateItemDrag(double x, double y);
+	Q_INVOKABLE QString commitItemDrag();
+	Q_INVOKABLE bool cancelPendingOperation();
+
 	// Undo / redo
 	Q_INVOKABLE bool undo();
 	Q_INVOKABLE bool redo();
@@ -121,6 +140,7 @@ signals:
 	void selectionChanged();
 	void draftChanged();
 	void statusMessage(const QString& message, bool isError);
+	void pendingChanged();
 
 private slots:
 	void autosaveDraft();
@@ -132,6 +152,10 @@ private:
 	QString storageDir() const;
 	void rebuildCaches();
 	void scheduleDraft();
+	bool isDragPending() const;
+	void applyDragPreview(std::unique_ptr<LayoutItem> preview);
+	void discardPendingOperation();
+	void clearPendingState();
 
 	HouseLibraryController* m_library = nullptr;
 	std::unique_ptr<HouseDocument> m_document;
@@ -146,6 +170,23 @@ private:
 	QString m_selectedId;
 	QVariantMap m_layoutCache;
 	QVariantList m_issuesCache;
+
+	// Pending operation: "" | "room" | "wall" | "move" | "endpoint" | "opening"
+	QString m_pendingOperation;
+	QString m_pendingItemId;
+	bool m_pendingEndpointIsEnd = false;
+	std::unique_ptr<LayoutItem> m_pendingOriginal;
+	std::unique_ptr<LayoutItem> m_pendingPreview; // last preview applied to the document
+	double m_pendingGrabOffsetX = 0.0;
+	double m_pendingGrabOffsetY = 0.0;
+	double m_roomDraftStartX = 0.0;
+	double m_roomDraftStartY = 0.0;
+	double m_roomDraftCurrentX = 0.0;
+	double m_roomDraftCurrentY = 0.0;
+	double m_wallDraftAnchorX = 0.0;
+	double m_wallDraftAnchorY = 0.0;
+	double m_wallDraftEndX = 0.0;
+	double m_wallDraftEndY = 0.0;
 };
 
 #endif // HOUSEEDITORCONTROLLER_H

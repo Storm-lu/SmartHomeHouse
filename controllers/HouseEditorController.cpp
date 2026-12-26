@@ -55,6 +55,42 @@ QVariantMap HouseEditorController::layout() const { return m_layoutCache; }
 QVariantList HouseEditorController::validationIssues() const { return m_issuesCache; }
 bool HouseEditorController::hasDraftRecovery() const { return m_hasDraftRecovery; }
 
+QString HouseEditorController::pendingOperation() const { return m_pendingOperation; }
+
+bool HouseEditorController::isDragPending() const
+{
+	return m_pendingOperation == QLatin1String("move")
+		|| m_pendingOperation == QLatin1String("endpoint")
+		|| m_pendingOperation == QLatin1String("opening");
+}
+
+QVariantMap HouseEditorController::pendingGeometry() const
+{
+	QVariantMap geometry;
+	if (m_pendingOperation == QLatin1String("room"))
+	{
+		const double width = std::abs(m_roomDraftCurrentX - m_roomDraftStartX);
+		const double depth = std::abs(m_roomDraftCurrentY - m_roomDraftStartY);
+		geometry.insert(QStringLiteral("x"), qMin(m_roomDraftStartX, m_roomDraftCurrentX));
+		geometry.insert(QStringLiteral("y"), qMin(m_roomDraftStartY, m_roomDraftCurrentY));
+		geometry.insert(QStringLiteral("width"), width);
+		geometry.insert(QStringLiteral("depth"), depth);
+		geometry.insert(QStringLiteral("valid"), width >= 0.8 && depth >= 0.8);
+	}
+	else if (m_pendingOperation == QLatin1String("wall"))
+	{
+		geometry.insert(QStringLiteral("x1"), m_wallDraftAnchorX);
+		geometry.insert(QStringLiteral("y1"), m_wallDraftAnchorY);
+		geometry.insert(QStringLiteral("x2"), m_wallDraftEndX);
+		geometry.insert(QStringLiteral("y2"), m_wallDraftEndY);
+		geometry.insert(
+			QStringLiteral("length"),
+			std::hypot(m_wallDraftEndX - m_wallDraftAnchorX, m_wallDraftEndY - m_wallDraftAnchorY)
+		);
+	}
+	return geometry;
+}
+
 QVariantList HouseEditorController::roomTypeOptions() const
 {
 	QVariantList list;
@@ -87,6 +123,9 @@ void HouseEditorController::setActiveTool(const QString& tool)
 	const QString normalized = tool.trimmed().toLower();
 	if (m_activeTool == normalized)
 		return;
+	// Switching tools abandons any half-finished draft, but the newly chosen
+	// tool stays selected.
+	discardPendingOperation();
 	m_activeTool = normalized;
 	emit toolChanged();
 }
@@ -158,6 +197,12 @@ void HouseEditorController::autosaveDraft()
 {
 	if (!m_active || !m_document || !m_history.isDirty())
 		return;
+	// Never persist a transient drag preview; retry once the gesture ends.
+	if (isDragPending())
+	{
+		m_draftTimer.start();
+		return;
+	}
 	QString error;
 	HouseStorage::saveDraft(*m_document, error, storageDir());
 }
@@ -172,6 +217,7 @@ QString HouseEditorController::openHouse(const QString& id)
 	if (!HouseStorage::loadHouse(id, doc, error, storageDir()))
 		return error;
 
+	discardPendingOperation();
 	m_document = std::move(doc);
 	m_history.clear();
 	m_selectedId.clear();
@@ -192,6 +238,7 @@ QString HouseEditorController::openHouse(const QString& id)
 QString HouseEditorController::openNewHouse(const QString& name)
 {
 	const QString trimmed = name.trimmed().isEmpty() ? QStringLiteral("我的新家") : name.trimmed();
+	discardPendingOperation();
 	m_document = HouseDocument::createBlank(trimmed);
 	QString error;
 	if (!HouseStorage::saveHouse(*m_document, error, storageDir()))
@@ -218,6 +265,7 @@ QString HouseEditorController::openNewHouse(const QString& name)
 
 void HouseEditorController::closeEditor()
 {
+	discardPendingOperation();
 	m_draftTimer.stop();
 	m_active = false;
 	m_selectedId.clear();
@@ -231,6 +279,7 @@ QString HouseEditorController::restoreDraft()
 {
 	if (!m_document)
 		return QStringLiteral("当前没有打开的房屋");
+	discardPendingOperation();
 	std::unique_ptr<HouseDocument> draft;
 	QString error;
 	if (!HouseStorage::loadDraft(m_document->id(), draft, error, storageDir()))
@@ -262,6 +311,8 @@ QString HouseEditorController::save()
 {
 	if (!m_document)
 		return QStringLiteral("当前没有打开的房屋");
+	// A drag preview is not committed content; drop it before writing.
+	discardPendingOperation();
 
 	m_document->refreshDerivedGeometry();
 	m_document->touchUpdatedAt();
@@ -299,6 +350,10 @@ QString HouseEditorController::executeCommand(std::unique_ptr<LayoutCommand> cmd
 {
 	if (!m_document)
 		return QStringLiteral("当前没有打开的房屋");
+	// Any unrelated command abandons an in-progress drag preview instead of
+	// letting the temporary document state leak into the command's snapshot.
+	if (isDragPending())
+		discardPendingOperation();
 
 	QString error;
 	if (!m_history.pushAndExecute(std::move(cmd), *m_document, error))
@@ -744,6 +799,8 @@ bool HouseEditorController::undo()
 {
 	if (!m_document)
 		return false;
+	if (isDragPending())
+		discardPendingOperation();
 	QString error;
 	if (!m_history.undo(*m_document, error))
 		return false;
@@ -759,6 +816,8 @@ bool HouseEditorController::redo()
 {
 	if (!m_document)
 		return false;
+	if (isDragPending())
+		discardPendingOperation();
 	QString error;
 	if (!m_history.redo(*m_document, error))
 		return false;
@@ -768,6 +827,323 @@ bool HouseEditorController::redo()
 	emit selectionChanged();
 	emit stateChanged();
 	return true;
+}
+
+void HouseEditorController::clearPendingState()
+{
+	const bool hadPending = !m_pendingOperation.isEmpty();
+	m_pendingOperation.clear();
+	m_pendingItemId.clear();
+	m_pendingEndpointIsEnd = false;
+	m_pendingOriginal.reset();
+	m_pendingPreview.reset();
+	m_pendingGrabOffsetX = 0.0;
+	m_pendingGrabOffsetY = 0.0;
+	m_roomDraftStartX = 0.0;
+	m_roomDraftStartY = 0.0;
+	m_roomDraftCurrentX = 0.0;
+	m_roomDraftCurrentY = 0.0;
+	m_wallDraftAnchorX = 0.0;
+	m_wallDraftAnchorY = 0.0;
+	m_wallDraftEndX = 0.0;
+	m_wallDraftEndY = 0.0;
+	if (hadPending)
+		emit pendingChanged();
+}
+
+void HouseEditorController::discardPendingOperation()
+{
+	if (m_pendingOperation.isEmpty())
+		return;
+	// A drag preview has temporarily replaced the document item. Put the
+	// original snapshot back without touching the command history.
+	if (isDragPending() && m_pendingPreview && m_document && m_document->findItem(m_pendingItemId))
+	{
+		m_document->removeItem(m_pendingItemId);
+		m_document->addItem(m_pendingOriginal->clone());
+		rebuildCaches();
+		emit documentChanged();
+		emit selectionChanged();
+	}
+	clearPendingState();
+}
+
+void HouseEditorController::applyDragPreview(std::unique_ptr<LayoutItem> preview)
+{
+	if (!m_document || !preview)
+		return;
+	const QString id = preview->id();
+	m_document->removeItem(id);
+	m_pendingPreview = preview->clone();
+	m_document->addItem(std::move(preview));
+	rebuildCaches();
+	emit documentChanged();
+	emit selectionChanged();
+}
+
+bool HouseEditorController::beginRoomDraft(double x, double y)
+{
+	if (!m_document)
+		return false;
+	if (!m_pendingOperation.isEmpty())
+		discardPendingOperation();
+	const QVariantMap snapped = snapPoint(x, y, 0.25);
+	m_pendingOperation = QStringLiteral("room");
+	m_roomDraftStartX = snapped.value(QStringLiteral("x")).toDouble();
+	m_roomDraftStartY = snapped.value(QStringLiteral("y")).toDouble();
+	m_roomDraftCurrentX = m_roomDraftStartX;
+	m_roomDraftCurrentY = m_roomDraftStartY;
+	emit pendingChanged();
+	return true;
+}
+
+bool HouseEditorController::updateRoomDraft(double x, double y)
+{
+	if (m_pendingOperation != QLatin1String("room") || !m_document)
+		return false;
+	const QVariantMap snapped = snapPoint(x, y, 0.25);
+	m_roomDraftCurrentX = snapped.value(QStringLiteral("x")).toDouble();
+	m_roomDraftCurrentY = snapped.value(QStringLiteral("y")).toDouble();
+	emit pendingChanged();
+	return true;
+}
+
+QString HouseEditorController::commitRoomDraft()
+{
+	if (m_pendingOperation != QLatin1String("room"))
+		return {};
+	const double sx = m_roomDraftStartX;
+	const double sy = m_roomDraftStartY;
+	const double ex = m_roomDraftCurrentX;
+	const double ey = m_roomDraftCurrentY;
+	clearPendingState();
+	return addRoomRect(sx, sy, ex - sx, ey - sy);
+}
+
+bool HouseEditorController::beginWallDraft(double x, double y)
+{
+	if (!m_document)
+		return false;
+	if (!m_pendingOperation.isEmpty())
+		discardPendingOperation();
+	const QVariantMap snapped = snapPoint(x, y, 0.28);
+	m_pendingOperation = QStringLiteral("wall");
+	m_wallDraftAnchorX = snapped.value(QStringLiteral("x")).toDouble();
+	m_wallDraftAnchorY = snapped.value(QStringLiteral("y")).toDouble();
+	m_wallDraftEndX = m_wallDraftAnchorX;
+	m_wallDraftEndY = m_wallDraftAnchorY;
+	emit pendingChanged();
+	return true;
+}
+
+bool HouseEditorController::updateWallDraft(double x, double y, bool freeAngle)
+{
+	if (m_pendingOperation != QLatin1String("wall") || !m_document)
+		return false;
+	const QVariantMap snapped = snapPoint(x, y, 0.28);
+	double ex = snapped.value(QStringLiteral("x")).toDouble();
+	double ey = snapped.value(QStringLiteral("y")).toDouble();
+	if (!freeAngle)
+	{
+		if (std::abs(ex - m_wallDraftAnchorX) >= std::abs(ey - m_wallDraftAnchorY))
+			ey = m_wallDraftAnchorY;
+		else
+			ex = m_wallDraftAnchorX;
+	}
+	m_wallDraftEndX = ex;
+	m_wallDraftEndY = ey;
+	emit pendingChanged();
+	return true;
+}
+
+QString HouseEditorController::commitWallDraft()
+{
+	if (m_pendingOperation != QLatin1String("wall"))
+		return {};
+	const QString err = addWallSegment(
+		m_wallDraftAnchorX, m_wallDraftAnchorY, m_wallDraftEndX, m_wallDraftEndY
+	);
+	if (err.isEmpty())
+	{
+		// Chain from the snapped end point of the wall that was just created.
+		m_wallDraftAnchorX = LayoutDefaults::snapToGrid(m_wallDraftEndX);
+		m_wallDraftAnchorY = LayoutDefaults::snapToGrid(m_wallDraftEndY);
+		m_wallDraftEndX = m_wallDraftAnchorX;
+		m_wallDraftEndY = m_wallDraftAnchorY;
+		emit pendingChanged();
+	}
+	return err;
+}
+
+QString HouseEditorController::beginItemDrag(const QString& id, double x, double y)
+{
+	if (!m_document)
+		return QStringLiteral("当前没有打开的房屋");
+	const LayoutItem* item = m_document->findItem(id);
+	if (!item)
+		return QStringLiteral("元素不存在");
+	if (!m_pendingOperation.isEmpty())
+		discardPendingOperation();
+	m_pendingOperation = item->itemType() == QLatin1String("opening")
+		? QStringLiteral("opening") : QStringLiteral("move");
+	m_pendingItemId = item->id();
+	m_pendingEndpointIsEnd = false;
+	m_pendingOriginal = item->clone();
+	m_pendingPreview.reset();
+	m_pendingGrabOffsetX = x - item->x();
+	m_pendingGrabOffsetY = y - item->y();
+	emit pendingChanged();
+	return {};
+}
+
+QString HouseEditorController::beginWallEndpointDrag(const QString& wallId, bool isEnd)
+{
+	if (!m_document)
+		return QStringLiteral("当前没有打开的房屋");
+	const auto* wall = dynamic_cast<const WallItem*>(m_document->findItem(wallId));
+	if (!wall)
+		return QStringLiteral("墙体不存在");
+	if (!m_pendingOperation.isEmpty())
+		discardPendingOperation();
+	m_pendingOperation = QStringLiteral("endpoint");
+	m_pendingItemId = wall->id();
+	m_pendingEndpointIsEnd = isEnd;
+	m_pendingOriginal = wall->clone();
+	m_pendingPreview.reset();
+	m_pendingGrabOffsetX = 0.0;
+	m_pendingGrabOffsetY = 0.0;
+	emit pendingChanged();
+	return {};
+}
+
+QString HouseEditorController::updateItemDrag(double x, double y)
+{
+	if (!m_document || !m_pendingOriginal || !isDragPending())
+		return {};
+
+	if (m_pendingOperation == QLatin1String("move"))
+	{
+		auto copy = m_pendingOriginal->clone();
+		// Keep the grab offset so the object does not jump under the pointer.
+		const double nx = LayoutDefaults::snapToGrid(x - m_pendingGrabOffsetX);
+		const double ny = LayoutDefaults::snapToGrid(y - m_pendingGrabOffsetY);
+		copy->translate(nx - copy->x(), ny - copy->y());
+		applyDragPreview(std::move(copy));
+		return {};
+	}
+
+	if (m_pendingOperation == QLatin1String("endpoint"))
+	{
+		const QVariantMap snapped = snapPoint(x, y, 0.25);
+		const double nx = snapped.value(QStringLiteral("x")).toDouble();
+		const double ny = snapped.value(QStringLiteral("y")).toDouble();
+		auto copy = m_pendingOriginal->clone();
+		auto* wall = dynamic_cast<WallItem*>(copy.get());
+		if (!wall)
+			return QStringLiteral("墙体不存在");
+		if (m_pendingEndpointIsEnd)
+			wall->setEnd(nx, ny);
+		else
+			wall->setPosition(nx, ny);
+		if (wall->length() < 0.2)
+			return QStringLiteral("墙体长度不能小于 0.2 m");
+		applyDragPreview(std::move(copy));
+		return {};
+	}
+
+	if (m_pendingOperation == QLatin1String("opening"))
+	{
+		const auto* original = dynamic_cast<const OpeningItem*>(m_pendingOriginal.get());
+		if (!original)
+			return QStringLiteral("门窗不存在");
+		WallProjection proj;
+		const WallItem* wall = m_document->findNearestWall(
+			x - m_pendingGrabOffsetX, y - m_pendingGrabOffsetY, 0.9, &proj
+		);
+		if (!wall)
+			return QStringLiteral("请沿墙体拖动门窗");
+		double offset = LayoutDefaults::snapToGrid(proj.offset - original->width() * 0.5);
+		offset = qBound(0.0, offset, qMax(0.0, wall->length() - original->width()));
+		const QString err = LayoutValidator::checkOpeningPlacement(
+			*m_document, wall->id(), offset, original->width(), original->height(), original->sill(), original->id()
+		);
+		if (!err.isEmpty())
+			return err;
+		auto copy = m_pendingOriginal->clone();
+		auto* op = dynamic_cast<OpeningItem*>(copy.get());
+		if (!op)
+			return QStringLiteral("门窗不存在");
+		op->setWallId(wall->id());
+		op->setOffset(offset);
+		applyDragPreview(std::move(copy));
+		return {};
+	}
+
+	return {};
+}
+
+QString HouseEditorController::commitItemDrag()
+{
+	if (!isDragPending())
+		return {};
+	if (!m_document || !m_pendingOriginal)
+	{
+		clearPendingState();
+		return QStringLiteral("当前没有打开的房屋");
+	}
+	if (!m_pendingPreview)
+	{
+		// The pointer never produced a valid preview: nothing to commit.
+		clearPendingState();
+		return {};
+	}
+
+	std::unique_ptr<LayoutItem> after = m_pendingPreview->clone();
+	if (after->toJson() == m_pendingOriginal->toJson())
+	{
+		// Dragged away and back (or not moved at all): no command, no dirty flag.
+		clearPendingState();
+		return {};
+	}
+
+	const QString description = m_pendingOperation == QLatin1String("endpoint")
+		? QStringLiteral("调整墙体")
+		: (m_pendingOperation == QLatin1String("opening")
+			? QStringLiteral("移动门窗") : QStringLiteral("移动元素"));
+
+	// Replace the temporary preview with the original snapshot before running
+	// the command so ReplaceItemCommand captures the pre-drag state for undo.
+	m_document->removeItem(m_pendingItemId);
+	m_document->addItem(m_pendingOriginal->clone());
+	clearPendingState();
+	const QString err = executeCommand(std::make_unique<ReplaceItemCommand>(std::move(after), description, true));
+	if (!err.isEmpty())
+	{
+		rebuildCaches();
+		emit documentChanged();
+		emit selectionChanged();
+	}
+	return err;
+}
+
+bool HouseEditorController::cancelPendingOperation()
+{
+	if (!m_document)
+		return false;
+	if (!m_pendingOperation.isEmpty())
+	{
+		discardPendingOperation();
+		// Prior unsaved edits (if any) still need to reach the draft autosave.
+		if (m_history.isDirty())
+			scheduleDraft();
+		return true;
+	}
+	if (m_activeTool != QLatin1String("select"))
+	{
+		setActiveTool(QStringLiteral("select"));
+		return true;
+	}
+	return false;
 }
 
 QVariantMap HouseEditorController::snapPoint(double x, double y, double snapRadius) const
