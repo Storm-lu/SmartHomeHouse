@@ -6,12 +6,12 @@ import QtQuick.Layouts
 import SmartHomeHouse
 import "../common"
 
-// Left tool palette for the 2D floor-plan editor (simple rooms, walls, doors, windows, devices).
-Rectangle {
+// Left tool palette for the 2D floor-plan editor, on the shared glass material.
+GlassSurface {
     id: palette
     width: 176
-    color: Theme.panelSolid
-    border.width: 0
+    cornerRadius: Theme.glassRadius
+    tintOpacity: 0.72
 
     property var editor: null
     property SoundManager soundManager: null

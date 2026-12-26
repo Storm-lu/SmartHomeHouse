@@ -97,15 +97,13 @@ Item {
         }
     }
 
-    // Center card
-    Rectangle {
+    // Center card (the app's floating dialog surface uses the shared glass material)
+    GlassSurface {
         anchors.centerIn: parent
         width: Math.min(parent.width - Theme.space6 * 2, 680)
         height: Math.min(parent.height - Theme.space6 * 2, 560)
-        radius: Theme.radiusCard
-        color: Theme.panelSolid
-        border.width: 1
-        border.color: Theme.borderStrong
+        cornerRadius: Theme.glassRadius
+        tintOpacity: 0.72
 
         // Swallow clicks inside the card
         MouseArea { anchors.fill: parent }
@@ -193,14 +191,15 @@ Item {
             }
 
             // Inline status banner
-            Rectangle {
+            GlassSurface {
                 visible: dialog.statusMessage !== ""
                 Layout.fillWidth: true
                 implicitHeight: statusText.implicitHeight + Theme.space2 * 2
-                radius: Theme.radiusControl
-                color: dialog.statusError ? Theme.tintAlarm : Theme.tintSafe
-                border.width: 1
-                border.color: dialog.statusError ? Theme.accentAlarm : Theme.accentSafe
+                cornerRadius: Theme.radiusControl
+                tintOpacity: 0.72
+                shadowBlur: 14
+                shadowOpacity: 0.2
+                borderColor: dialog.statusError ? Theme.accentAlarm : Theme.accentSafe
 
                 Text {
                     id: statusText

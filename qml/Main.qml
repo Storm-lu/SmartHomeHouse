@@ -342,6 +342,13 @@ Window {
         }
     }
 
+    // Scenic layer (sky, 3D/2D views, decorative particles). GlassSurface
+    // captures only this subtree, never the chrome that floats above it.
+    Item {
+        id: sceneBackdrop
+        anchors.fill: parent
+        Component.onCompleted: Theme.glassBackdropSource = sceneBackdrop
+
     // Sky backdrop shared by the default/custom houses and their 2D plans.
     // It sits below every view and control; the decorative meteor layer never
     // handles input.
@@ -759,18 +766,16 @@ Window {
             onHoveredChanged: if (!hovered) snowLayer.clearPointer()
         }
     }
+    }
 
-    // Unified dark cockpit top toolbar
-    Rectangle {
+    // Unified frosted-glass cockpit top toolbar
+    GlassSurface {
         visible: !win.editorActive
         x: Theme.space4
         y: Theme.space4
         height: Theme.hitTarget + Theme.space2
         width: topBarRow.implicitWidth + Theme.space2
-        radius: Theme.radiusPill
-        color: Theme.pillOverlayBg
-        border.width: 1
-        border.color: Theme.borderSubtle
+        cornerRadius: Theme.radiusPill
 
         Row {
             id: topBarRow
@@ -847,15 +852,11 @@ Window {
         height: Theme.hitTarget + Theme.space2
         visible: !win.editorActive && win.mode3d
 
-        Rectangle {
+        GlassSurface {
             anchors.centerIn: parent
             height: Theme.hitTarget + Theme.space2
             width: Math.min(parent.width - Theme.space4 * 2, roomPillRow.implicitWidth + Theme.space2)
-            radius: Theme.radiusPill
-            color: Theme.pillOverlayBg
-            border.width: 1
-            border.color: Theme.borderSubtle
-            clip: true
+            cornerRadius: Theme.radiusPill
 
             Flickable {
                 anchors.fill: parent

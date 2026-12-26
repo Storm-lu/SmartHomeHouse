@@ -102,10 +102,14 @@ set_source_files_properties(
 set_source_files_properties(
 	${SMART_HOME_THEME_DIR}/SvgIcon.qml PROPERTIES
 		QT_RESOURCE_ALIAS "theme/SvgIcon.qml")
+set_source_files_properties(
+	${SMART_HOME_THEME_DIR}/GlassSurface.qml PROPERTIES
+		QT_RESOURCE_ALIAS "theme/GlassSurface.qml")
 set(SMART_HOME_THEME_QML_SOURCES
 	${SMART_HOME_THEME_DIR}/Theme.qml
 	${SMART_HOME_THEME_DIR}/Icons.qml
-	${SMART_HOME_THEME_DIR}/SvgIcon.qml)
+	${SMART_HOME_THEME_DIR}/SvgIcon.qml
+	${SMART_HOME_THEME_DIR}/GlassSurface.qml)
 
 set(SMART_HOME_COMMON_DIR ${SMART_HOME_QML_ROOT}/components/common)
 set(SMART_HOME_COMMON_QML_FILES

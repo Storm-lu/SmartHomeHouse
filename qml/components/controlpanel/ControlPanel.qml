@@ -248,7 +248,9 @@ Item {
         width: Theme.hitTarget
         height: Theme.hitTarget
         variant: "primary"
+        glass: true
         accentColor: Theme.accentCool
+        textColor: Theme.accentCool
         iconPath: Icons.plus
         iconSize: 20
         buttonRadius: Theme.radiusPill
@@ -268,6 +270,7 @@ Item {
         anchors.margins: Theme.space4
         visible: drawer.position < 0.05
         opacity: visible ? 1 : 0
+        glass: true
         iconPath: Icons.menu
         text: "控制面板"
         tooltipText: "打开控制面板 (Esc 关闭)"
@@ -300,18 +303,9 @@ Item {
         onAboutToShow: if (root.soundManager) root.soundManager.play(SoundManager.DrawerOpen)
         onAboutToHide: if (root.soundManager) root.soundManager.play(SoundManager.DrawerClose)
 
-        background: Rectangle {
-            color: Theme.panelBg
-            border.width: 0
-
-            // Left crisp hairline border separating cockpit from 3D viewport
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: 1
-                color: Theme.borderSubtle
-            }
+        background: GlassSurface {
+            cornerRadius: Theme.glassRadius
+            tintOpacity: 0.69
         }
 
         ColumnLayout {
@@ -642,19 +636,18 @@ Item {
             }
 
             // ── Toast / Undo Banner ─────────────────────────────────────────
-            Rectangle {
+            GlassSurface {
                 visible: root.toastMessage !== ""
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.space4
                 Layout.rightMargin: Theme.space4
                 Layout.topMargin: Theme.space2
                 implicitHeight: Math.max(44, toastRow.implicitHeight + Theme.space2 * 2)
-                radius: Theme.radiusControl
-                clip: true
-                color: root.toastKind === "error" ? Theme.tintAlarm
-                    : (root.toastKind === "undo" ? Theme.elevatedBg : Theme.tintSafe)
-                border.width: 1
-                border.color: root.toastKind === "error" ? Theme.accentAlarm
+                cornerRadius: Theme.radiusControl
+                tintOpacity: 0.76
+                shadowBlur: 16
+                shadowOpacity: 0.24
+                borderColor: root.toastKind === "error" ? Theme.accentAlarm
                     : (root.toastKind === "undo" ? Theme.accentLight : Theme.accentSafe)
 
                 RowLayout {

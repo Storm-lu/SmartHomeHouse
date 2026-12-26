@@ -24,6 +24,24 @@ QtObject {
     readonly property color inactiveBg: "#171E2E"
     readonly property color pillOverlayBg: "#e6121826"
 
+    // Frosted glass chrome (drawer, toolbars, dialogs, toasts, window controls).
+    // The dark tint keeps primary text above 4.5:1 even over the bright day scene.
+    readonly property color glassTint: "#0B1322"
+    readonly property real glassFillOpacity: 0.66
+    readonly property int glassRadius: 16
+    readonly property color glassBorder: "#38B7CDE8"
+    readonly property color glassHighlight: "#8FE2F4FF"
+    readonly property color glassShadow: "#66000000"
+    readonly property real glassBlur: 0.82
+    readonly property int glassBlurMax: 36
+    readonly property real glassDownsample: 4
+    readonly property real glassShadowBlur: 26
+    readonly property real glassShadowOpacity: 0.34
+
+    // Set once by the main window. GlassSurface captures only this scenic layer,
+    // so the frosted panels never include themselves in their backdrop.
+    property Item glassBackdropSource: null
+
     // Text tokens (WCAG >= 4.5:1 on all dark surfaces)
     readonly property color textPrimary: "#F2F5FA"
     readonly property color textSecondary: "#9AA6BF"

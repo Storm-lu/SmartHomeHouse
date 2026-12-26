@@ -98,18 +98,11 @@ Rectangle {
         spacing: 0
 
         // ── Top Bar ─────────────────────────────────────────────────────────
-        Rectangle {
+        GlassSurface {
             Layout.fillWidth: true
             Layout.preferredHeight: 56
-            color: Theme.cardBg
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 1
-                color: Theme.borderSubtle
-            }
+            cornerRadius: Theme.glassRadius
+            tintOpacity: 0.66
 
             RowLayout {
                 anchors.fill: parent
@@ -204,11 +197,14 @@ Rectangle {
         }
 
         // Draft recovery banner
-        Rectangle {
+        GlassSurface {
             visible: overlay.editor && overlay.editor.hasDraftRecovery
             Layout.fillWidth: true
             Layout.preferredHeight: 42
-            color: Theme.tintLight
+            cornerRadius: Theme.glassRadius
+            tintOpacity: 0.68
+            borderColor: Theme.accentLight
+            highlightColor: Theme.withAlpha(Theme.accentLight, 0.55)
 
             RowLayout {
                 anchors.fill: parent
@@ -275,17 +271,18 @@ Rectangle {
                 }
 
                 // Inline status toast at bottom center of canvas
-                Rectangle {
+                GlassSurface {
                     visible: overlay.bannerText !== ""
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: Theme.space3
                     width: Math.min(parent.width - Theme.space6, bannerLbl.implicitWidth + Theme.space5)
                     height: 36
-                    radius: Theme.radiusPill
-                    color: overlay.bannerError ? Theme.tintAlarm : Theme.elevatedBg
-                    border.width: 1
-                    border.color: overlay.bannerError ? Theme.accentAlarm : Theme.accentSafe
+                    cornerRadius: Theme.radiusPill
+                    tintOpacity: 0.76
+                    shadowBlur: 14
+                    shadowOpacity: 0.22
+                    borderColor: overlay.bannerError ? Theme.accentAlarm : Theme.accentSafe
 
                     Text {
                         id: bannerLbl
@@ -308,18 +305,11 @@ Rectangle {
         }
 
         // ── Bottom Status Bar ───────────────────────────────────────────────
-        Rectangle {
+        GlassSurface {
             Layout.fillWidth: true
             Layout.preferredHeight: 32
-            color: Theme.cardBg
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: 1
-                color: Theme.borderSubtle
-            }
+            cornerRadius: Theme.glassRadius
+            tintOpacity: 0.68
 
             RowLayout {
                 anchors.fill: parent
@@ -379,14 +369,12 @@ Rectangle {
 
         MouseArea { anchors.fill: parent }
 
-        Rectangle {
+        GlassSurface {
             anchors.centerIn: parent
             width: 380
             height: 168
-            radius: Theme.radiusCard
-            color: Theme.panelSolid
-            border.width: 1
-            border.color: Theme.borderStrong
+            cornerRadius: Theme.glassRadius
+            tintOpacity: 0.74
 
             ColumnLayout {
                 anchors.fill: parent

@@ -6,11 +6,12 @@ import QtQuick.Layouts
 import SmartHomeHouse
 import "../common"
 
-// Right-hand property inspector and live validation issue list for the house editor.
-Rectangle {
+// Right-hand property inspector and live validation issue list, on the shared glass material.
+GlassSurface {
     id: inspector
     width: 280
-    color: Theme.panelSolid
+    cornerRadius: Theme.glassRadius
+    tintOpacity: 0.72
 
     property var editor: null
     property SoundManager soundManager: null
