@@ -5,8 +5,8 @@ if(WIN32)
 endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Quick3D QuickControls2 Multimedia)
-qt_standard_project_setup(REQUIRES 6.5)
+find_package(Qt6 6.9 REQUIRED COMPONENTS Quick Quick3D QuickControls2 Multimedia)
+qt_standard_project_setup(REQUIRES 6.9)
 
 set(SMART_HOME_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -191,6 +191,19 @@ foreach(qml_file IN LISTS SMART_HOME_CUSTOM3D_QML_FILES)
 	list(APPEND SMART_HOME_CUSTOM3D_QML_SOURCES ${qml_path})
 endforeach()
 
+set(SMART_HOME_WINDOW_DIR ${SMART_HOME_QML_ROOT}/components/window)
+set(SMART_HOME_WINDOW_QML_FILES
+	WindowButton.qml
+	WindowControls.qml
+	WindowDragArea.qml
+	WindowChrome.qml)
+set(SMART_HOME_WINDOW_QML_SOURCES)
+foreach(qml_file IN LISTS SMART_HOME_WINDOW_QML_FILES)
+	set(qml_path ${SMART_HOME_WINDOW_DIR}/${qml_file})
+	set_source_files_properties(${qml_path} PROPERTIES QT_RESOURCE_ALIAS "components/window/${qml_file}")
+	list(APPEND SMART_HOME_WINDOW_QML_SOURCES ${qml_path})
+endforeach()
+
 qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 	SOURCES
 		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.h
@@ -213,7 +226,8 @@ qt_add_qml_module(SmartHomeHouse URI SmartHomeHouse VERSION 1.0
 		${SMART_HOME_PANEL_QML_SOURCES}
 		${SMART_HOME_HOUSE_QML_SOURCES}
 		${SMART_HOME_EDITOR_QML_SOURCES}
-		${SMART_HOME_CUSTOM3D_QML_SOURCES})
+		${SMART_HOME_CUSTOM3D_QML_SOURCES}
+		${SMART_HOME_WINDOW_QML_SOURCES})
 target_include_directories(SmartHomeHouse PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}/app/audio
 	${CMAKE_CURRENT_SOURCE_DIR}/app/sky)

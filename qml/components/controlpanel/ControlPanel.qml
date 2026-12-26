@@ -18,6 +18,8 @@ Item {
     property SoundManager soundManager: null
     property SkySettings skySettings: null
     property string currentRoom: ""
+    property real chromeRightInset: 0
+    property real topChromeInset: 0
 
     readonly property bool drawerOpen: drawer.opened
     readonly property real drawerWidth: Math.min(Theme.drawerWidth, Math.max(Theme.drawerMinWidth, width * 0.42))
@@ -238,7 +240,7 @@ Item {
     // without overlapping, and moves smoothly with the drawer when opened.
     CockpitButton {
         id: customHouseTrigger
-        readonly property real closedRightReserved: openTrigger.width + Theme.space4 + Theme.space2
+        readonly property real closedRightReserved: openTrigger.width + Theme.space4 + Theme.space2 + root.chromeRightInset
         readonly property real openRightReserved: root.drawerVisualOffset + Theme.space3
         readonly property real rightOffset: drawer.position < 0.05
             ? closedRightReserved
@@ -267,7 +269,8 @@ Item {
         id: openTrigger
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: Theme.space4
+        anchors.rightMargin: Theme.space4 + root.chromeRightInset
+        anchors.topMargin: Theme.space4
         visible: drawer.position < 0.05
         opacity: visible ? 1 : 0
         glass: true
@@ -310,6 +313,7 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
+            anchors.topMargin: root.topChromeInset
             spacing: 0
 
             // ── Header + KPI Summary + Scenes + Room Chips ──────────────────

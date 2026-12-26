@@ -95,6 +95,20 @@ QtObject {
     readonly property int topBarHeight: 52
     readonly property int tabBarHeight: 56
 
+    // Custom window chrome (drawn inside the expanded client area).
+    readonly property int windowControlWidth: 46
+    readonly property int windowControlHeight: 32
+    readonly property int windowControlsWidth: windowControlWidth * 3
+    readonly property int windowControlsMargin: 8
+    // Horizontal space reserved so floating title-bar actions stay clear of
+    // the caption buttons while the native title bar is hidden.
+    readonly property int windowContentRightInset: windowControlsWidth + windowControlsMargin + space2
+    // Top safe area for drawer / editor chrome below the caption buttons.
+    readonly property int windowChromeHeight: windowControlsMargin + windowControlHeight + space1
+    readonly property int windowDragHeight: 36
+    readonly property int windowResizeEdge: 6
+    readonly property int windowResizeCorner: 12
+
     // Motion timings (ms)
     readonly property int animFast: 150
     readonly property int animExpand: 220

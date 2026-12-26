@@ -100,7 +100,7 @@ Item {
     // Center card (the app's floating dialog surface uses the shared glass material)
     GlassSurface {
         anchors.centerIn: parent
-        width: Math.min(parent.width - Theme.space6 * 2, 680)
+        width: Math.min(parent.width - (Theme.space6 + Theme.windowContentRightInset) * 2, 680)
         height: Math.min(parent.height - Theme.space6 * 2, 560)
         cornerRadius: Theme.glassRadius
         tintOpacity: 0.72

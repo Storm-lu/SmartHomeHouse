@@ -107,7 +107,7 @@ Rectangle {
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: Theme.space4
-                anchors.rightMargin: Theme.space4
+                anchors.rightMargin: Theme.space4 + Theme.windowContentRightInset
                 spacing: Theme.space2
 
                 SvgIcon {

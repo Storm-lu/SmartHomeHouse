@@ -8,12 +8,16 @@
 
 #include <QAbstractAnimation>
 #include <QCoreApplication>
+#include <QCursor>
 #include <QEasingCurve>
 #include <QGuiApplication>
 #include <QParallelAnimationGroup>
+#include <QPointer>
 #include <QPropertyAnimation>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
 #include <QVariant>
@@ -28,6 +32,177 @@
 namespace {
 constexpr int kMinimumVisibleMs = 2600;
 constexpr int kFadeDurationMs = 320;
+
+// Small invokable bridge for window management details that QML cannot probe
+// directly: caption hover while a popup owns the pointer, and a drag fallback
+// for platforms where the native move request returns without starting a loop.
+class WindowChromeBridge final : public QObject
+{
+	Q_OBJECT
+public:
+	explicit WindowChromeBridge(QObject* parent = nullptr)
+		: QObject(parent)
+	{
+		m_moveTimer = new QTimer(this);
+		m_moveTimer->setInterval(16);
+		connect(m_moveTimer, &QTimer::timeout, this, &WindowChromeBridge::advanceMoveFallback);
+		m_resizeTimer = new QTimer(this);
+		m_resizeTimer->setInterval(16);
+		connect(m_resizeTimer, &QTimer::timeout, this, &WindowChromeBridge::advanceResizeFallback);
+	}
+
+	// QQuickOverlay's popup layer owns hover delivery while the drawer is open.
+	// Polling the real cursor keeps the caption buttons' hover feedback working
+	// even when the polished caption layer is painted above that popup.
+	Q_INVOKABLE int captionButtonAt(QObject* object, int count) const
+	{
+		auto* item = qobject_cast<QQuickItem*>(object);
+		if (!item || count <= 0 || !item->isVisible() || !item->window()
+			|| !item->window()->isActive() || item->width() <= 0.0)
+			return -1;
+		const QPointF point = item->mapFromGlobal(QCursor::pos());
+		if (point.x() < 0.0 || point.y() < 0.0 || point.x() >= item->width()
+			|| point.y() >= item->height())
+			return -1;
+		const int index = static_cast<int>(point.x() / (item->width() / count));
+		return qBound(0, index, count - 1);
+	}
+
+	// Called a moment after the press. If the native move loop is really
+	// running, its modal loop means this timer only fires after the drag has
+	// ended, when the button is already released. Otherwise the platform
+	// accepted startSystemMove() without moving (some automation/virtual input
+	// paths do this), so keep the drag alive by following the real cursor.
+	Q_INVOKABLE bool beginMoveFallback(QWindow* window)
+	{
+#ifdef Q_OS_WIN
+		if (!window || !(GetAsyncKeyState(VK_LBUTTON) & 0x8000))
+			return false;
+		if (window->visibility() == QWindow::Maximized
+			|| window->visibility() == QWindow::FullScreen)
+			window->showNormal();
+		m_moveWindow = window;
+		m_moveStartCursor = QCursor::pos();
+		m_moveStartWindowPos = window->position();
+		m_moveTimer->start();
+		return true;
+#else
+		Q_UNUSED(window);
+		return false;
+#endif
+	}
+
+	// QML asks for a custom caption only (Qt.CustomizeWindowHint), so Qt does
+	// not set WS_MINIMIZEBOX / WS_MAXIMIZEBOX. Keep our own caption buttons,
+	// but restore those style bits so Windows' Win+Up / Win+Down, taskbar
+	// menu and snap shortcuts treat the window like a regular app window.
+	Q_INVOKABLE void enableCaptionCommands(QWindow* window)
+	{
+#ifdef Q_OS_WIN
+		if (!window)
+			return;
+		const HWND hwnd = reinterpret_cast<HWND>(window->winId());
+		const LONG_PTR style = GetWindowLongPtr(hwnd, GWL_STYLE);
+		SetWindowLongPtr(hwnd, GWL_STYLE,
+			style | WS_MINIMIZEBOX | WS_MAXIMIZEBOX);
+		SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
+				| SWP_FRAMECHANGED);
+#else
+		Q_UNUSED(window);
+#endif
+	}
+
+	// Same handshake as startSystemMove: if startSystemResize's native loop is
+	// really running, this timer waits until the drag is over and does
+	// nothing. Otherwise (virtual input, or a platform that only posted the
+	// request without a loop) keep resizing from the anchor edges.
+	Q_INVOKABLE bool beginResizeFallback(QWindow* window, int edges)
+	{
+#ifdef Q_OS_WIN
+		const Qt::Edges requested = Qt::Edges(edges);
+		if (!window || requested == Qt::Edges()
+			|| !(GetAsyncKeyState(VK_LBUTTON) & 0x8000))
+			return false;
+		if (window->visibility() == QWindow::Maximized
+			|| window->visibility() == QWindow::FullScreen)
+			return false;
+		m_resizeWindow = window;
+		m_resizeEdges = requested;
+		m_resizeStartCursor = QCursor::pos();
+		m_resizeStartGeometry = window->geometry();
+		m_resizeTimer->start();
+		return true;
+#else
+		Q_UNUSED(window);
+		Q_UNUSED(edges);
+		return false;
+#endif
+	}
+
+private:
+	void advanceMoveFallback()
+	{
+#ifdef Q_OS_WIN
+		if (!m_moveWindow || !(GetAsyncKeyState(VK_LBUTTON) & 0x8000)) {
+			m_moveTimer->stop();
+			m_moveWindow = nullptr;
+			return;
+		}
+		if (m_moveWindow->visibility() == QWindow::Maximized
+			|| m_moveWindow->visibility() == QWindow::FullScreen) {
+			m_moveTimer->stop();
+			m_moveWindow = nullptr;
+			return;
+		}
+		m_moveWindow->setPosition(m_moveStartWindowPos
+			+ QCursor::pos() - m_moveStartCursor);
+#endif
+	}
+
+	void advanceResizeFallback()
+	{
+#ifdef Q_OS_WIN
+		if (!m_resizeWindow || !(GetAsyncKeyState(VK_LBUTTON) & 0x8000)
+			|| m_resizeWindow->visibility() == QWindow::Maximized
+			|| m_resizeWindow->visibility() == QWindow::FullScreen) {
+			m_resizeTimer->stop();
+			m_resizeWindow = nullptr;
+			return;
+		}
+		const QPoint delta = QCursor::pos() - m_resizeStartCursor;
+		QRect geometry = m_resizeStartGeometry;
+		const int minWidth = qMax(1, m_resizeWindow->minimumWidth());
+		const int minHeight = qMax(1, m_resizeWindow->minimumHeight());
+		if (m_resizeEdges & Qt::LeftEdge)
+			geometry.setLeft(qMin(geometry.left() + delta.x(),
+				geometry.right() - minWidth + 1));
+		if (m_resizeEdges & Qt::RightEdge)
+			geometry.setRight(qMax(geometry.right() + delta.x(),
+				geometry.left() + minWidth - 1));
+		if (m_resizeEdges & Qt::TopEdge)
+			geometry.setTop(qMin(geometry.top() + delta.y(),
+				geometry.bottom() - minHeight + 1));
+		if (m_resizeEdges & Qt::BottomEdge)
+			geometry.setBottom(qMax(geometry.bottom() + delta.y(),
+				geometry.top() + minHeight - 1));
+		if (geometry != m_resizeWindow->geometry())
+		{
+			m_resizeWindow->setGeometry(geometry);
+		}
+#endif
+	}
+
+	QPointer<QWindow> m_moveWindow;
+	QPoint m_moveStartCursor;
+	QPoint m_moveStartWindowPos;
+	QTimer* m_moveTimer = nullptr;
+	QPointer<QWindow> m_resizeWindow;
+	Qt::Edges m_resizeEdges;
+	QPoint m_resizeStartCursor;
+	QRect m_resizeStartGeometry;
+	QTimer* m_resizeTimer = nullptr;
+};
 } // namespace
 
 StartupFlow::StartupFlow(QObject* parent)
@@ -45,6 +220,8 @@ StartupFlow::StartupFlow(QObject* parent)
 	// The separate splash window is loaded first.  Main.qml (and every service
 	// whose construction it needs) is only created at the "构建三维场景" beat.
 	m_engine->rootContext()->setContextProperty(QStringLiteral("startupState"), this);
+	m_engine->rootContext()->setContextProperty(QStringLiteral("windowChromeBridge"),
+		new WindowChromeBridge(m_engine.get()));
 	connect(m_engine.get(), &QQmlApplicationEngine::objectCreationFailed, this,
 		[this](const QUrl& url) {
 			fail(QStringLiteral("无法加载界面：%1").arg(url.toString()));
@@ -220,6 +397,18 @@ void StartupFlow::loadMainWindow()
 			// some platforms. Activate it as soon as it is really on screen.
 			if (visible && !m_running)
 				activateMainWindow();
+			if (!visible) {
+				// A real close after startup hides the quick window. Finish the
+				// process event loop explicitly so closing our custom caption
+				// button exits just like the native title-bar close button.
+				// During requestReplay(), beginSequence() re-arms m_running
+				// before this queued check runs, so a replay never quits.
+				QTimer::singleShot(0, this, [this]() {
+					if (!m_running && (!m_mainWindow || !m_mainWindow->isVisible())) {
+						QCoreApplication::exit(0);
+					}
+				});
+			}
 		});
 		connect(m_mainWindow, &QWindow::activeChanged, this, [this]() {
 			// Showing Main at zero opacity is enough to give it a first rendered
@@ -442,3 +631,5 @@ void StartupFlow::fail(const QString& reason)
 		m_mainWindow->setVisible(false);
 	QCoreApplication::exit(-1);
 }
+
+#include "StartupFlow.moc"

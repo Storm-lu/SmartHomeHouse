@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick3D
 import QtQuick3D.Helpers
 import SmartHomeHouse
@@ -10,13 +11,16 @@ import "components/controlpanel"
 import "components/house"
 import "components/editor"
 import "components/customhouse"
+import "components/window"
 
 Window {
     id: win
     width: 1280
     height: 720
-    minimumWidth: 960
-    minimumHeight: 600
+    minimumWidth: 840
+    minimumHeight: 520
+    flags: Qt.Window | Qt.CustomizeWindowHint | Qt.ExpandedClientAreaHint
+        | Qt.NoTitleBarBackgroundHint
     visible: startupState.mainWindowVisible
     title: "SmartHome 全屋智能驾驶舱"
     color: Theme.panelSolid
@@ -768,6 +772,15 @@ Window {
     }
     }
 
+    // Empty top-strip pixels drag the window; the toolbar stays on top of it.
+    WindowDragArea {
+        x: 0
+        y: 0
+        width: win.width
+        height: Theme.windowDragHeight
+        window: win
+    }
+
     // Unified frosted-glass cockpit top toolbar
     GlassSurface {
         visible: !win.editorActive
@@ -905,6 +918,8 @@ Window {
         backend: win.smartHome
         soundManager: win.soundManager
         skySettings: win.skySettings
+        chromeRightInset: Theme.windowContentRightInset
+        topChromeInset: Theme.windowChromeHeight
         currentRoom: win.isDefaultHouse
             ? (win.sel >= 0 ? H.rooms[win.sel][0] : "")
             : win.customSelectedRoom
@@ -951,6 +966,12 @@ Window {
             if (win.houseLib)
                 win.houseLib.refresh()
         }
+    }
+
+    WindowChrome {
+        parent: Overlay.overlay
+        window: win
+        z: 100000
     }
 
     onClosing: (close) => {

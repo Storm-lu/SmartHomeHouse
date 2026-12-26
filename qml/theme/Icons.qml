@@ -19,6 +19,8 @@ QtObject {
     readonly property string undo: "M9 14L4 9l5-5 M4 9h10.5a5.5 5.5 0 1 1 0 11H12"
     readonly property string plus: "M12 5v14 M5 12h14"
     readonly property string minus: "M5 12h14"
+    readonly property string windowMaximize: "M6 6h12v12H6V6 Z"
+    readonly property string windowRestore: "M8 8V4h12v12h-4 M4 8h12v12H4V8 Z"
     readonly property string trash: "M4 7h16 M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"
     readonly property string chevronRight: "M9 6l6 6-6 6"
     readonly property string chevronDown: "M6 9l6 6 6-6"
