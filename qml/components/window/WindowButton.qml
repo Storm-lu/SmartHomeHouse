@@ -27,26 +27,32 @@ Button {
     ToolTip.delay: 380
     ToolTip.text: tooltipText
 
-    contentItem: Shape {
-        id: glyph
-        anchors.centerIn: parent
-        width: Theme.windowGlyphSize
-        height: Theme.windowGlyphSize
-        antialiasing: true
-        preferredRendererType: Shape.CurveRenderer
-        transform: Scale {
-            // Scale the 24-unit icon path to the native Windows caption size.
-            xScale: Theme.windowGlyphSize / 24
-            yScale: Theme.windowGlyphSize / 24
-        }
+    // Button lays its contentItem out from the top-left content corner, so
+    // center the glyph inside a wrapper that fills the new compact hit area.
+    contentItem: Item {
+        id: glyphSlot
 
-        ShapePath {
-            strokeColor: control.activeGlyph
-            strokeWidth: 1.75
-            fillColor: "transparent"
-            capStyle: ShapePath.FlatCap
-            joinStyle: ShapePath.MiterJoin
-            PathSvg { path: control.iconPath }
+        Shape {
+            id: glyph
+            anchors.centerIn: parent
+            width: Theme.windowGlyphSize
+            height: Theme.windowGlyphSize
+            antialiasing: true
+            preferredRendererType: Shape.CurveRenderer
+            transform: Scale {
+                // Scale the 24-unit icon path to the native Windows caption size.
+                xScale: Theme.windowGlyphSize / 24
+                yScale: Theme.windowGlyphSize / 24
+            }
+
+            ShapePath {
+                strokeColor: control.activeGlyph
+                strokeWidth: 1.75
+                fillColor: "transparent"
+                capStyle: ShapePath.FlatCap
+                joinStyle: ShapePath.MiterJoin
+                PathSvg { path: control.iconPath }
+            }
         }
     }
 
