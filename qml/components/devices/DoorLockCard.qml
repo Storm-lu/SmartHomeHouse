@@ -19,6 +19,7 @@ DeviceCardBase {
     readonly property bool armed: String(propValue("armed", "布防")) === "布防"
     property real holdProgress: 0
     property bool holdCompleted: false
+    readonly property bool holding: holdArea.pressed || heroHoldArea.pressed
 
     // Turning power off on a DoorLock never unlocks it; keep switch hidden or explicit
     showPowerSwitch: false
@@ -45,6 +46,27 @@ DeviceCardBase {
             shouldArm ? SoundManager.KeypadArm : SoundManager.KeypadDisarm,
             card.deviceName + (shouldArm ? " 已布防" : " 已撤防")
         )
+    }
+
+    function beginUnlockHold() {
+        card.holdCompleted = false
+        card.holdProgress = 0
+        holdAnim.restart()
+    }
+
+    function finishUnlockHold() {
+        holdAnim.stop()
+        const completed = card.holdCompleted
+        card.holdCompleted = false
+        card.holdProgress = 0
+        if (completed)
+            Qt.callLater(() => card.setLockState(false))
+    }
+
+    function cancelUnlockHold() {
+        holdAnim.stop()
+        card.holdCompleted = false
+        card.holdProgress = 0
     }
 
     NumberAnimation {
@@ -76,6 +98,7 @@ DeviceCardBase {
             Layout.preferredHeight: 56
             radius: Theme.radiusControl
             color: card.locked ? Theme.tintSafe : Theme.tintAlarm
+            opacity: (heroHoldArea.pressed || heroLockArea.pressed) ? 0.78 : 1.0
             border.width: 1
             border.color: card.locked
                 ? Theme.withAlpha(Theme.accentSafe, 0.5)
@@ -125,6 +148,38 @@ DeviceCardBase {
                     }
                 }
             }
+
+            // The large status tile is also a hold target when locked, so the
+            // whole lock row behaves consistently instead of being a dead zone.
+            MouseArea {
+                id: heroHoldArea
+                anchors.fill: parent
+                visible: card.locked
+                enabled: card.isOnline && card.locked
+                acceptedButtons: Qt.LeftButton
+                preventStealing: true
+                cursorShape: Qt.PointingHandCursor
+                onPressed: (mouse) => {
+                    card.beginUnlockHold()
+                }
+                onReleased: (mouse) => {
+                    card.finishUnlockHold()
+                }
+                onCanceled: card.cancelUnlockHold()
+            }
+
+            // When unlocked, tapping the status tile locks just like the
+            // adjacent primary button (holding it also commits on release).
+            MouseArea {
+                id: heroLockArea
+                anchors.fill: parent
+                visible: !card.locked
+                enabled: card.isOnline && !card.locked
+                acceptedButtons: Qt.LeftButton
+                preventStealing: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: card.setLockState(true)
+            }
         }
 
         // One-tap lock when unlocked
@@ -148,9 +203,9 @@ DeviceCardBase {
             Layout.preferredHeight: 56
             radius: Theme.radiusControl
             clip: true
-            color: holdArea.pressed ? Theme.withAlpha(Theme.accentAlarm, 0.25) : Theme.elevatedBg
+            color: card.holding ? Theme.withAlpha(Theme.accentAlarm, 0.25) : Theme.elevatedBg
             border.width: 1
-            border.color: holdArea.pressed ? Theme.accentAlarm : Theme.borderStrong
+            border.color: card.holding ? Theme.accentAlarm : Theme.borderStrong
 
             Rectangle {
                 anchors.left: parent.left
@@ -171,7 +226,7 @@ DeviceCardBase {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
-                    text: holdArea.pressed
+                    text: card.holding
                         ? (card.holdCompleted ? "松开解锁" : "继续按住…")
                         : "长按解锁"
                     font.pixelSize: Theme.fontBody
@@ -195,24 +250,13 @@ DeviceCardBase {
                 acceptedButtons: Qt.LeftButton
                 preventStealing: true
                 cursorShape: Qt.PointingHandCursor
-                onPressed: {
-                    card.holdCompleted = false
-                    card.holdProgress = 0
-                    holdAnim.restart()
+                onPressed: (mouse) => {
+                    card.beginUnlockHold()
                 }
-                onReleased: {
-                    holdAnim.stop()
-                    const completed = card.holdCompleted
-                    card.holdCompleted = false
-                    card.holdProgress = 0
-                    if (completed)
-                        Qt.callLater(() => card.setLockState(false))
+                onReleased: (mouse) => {
+                    card.finishUnlockHold()
                 }
-                onCanceled: {
-                    holdAnim.stop()
-                    card.holdCompleted = false
-                    card.holdProgress = 0
-                }
+                onCanceled: card.cancelUnlockHold()
             }
         }
     }
