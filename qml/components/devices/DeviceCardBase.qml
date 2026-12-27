@@ -158,7 +158,8 @@ Rectangle {
                 visible: card.showPowerSwitch
                 checked: card.isOn
                 enabled: card.isOnline && card.backend !== null
-                accentColor: card.accentColor
+                accentColor: Theme.deviceOn
+                thumbOnColor: Theme.deviceOnContent
                 tooltipText: !card.isOnline ? "设备离线，无法操作"
                     : (card.isOn ? ("关闭 " + card.deviceName) : ("开启 " + card.deviceName))
                 onToggled: {
@@ -174,8 +175,8 @@ Rectangle {
 
             CockpitButton {
                 variant: "ghost"
-                iconPath: card.expanded ? Icons.chevronUp : Icons.chevronDown
-                iconSize: 16
+                iconPath: Icons.chevronDown
+                iconRotation: card.expanded ? 180 : 0
                 textColor: Theme.textSecondary
                 tooltipText: card.expanded ? "收起详情" : "展开详情"
                 onClicked: {

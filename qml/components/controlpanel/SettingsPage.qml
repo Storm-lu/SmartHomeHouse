@@ -254,7 +254,8 @@ ScrollView {
                             Layout.alignment: Qt.AlignVCenter
                             enabled: page.skySettings !== null
                             checked: page.skySettings ? page.skySettings.meteorShowerEnabled : true
-                            accentColor: Theme.accentCool
+                            accentColor: Theme.primary
+                            thumbOnColor: Theme.primaryContent
                             tooltipText: "切换夜间流星雨（立即生效并自动保存）"
                             onToggled: {
                                 if (!page.skySettings)
@@ -302,7 +303,8 @@ ScrollView {
                             Layout.alignment: Qt.AlignVCenter
                             enabled: page.skySettings !== null
                             checked: page.skySettings ? page.skySettings.snowfallEnabled : true
-                            accentColor: Theme.accentCool
+                            accentColor: Theme.primary
+                            thumbOnColor: Theme.primaryContent
                             tooltipText: "切换冬季飘雪（立即生效并自动保存）"
                             onToggled: {
                                 if (!page.skySettings)

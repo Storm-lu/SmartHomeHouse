@@ -263,19 +263,13 @@ Item {
         y: Theme.space4
         width: Theme.hitTarget
         height: Theme.hitTarget
-        variant: "primary"
+        variant: "outlined"
         glass: true
-        accentColor: Theme.accentCool
-        textColor: Theme.accentCool
         iconPath: Icons.plus
-        iconSize: 20
-        buttonRadius: Theme.radiusPill
         tooltipText: root.editorTriggerAvailable
             ? "自定义房屋"
             : (drawer.opened ? "请先收起控制面板，再编辑房屋" : "正在编辑房屋")
         enabled: root.editorTriggerAvailable
-        opacity: enabled ? 1 : 0.36
-        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
         onClicked: {
             if (!enabled)
                 return
@@ -294,17 +288,12 @@ Item {
         anchors.topMargin: Theme.space4
         visible: drawer.position < 0.05
         enabled: !root.externalEditingActive
-        opacity: visible ? (enabled ? 1 : 0.36) : 0
+        variant: "outlined"
         glass: true
         iconPath: Icons.menu
         text: "控制面板"
         tooltipText: enabled ? "打开控制面板 (Esc 关闭)" : "编辑房屋时不可打开控制面板"
-        accentColor: Theme.accentCool
-        textColor: Theme.textPrimary
-        buttonRadius: Theme.radiusPill
         onClicked: if (enabled) drawer.open()
-
-        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
     }
 
     Drawer {
@@ -331,6 +320,7 @@ Item {
         background: GlassSurface {
             cornerRadius: Theme.glassRadius
             tintOpacity: 0.69
+            highlightEnabled: false
         }
 
         ColumnLayout {
@@ -542,10 +532,8 @@ Item {
                                 required property var modelData
                                 variant: "secondary"
                                 iconPath: Icons.forSceneName(modelData.name)
-                                iconSize: 15
                                 text: modelData.name
                                 enabled: modelData.enabled
-                                accentColor: Theme.accentLight
                                 tooltipText: modelData.enabled
                                     ? ("一键执行「" + modelData.name + "」场景（" + modelData.actions.length + " 个动作）")
                                     : ("「" + modelData.name + "」场景已禁用")
@@ -726,11 +714,10 @@ Item {
                         onClicked: root.executeUndo()
                     }
 
-                    CockpitButton {
-                        variant: "ghost"
-                        iconPath: Icons.close
-                        iconSize: 14
-                        textColor: Theme.textSecondary
+                CockpitButton {
+                    variant: "ghost"
+                    iconPath: Icons.close
+                    textColor: Theme.textSecondary
                         tooltipText: "关闭提示"
                         onClicked: {
                             root.toastMessage = ""
@@ -763,8 +750,8 @@ Item {
                 CockpitButton {
                     Layout.fillWidth: true
                     enabled: root.hasCurrentRoom
+                    variant: "outlined"
                     iconPath: Icons.light
-                    accentColor: Theme.accentLight
                     text: root.hasCurrentRoom ? root.currentRoom + " 灯" : "未选房间"
                     tooltipText: root.hasCurrentRoom
                         ? ("一键切换 " + root.currentRoom + " 的灯光开关")
@@ -773,16 +760,15 @@ Item {
                 }
 
                 CockpitButton {
-                    variant: "secondary"
+                    variant: "tonal"
                     iconPath: Icons.power
-                    accentColor: Theme.accentSafe
                     text: "全屋开"
                     tooltipText: "开启所有在线设备"
                     onClicked: root.turnAllPowerWithUndo(true)
                 }
 
                 CockpitButton {
-                    variant: "danger"
+                    variant: "outlined"
                     iconPath: Icons.power
                     text: "全屋关"
                     tooltipText: "关闭所有设备（提供 5 秒撤销）"
@@ -820,46 +806,74 @@ Item {
                         height: Theme.tabBarHeight
                         hoverEnabled: true
                         focusPolicy: Qt.StrongFocus
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 450
-                        ToolTip.text: modelData.label
+                        padding: 0
 
                         onClicked: if (root.soundManager) root.soundManager.play(SoundManager.Click)
 
                         background: Rectangle {
-                            color: tabBtn.hovered ? Theme.withAlpha(Theme.hoverBg, 0.6) : "transparent"
-
-                            Rectangle {
-                                visible: tabBtn.checked
-                                anchors.top: parent.top
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: 32
-                                height: 3
-                                radius: 2
-                                color: Theme.accentCool
-                            }
+                            color: "transparent"
                         }
 
-                        contentItem: Column {
-                            anchors.centerIn: parent
-                            spacing: 2
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+
+                        contentItem: Item {
+                            id: tabContent
+                            anchors.fill: parent
+                            implicitWidth: 56
+                            implicitHeight: Theme.tabBarHeight
+
+                            Rectangle {
+                                id: tabPill
+                                width: Math.min(56, tabContent.width)
+                                height: 28
+                                radius: height / 2
+                                y: 5
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                color: tabBtn.checked ? Theme.secondaryContainer : "transparent"
+                                Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: parent.radius
+                                    color: tabBtn.checked ? Theme.secondaryContainerContent : Theme.surfaceVariantContent
+                                    opacity: !tabBtn.enabled ? 0
+                                        : (tabBtn.down ? Theme.statePressedOpacity
+                                            : (tabBtn.visualFocus ? Theme.stateFocusOpacity
+                                                : (tabBtn.hovered ? Theme.stateHoverOpacity : 0)))
+                                    visible: opacity > 0
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: -5
+                                    visible: tabBtn.enabled && tabBtn.visualFocus
+                                    color: "transparent"
+                                    radius: Math.min(width, height) / 2
+                                    border.width: 3
+                                    border.color: Theme.secondaryContainerContent
+                                    antialiasing: true
+                                }
+                            }
 
                             SvgIcon {
-                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.centerIn: tabPill
                                 pathData: tabBtn.modelData.icon
                                 size: 20
-                                color: tabBtn.checked ? Theme.accentCool : Theme.textSecondary
+                                filled: tabBtn.checked
+                                color: tabBtn.checked ? Theme.secondaryContainerContent : Theme.surfaceVariantContent
                             }
 
                             Text {
+                                id: tabLabel
                                 anchors.horizontalCenter: parent.horizontalCenter
+                                y: 31
                                 text: tabBtn.modelData.label
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
                                 font.features: ({ "tnum": 1 })
-                                font.weight: tabBtn.checked ? Font.Medium : Font.Normal
-                                color: tabBtn.checked ? Theme.accentCool : Theme.textSecondary
+                                font.weight: Font.Medium
+                                color: tabBtn.checked ? Theme.surfaceContent : Theme.surfaceVariantContent
                                 textFormat: Text.PlainText
                             }
                         }

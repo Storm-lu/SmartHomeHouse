@@ -66,6 +66,26 @@ QtObject {
     readonly property color tintSafe: "#2434D399"
     readonly property color tintAlarm: "#2EFF4D5E"
 
+    // Material 3 role colors for buttons, chips, tabs, switches and state layers.
+    // Interaction states use these instead of the semantic device accents.
+    readonly property color primary: "#A8C7FA"
+    readonly property color primaryContent: "#062E6F"
+    readonly property color secondaryContainer: "#004A77"
+    readonly property color secondaryContainerContent: "#C2E7FF"
+    readonly property color surfaceContent: "#E3E3E3"
+    readonly property color surfaceVariantContent: "#C4C7C5"
+    readonly property color outline: "#8E918F"
+    readonly property color outlineSubtle: "#33E3E3E3"   // #E3E3E3 at 20 %
+    readonly property color neutralFill: "#14E3E3E3"     // #E3E3E3 at 8 %
+    readonly property color deviceOn: "#FFB95C"
+    readonly property color deviceOnContent: "#2B1700"
+    readonly property real stateHoverOpacity: 0.08
+    readonly property real stateFocusOpacity: 0.10
+    readonly property real statePressedOpacity: 0.10
+    readonly property real disabledFillOpacity: 0.12
+    readonly property real disabledContentOpacity: 0.38
+    readonly property color tooltipInk: "#303030"
+
     // Typography. The bundled family fallback stack (Google Sans Flex -> Noto
     // Sans SC -> Microsoft YaHei UI -> sans-serif) is installed once on the
     // application default font in app/UiFonts.cpp. QML's font value only has a

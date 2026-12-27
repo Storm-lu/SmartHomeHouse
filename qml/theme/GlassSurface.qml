@@ -16,6 +16,7 @@ Item {
     property color tintColor: Theme.glassTint
     property color borderColor: Theme.glassBorder
     property color highlightColor: Theme.glassHighlight
+    property bool highlightEnabled: true
     property color shadowColor: Theme.glassShadow
     property real blurAmount: Theme.glassBlur
     property int blurRadius: Theme.glassBlurMax
@@ -126,7 +127,7 @@ Item {
     }
 
     Rectangle {
-        visible: root.highlightColor.a > 0 && root.width > 8
+        visible: root.highlightEnabled && root.highlightColor.a > 0 && root.width > 8
         anchors.top: parent.top
         anchors.topMargin: 1
         anchors.left: parent.left

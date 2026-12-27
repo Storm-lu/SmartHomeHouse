@@ -209,7 +209,8 @@ ScrollView {
 
                         CockpitSwitch {
                             checked: sceneCard.modelData.enabled
-                            accentColor: Theme.accentLight
+                            accentColor: Theme.primary
+                            thumbOnColor: Theme.primaryContent
                             tooltipText: sceneCard.modelData.enabled ? "禁用该场景" : "启用该场景"
                             onToggled: page.finish(
                                 page.backend.setSceneEnabled(sceneCard.modelData.name, checked),
@@ -219,8 +220,7 @@ ScrollView {
                         }
 
                         CockpitButton {
-                            variant: "primary"
-                            accentColor: Theme.accentLight
+                            variant: "tonal"
                             iconPath: Icons.play
                             text: "执行"
                             enabled: sceneCard.modelData.enabled

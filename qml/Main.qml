@@ -789,6 +789,7 @@ Window {
         height: Theme.hitTarget + Theme.space2
         width: topBarRow.implicitWidth + Theme.space2
         cornerRadius: Theme.radiusPill
+        highlightEnabled: false
 
         Row {
             id: topBarRow
@@ -870,6 +871,7 @@ Window {
             height: Theme.hitTarget + Theme.space2
             width: Math.min(parent.width - Theme.space4 * 2, roomPillRow.implicitWidth + Theme.space2)
             cornerRadius: Theme.radiusPill
+            highlightEnabled: false
 
             Flickable {
                 anchors.fill: parent

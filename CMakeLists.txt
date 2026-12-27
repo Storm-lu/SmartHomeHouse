@@ -260,6 +260,12 @@ qt_add_resources(SmartHomeHouse "smarthome_fonts"
 		${SMART_HOME_FONT_DIR}/NotoSansSC-Bold.otf
 		${SMART_HOME_FONT_DIR}/GoogleSansFlex-OFL.txt
 		${SMART_HOME_FONT_DIR}/NotoSansSC-OFL.txt)
+set(SMART_HOME_MATERIAL_ICON_DIR ${SMART_HOME_ICON_DIR}/material)
+file(GLOB SMART_HOME_MATERIAL_ICON_FILES CONFIGURE_DEPENDS ${SMART_HOME_MATERIAL_ICON_DIR}/*.svg)
+qt_add_resources(SmartHomeHouse "smarthome_material_icons"
+	PREFIX "/icons/material"
+	BASE ${SMART_HOME_MATERIAL_ICON_DIR}
+	FILES ${SMART_HOME_MATERIAL_ICON_FILES})
 if(WIN32)
 	target_sources(SmartHomeHouse PRIVATE ${SMART_HOME_ROOT}/resources/windows/SmartHomeHouse.rc)
 endif()

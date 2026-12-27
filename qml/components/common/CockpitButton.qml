@@ -2,22 +2,70 @@ import QtQuick
 import QtQuick.Controls.Basic
 import SmartHomeHouse
 
+// Material 3 button: filled, tonal, neutral, outlined, text and chip variants.
+// Interaction states use content-colour state layers, a pointer ripple and a
+// keyboard-only focus ring. Geometry stays content-driven and 40px high.
 Button {
     id: control
     property string iconPath: ""
-    property color accentColor: Theme.accentCool
-    property color textColor: variant === "primary" ? Theme.textOnAccent
-        : (variant === "danger" ? Theme.alarmText : Theme.textPrimary)
-    property string variant: "secondary"   // "secondary" | "primary" | "ghost" | "danger" | "chip"
+    // Kept for call-site compatibility. Control colours come from M3 role tokens.
+    property color accentColor: Theme.primary
+    property color textColor: Theme.surfaceContent
+    property string variant: "secondary"   // primary | tonal | secondary | outlined | ghost | danger | chip
     property bool active: false
     property bool glass: false
     property string tooltipText: ""
-    property real iconSize: 16
-    property int buttonRadius: variant === "chip" ? Theme.radiusPill : Theme.radiusControl
+    property int buttonRadius: height / 2
+    property real iconRotation: 0
+
+    property real rippleRadius: 0
+    property real rippleOpacity: 0
+    property point rippleCenter: Qt.point(width / 2, height / 2)
+    property bool tipReady: false
+
+    readonly property bool selected: (variant === "chip" || variant === "ghost") && active
+    readonly property real resolvedIconSize: text === "" ? 20 : 18
+    readonly property color contentColor: {
+        if (!enabled)
+            return Theme.withAlpha(Theme.surfaceContent, Theme.disabledContentOpacity)
+        if (variant === "primary")
+            return Theme.primaryContent
+        if (variant === "tonal")
+            return Theme.secondaryContainerContent
+        if (variant === "danger")
+            return Theme.alarmText
+        if (selected)
+            return Theme.secondaryContainerContent
+        return Theme.surfaceContent
+    }
+    readonly property color surfaceColor: {
+        if (!enabled)
+            return Theme.withAlpha(Theme.surfaceContent, Theme.disabledFillOpacity)
+        if (variant === "primary")
+            return Theme.primary
+        if (variant === "tonal")
+            return Theme.secondaryContainer
+        if (variant === "secondary")
+            return Theme.neutralFill
+        if (selected)
+            return Theme.secondaryContainer
+        return "transparent"
+    }
+    readonly property color outlineColor: {
+        if (!enabled)
+            return "transparent"
+        if (variant === "outlined")
+            return Theme.outline
+        if (variant === "chip" && !selected)
+            return Theme.outlineSubtle
+        if (variant === "danger")
+            return Theme.withAlpha(Theme.alarmText, 0.48)
+        return "transparent"
+    }
 
     implicitHeight: Theme.hitTarget
     implicitWidth: Math.max(Theme.hitTarget, contentRow.implicitWidth + leftPadding + rightPadding)
-    leftPadding: iconPath !== "" && text === "" ? Theme.space2 : Theme.space3
+    leftPadding: text === "" ? Theme.space2 : (iconPath !== "" ? 11 : 12)
     rightPadding: leftPadding
     topPadding: 0
     bottomPadding: 0
@@ -26,10 +74,39 @@ Button {
     font.pixelSize: Theme.fontBody
     font.features: ({ "tnum": 1 })
     font.weight: Font.Medium
+    font.letterSpacing: 0.1
 
-    ToolTip.visible: hovered && tooltipText !== ""
-    ToolTip.delay: 450
-    ToolTip.text: tooltipText
+    HoverHandler {
+        id: pointer
+        cursorShape: control.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+    }
+
+    Timer {
+        id: tooltipDelay
+        interval: 500
+        running: control.hovered && control.tooltipText !== "" && !control.tipReady
+        onTriggered: if (control.hovered) control.tipReady = true
+    }
+
+    onHoveredChanged: if (!hovered) tipReady = false
+    onTooltipTextChanged: tipReady = false
+
+    ToolTip {
+        id: buttonTip
+        visible: control.hovered && control.tipReady && control.tooltipText !== ""
+        text: control.tooltipText
+        background: Rectangle {
+            color: Theme.surfaceContent
+            radius: Theme.radiusTrack
+        }
+        contentItem: Text {
+            text: control.tooltipText
+            color: Theme.tooltipInk
+            font.pixelSize: Theme.fontCaption
+            font.weight: Font.Medium
+            font.features: ({ "tnum": 1 })
+        }
+    }
 
     contentItem: Row {
         id: contentRow
@@ -39,13 +116,12 @@ Button {
         SvgIcon {
             visible: control.iconPath !== ""
             pathData: control.iconPath
-            size: control.iconSize
+            size: control.resolvedIconSize
+            filled: control.selected
+            rotation: control.iconRotation
+            Behavior on rotation { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
             anchors.verticalCenter: parent.verticalCenter
-            color: !control.enabled ? Theme.inactive
-                : ((control.variant === "primary" && !control.glass) || (control.variant === "chip" && control.active)
-                   ? Theme.textOnAccent
-                   : (control.variant === "danger" ? Theme.alarmText
-                      : (control.active ? control.accentColor : control.textColor)))
+            color: control.contentColor
         }
 
         Text {
@@ -54,8 +130,7 @@ Button {
             font: control.font
             lineHeight: Theme.lineBody
             lineHeightMode: Text.FixedHeight
-            color: !control.enabled ? Theme.inactive
-                : (control.active && control.variant === "chip" ? Theme.textOnAccent : control.textColor)
+            color: control.contentColor
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             anchors.verticalCenter: parent.verticalCenter
@@ -64,71 +139,146 @@ Button {
     }
 
     background: Item {
-        // Frosted variant used by the floating "+" and control-panel triggers.
+        id: surface
+
+        // Frosted backdrop retained for the two floating panel triggers.
         GlassSurface {
             anchors.fill: parent
-            visible: control.glass
+            visible: control.glass && control.enabled
             cornerRadius: control.buttonRadius
             tintOpacity: 0.62
-            borderColor: {
-                if (control.activeFocus)
-                    return control.accentColor
-                if (control.variant === "primary")
-                    return Theme.withAlpha(control.accentColor, control.hovered ? 0.95 : 0.7)
-                return control.hovered ? Theme.glassHighlight : Theme.glassBorder
-            }
-            highlightColor: control.variant === "primary"
-                ? Theme.withAlpha(control.accentColor, 0.8) : Theme.glassHighlight
-
-            Rectangle {
-                anchors.fill: parent
-                radius: control.buttonRadius
-                color: control.down ? Theme.pressedBg : Theme.hoverBg
-                opacity: control.hovered ? (control.down ? 0.6 : 0.38) : 0
-                antialiasing: true
-                Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
-            }
+            borderColor: control.outlineColor.a > 0 ? control.outlineColor : Theme.outlineSubtle
+            highlightEnabled: false
         }
 
-        // Solid fallback for every ordinary action button.
         Rectangle {
+            id: surfaceFill
             anchors.fill: parent
-            visible: !control.glass
+            visible: !control.glass || !control.enabled
             radius: control.buttonRadius
-            border.width: control.activeFocus ? 2 : 1
-            border.color: {
-                if (control.activeFocus)
-                    return control.accentColor
-                if (!control.enabled)
-                    return Theme.borderSubtle
-                if (control.variant === "primary")
-                    return control.accentColor
-                if (control.variant === "danger")
-                    return Theme.withAlpha(Theme.accentAlarm, 0.55)
-                if (control.variant === "chip" && control.active)
-                    return control.accentColor
-                if (control.variant === "ghost" && !control.hovered)
-                    return "transparent"
-                return control.hovered ? Theme.borderStrong : Theme.borderSubtle
-            }
-            color: {
-                if (!control.enabled)
-                    return Theme.inactiveBg
-                if (control.variant === "primary")
-                    return control.down ? Theme.withAlpha(control.accentColor, 0.85)
-                        : (control.hovered ? Qt.lighter(control.accentColor, 1.08) : control.accentColor)
-                if (control.variant === "danger")
-                    return control.down ? Theme.withAlpha(Theme.accentAlarm, 0.32)
-                        : (control.hovered ? Theme.withAlpha(Theme.accentAlarm, 0.22) : Theme.tintAlarm)
-                if (control.variant === "chip" && control.active)
-                    return control.accentColor
-                if (control.variant === "ghost")
-                    return control.down ? Theme.pressedBg : (control.hovered ? Theme.hoverBg : "transparent")
-                return control.down ? Theme.pressedBg : (control.hovered ? Theme.hoverBg : Theme.elevatedBg)
-            }
+            color: control.surfaceColor
+            border.width: control.outlineColor.a > 0 ? 1 : 0
+            border.color: control.outlineColor
+            antialiasing: true
 
             Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
             Behavior on border.color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+        }
+
+        // Hover 8 %, keyboard focus 10 %, pressed 10 % state layers.
+        Rectangle {
+            id: stateLayer
+            anchors.fill: parent
+            radius: control.buttonRadius
+            color: control.contentColor
+            antialiasing: true
+            opacity: {
+                if (!control.enabled)
+                    return 0
+                if (control.down)
+                    return Theme.statePressedOpacity
+                if (control.visualFocus)
+                    return Theme.stateFocusOpacity
+                if (control.hovered)
+                    return Theme.stateHoverOpacity
+                return 0
+            }
+            Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+        }
+
+        Canvas {
+            id: rippleLayer
+            anchors.fill: parent
+            visible: control.rippleOpacity > 0.001 && control.rippleRadius > 0
+            antialiasing: true
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onVisibleChanged: if (visible) requestPaint()
+
+            property real paintedRadius: control.rippleRadius
+            property real paintedOpacity: control.rippleOpacity
+            property point paintedCenter: control.rippleCenter
+            onPaintedRadiusChanged: requestPaint()
+            onPaintedOpacityChanged: requestPaint()
+            onPaintedCenterChanged: requestPaint()
+
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                if (control.rippleRadius <= 0)
+                    return
+                var w = width
+                var h = height
+                var r = Math.min(w, h) / 2
+                ctx.beginPath()
+                ctx.moveTo(r, 0)
+                ctx.lineTo(w - r, 0)
+                ctx.arc(w - r, r, r, -Math.PI / 2, 0)
+                ctx.lineTo(w, h - r)
+                ctx.arc(w - r, h - r, r, 0, Math.PI / 2)
+                ctx.lineTo(r, h)
+                ctx.arc(r, h - r, r, Math.PI / 2, Math.PI)
+                ctx.lineTo(0, r)
+                ctx.arc(r, r, r, Math.PI, Math.PI * 1.5)
+                ctx.closePath()
+                ctx.clip()
+                ctx.beginPath()
+                ctx.arc(control.rippleCenter.x, control.rippleCenter.y, control.rippleRadius, 0, Math.PI * 2)
+                var c = control.contentColor
+                ctx.fillStyle = Qt.rgba(c.r, c.g, c.b, c.a * control.rippleOpacity * Theme.statePressedOpacity)
+                ctx.fill()
+            }
+        }
+
+        // 3px on-secondary-container ring, 2px outside the button shape.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -5
+            visible: control.enabled && control.visualFocus
+            color: "transparent"
+            radius: Math.min(width, height) / 2
+            border.width: 3
+            border.color: Theme.secondaryContainerContent
+            antialiasing: true
+        }
+    }
+
+    NumberAnimation {
+        id: rippleExpand
+        target: control
+        property: "rippleRadius"
+        duration: 300
+        easing.type: Easing.OutCubic
+    }
+
+    NumberAnimation {
+        id: rippleFade
+        target: control
+        property: "rippleOpacity"
+        duration: 200
+        easing.type: Easing.OutCubic
+        onFinished: {
+            control.rippleOpacity = 0
+            control.rippleRadius = 0
+        }
+    }
+
+    onPressedChanged: {
+        if (pressed) {
+            rippleFade.stop()
+            rippleExpand.stop()
+            rippleRadius = 0
+            rippleOpacity = 1
+            var px = Math.max(0, Math.min(width, pointer.point.position.x))
+            var py = Math.max(0, Math.min(height, pointer.point.position.y))
+            rippleCenter = Qt.point(px, py)
+            var dx = Math.max(px, width - px)
+            var dy = Math.max(py, height - py)
+            rippleExpand.to = Math.sqrt(dx * dx + dy * dy)
+            rippleExpand.restart()
+        } else if (rippleOpacity > 0) {
+            rippleExpand.stop()
+            rippleFade.restart()
         }
     }
 }

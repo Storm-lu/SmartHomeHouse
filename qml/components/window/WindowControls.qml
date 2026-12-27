@@ -19,7 +19,7 @@ Item {
         anchors.fill: parent
 
         WindowButton {
-            iconPath: Icons.minus
+            iconPath: Icons.minimize
             glyphColor: root.glyphColor
             tooltipText: "最小化"
             forcedHover: root.pointerButton === 0
