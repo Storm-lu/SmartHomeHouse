@@ -35,6 +35,6 @@ TextField {
         border.color: control.activeFocus ? control.accentColor
             : (control.hovered ? Theme.borderStrong : Theme.borderSubtle)
 
-        Behavior on border.color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+        Behavior on border.color { ColorAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
     }
 }

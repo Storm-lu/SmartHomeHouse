@@ -45,8 +45,8 @@ Rectangle {
         : (!isOnline ? Theme.withAlpha(Theme.accentAlarm, 0.55)
            : (isOn ? Theme.withAlpha(accentColor, expanded ? 0.85 : 0.55) : Theme.borderSubtle))
 
-    Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on border.color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on color { ColorAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+    Behavior on border.color { ColorAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
 
     // Subtle localized halo behind the card border when active & visible
     layer.enabled: card.visible && card.isOnline && card.isOn && card.glowStrength > 0.01
@@ -241,12 +241,29 @@ Rectangle {
             opacity: card.isOnline ? 1.0 : 0.55
         }
 
-        // Expandable details section
-        ColumnLayout {
-            id: expandedWrap
-            visible: card.expanded
+        // Expandable details section: animate the clip height instead of
+        // painting a jump between collapsed and expanded content.
+        Item {
+            id: expandedClip
             Layout.fillWidth: true
-            spacing: Theme.space3
+            Layout.preferredHeight: revealHeight
+            clip: true
+            visible: revealHeight > 0.01
+            property real revealHeight: card.expanded ? expandedWrap.implicitHeight : 0
+            Behavior on revealHeight {
+                NumberAnimation {
+                    duration: Theme.motionCardMs
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.motionStandardCurve
+                }
+            }
+
+            ColumnLayout {
+                id: expandedWrap
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                spacing: Theme.space3
 
             Rectangle {
                 Layout.fillWidth: true
@@ -354,6 +371,7 @@ Rectangle {
                         )
                     }
                 }
+            }
             }
         }
     }

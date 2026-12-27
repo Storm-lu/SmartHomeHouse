@@ -50,10 +50,10 @@ Item {
 
     signal itemPicked(string roomName, string deviceId)
 
-    Behavior on yaw { enabled: !orbitArea.pressed; NumberAnimation { duration: 420; easing.type: Easing.InOutCubic } }
-    Behavior on pitch { enabled: !orbitArea.pressed; NumberAnimation { duration: 420; easing.type: Easing.InOutCubic } }
-    Behavior on dist { NumberAnimation { duration: 480; easing.type: Easing.OutCubic } }
-    Behavior on target { Vector3dAnimation { duration: 480; easing.type: Easing.InOutCubic } }
+    Behavior on yaw { enabled: !orbitArea.pressed; NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
+    Behavior on pitch { enabled: !orbitArea.pressed; NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
+    Behavior on dist { NumberAnimation { duration: 480; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
+    Behavior on target { Vector3dAnimation { duration: 480; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
 
     onLayoutChanged: Qt.callLater(() => { if (selectedRoomName === "") frameAll() })
 

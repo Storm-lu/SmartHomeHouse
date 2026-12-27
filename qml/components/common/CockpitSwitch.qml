@@ -74,8 +74,8 @@ Switch {
                 return control.checked ? control.accentColor : Theme.outline
             }
 
-            Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-            Behavior on border.color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Theme.motionSwitchMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+            Behavior on border.color { ColorAnimation { duration: Theme.motionSwitchMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
         }
 
         // Circular hover / press / keyboard-focus state layer around the thumb.
@@ -99,7 +99,7 @@ Switch {
             x: thumb.x + thumb.width / 2 - width / 2
             y: thumb.y + thumb.height / 2 - height / 2
             antialiasing: true
-            Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
         }
 
         Rectangle {
@@ -115,10 +115,10 @@ Switch {
                 return control.checked ? control.thumbOnColor : Theme.outline
             }
 
-            Behavior on width { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-            Behavior on height { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-            Behavior on x { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-            Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.motionSwitchMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+            Behavior on height { NumberAnimation { duration: Theme.motionSwitchMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+            Behavior on x { NumberAnimation { duration: Theme.motionSwitchMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+            Behavior on color { ColorAnimation { duration: Theme.motionSwitchMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
         }
 
         // Keyboard-only focus ring: 3px, 2px outside the switch outline.

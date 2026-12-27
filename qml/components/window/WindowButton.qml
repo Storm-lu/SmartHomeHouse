@@ -76,6 +76,6 @@ Button {
                 : Theme.withAlpha(control.glyphColor,
                     control.down ? Theme.statePressedOpacity : Theme.stateHoverOpacity))
             : "transparent"
-        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+        Behavior on color { ColorAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
     }
 }

@@ -42,7 +42,7 @@ DeviceCardBase {
     readonly property real tempRatio: Math.max(0, Math.min(1, (targetTemp - 16) / (30 - 16)))
 
     property real animatedTemp: targetTemp
-    Behavior on animatedTemp { NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic } }
+    Behavior on animatedTemp { NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
 
     accentColor: modeColor(mode)
     iconPath: Icons.ac

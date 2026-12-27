@@ -57,6 +57,6 @@ Slider {
         border.color: control.enabled ? control.accentColor : Theme.borderSubtle
         scale: control.pressed ? 1.15 : (control.hovered ? 1.06 : 1.0)
 
-        Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
     }
 }

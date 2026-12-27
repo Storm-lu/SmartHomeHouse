@@ -79,6 +79,7 @@ qt_add_executable(SmartHomeHouse
 	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/StartupFlow.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/StartupFlow.h
+	${CMAKE_CURRENT_SOURCE_DIR}/app/SystemMotion.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/UiFonts.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/UiFonts.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.cpp

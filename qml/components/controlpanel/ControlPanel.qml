@@ -70,7 +70,7 @@ Item {
 
     property int animatedActiveCount: activeDeviceCount
     Behavior on animatedActiveCount {
-        NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve }
     }
 
     // Toast & Undo state
@@ -308,10 +308,10 @@ Item {
         padding: 0
 
         enter: Transition {
-            NumberAnimation { property: "position"; to: 1.0; duration: Theme.animDrawer; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "position"; to: 1.0; duration: Theme.motionEnterMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionEnterCurve }
         }
         exit: Transition {
-            NumberAnimation { property: "position"; to: 0.0; duration: Theme.animDrawer; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "position"; to: 0.0; duration: Theme.motionExitMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionExitCurve }
         }
 
         onAboutToShow: if (root.soundManager) root.soundManager.play(SoundManager.DrawerOpen)
@@ -632,16 +632,27 @@ Item {
                 color: Theme.borderSubtle
             }
 
-            // ── Main Content Stack (4 Tabs) ─────────────────────────────────
-            StackLayout {
-                currentIndex: tabBar.currentIndex
+            // ── Main Content Host (4 cross-fading tabs) ─────────────────────
+            Item {
+                id: tabContentHost
+                readonly property int activeIndex: tabBar.currentIndex
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
                 DevicePage {
                     id: devicePageItem
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    anchors.fill: parent
+                    readonly property bool activePage: tabContentHost.activeIndex === 0
+                    visible: activePage || opacity > 0.001
+                    opacity: activePage ? 1 : 0
+                    z: activePage ? 2 : 1
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: devicePageItem.activePage ? Theme.motionTabInMs : Theme.motionTabOutMs
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.motionStateCurve
+                        }
+                    }
                     backend: root.backend
                     soundManager: root.soundManager
                     selectedRoom: root.currentRoom
@@ -655,22 +666,55 @@ Item {
                 }
 
                 ScenePage {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    id: scenePageItem
+                    anchors.fill: parent
+                    readonly property bool activePage: tabContentHost.activeIndex === 1
+                    visible: activePage || opacity > 0.001
+                    opacity: activePage ? 1 : 0
+                    z: activePage ? 2 : 1
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: scenePageItem.activePage ? Theme.motionTabInMs : Theme.motionTabOutMs
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.motionStateCurve
+                        }
+                    }
                     backend: root.backend
                     soundManager: root.soundManager
                     onResult: (error, msg) => root.run(error, undefined, msg)
                 }
 
                 LogPage {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    id: logPageItem
+                    anchors.fill: parent
+                    readonly property bool activePage: tabContentHost.activeIndex === 2
+                    visible: activePage || opacity > 0.001
+                    opacity: activePage ? 1 : 0
+                    z: activePage ? 2 : 1
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: logPageItem.activePage ? Theme.motionTabInMs : Theme.motionTabOutMs
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.motionStateCurve
+                        }
+                    }
                     backend: root.backend
                 }
 
                 SettingsPage {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    id: settingsPageItem
+                    anchors.fill: parent
+                    readonly property bool activePage: tabContentHost.activeIndex === 3
+                    visible: activePage || opacity > 0.001
+                    opacity: activePage ? 1 : 0
+                    z: activePage ? 2 : 1
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: settingsPageItem.activePage ? Theme.motionTabInMs : Theme.motionTabOutMs
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.motionStateCurve
+                        }
+                    }
                     backend: root.backend
                     soundManager: root.soundManager
                     skySettings: root.skySettings
@@ -847,14 +891,25 @@ Item {
                             implicitHeight: Theme.tabBarHeight
 
                             Rectangle {
-                                id: tabPill
+                                id: tabPillSlot
                                 width: Math.min(56, tabContent.width)
                                 height: 28
                                 radius: height / 2
                                 y: 5
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                color: tabBtn.checked ? Theme.secondaryContainer : "transparent"
-                                Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+                                color: "transparent"
+
+                                // The selected pill grows from/returns to its centre.
+                                Rectangle {
+                                    id: activePill
+                                    anchors.centerIn: parent
+                                    width: tabBtn.checked ? parent.width : 0
+                                    height: 28
+                                    radius: height / 2
+                                    color: Theme.secondaryContainer
+                                    Behavior on width { NumberAnimation { duration: Theme.motionPillMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                    Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                }
 
                                 Rectangle {
                                     anchors.fill: parent
@@ -865,6 +920,8 @@ Item {
                                             : (tabBtn.visualFocus ? Theme.stateFocusOpacity
                                                 : (tabBtn.hovered ? Theme.stateHoverOpacity : 0)))
                                     visible: opacity > 0
+                                    Behavior on opacity { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                    Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
                                 }
 
                                 Rectangle {
@@ -880,11 +937,12 @@ Item {
                             }
 
                             SvgIcon {
-                                anchors.centerIn: tabPill
+                                anchors.centerIn: tabPillSlot
                                 pathData: tabBtn.modelData.icon
                                 size: 20
                                 filled: tabBtn.checked
                                 color: tabBtn.checked ? Theme.secondaryContainerContent : Theme.surfaceVariantContent
+                                Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
                             }
 
                             Text {
@@ -901,6 +959,7 @@ Item {
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Medium
                                 color: tabBtn.checked ? Theme.surfaceContent : Theme.surfaceVariantContent
+                                Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
                                 textFormat: Text.PlainText
                             }
                         }

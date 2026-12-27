@@ -1,4 +1,5 @@
 #include "StartupFlow.h"
+#include "SystemMotion.h"
 
 #include "audio/SoundManager.h"
 #include "sky/SkySettings.h"
@@ -222,6 +223,8 @@ StartupFlow::StartupFlow(QObject* parent)
 	m_engine->rootContext()->setContextProperty(QStringLiteral("startupState"), this);
 	m_engine->rootContext()->setContextProperty(QStringLiteral("windowChromeBridge"),
 		new WindowChromeBridge(m_engine.get()));
+	m_engine->rootContext()->setContextProperty(QStringLiteral("systemAnimationsEnabled"),
+		SystemMotion::animationsEnabled());
 	connect(m_engine.get(), &QQmlApplicationEngine::objectCreationFailed, this,
 		[this](const QUrl& url) {
 			fail(QStringLiteral("无法加载界面：%1").arg(url.toString()));

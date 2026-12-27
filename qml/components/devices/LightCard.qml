@@ -41,7 +41,7 @@ DeviceCardBase {
             opacity: card.isOn && card.isOnline ? (0.12 + 0.34 * card.brightRatio) : 0
             visible: card.isOn && card.isOnline
 
-            Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+            Behavior on opacity { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
         }
 
         SvgIcon {

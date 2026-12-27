@@ -240,10 +240,27 @@ ScrollView {
                     }
 
                     // Expandable list of scene actions
-                    ColumnLayout {
-                        visible: sceneCard.isExpanded
+                    Item {
+                        id: sceneActionsClip
                         Layout.fillWidth: true
-                        spacing: Theme.space1
+                        Layout.preferredHeight: revealHeight
+                        clip: true
+                        visible: revealHeight > 0.01
+                        property real revealHeight: sceneCard.isExpanded ? sceneActionsWrap.implicitHeight : 0
+                        Behavior on revealHeight {
+                            NumberAnimation {
+                                duration: Theme.motionCardMs
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theme.motionStandardCurve
+                            }
+                        }
+
+                        ColumnLayout {
+                            id: sceneActionsWrap
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            spacing: Theme.space1
 
                         Rectangle {
                             Layout.fillWidth: true
@@ -295,6 +312,7 @@ ScrollView {
                                     textFormat: Text.PlainText
                                 }
                             }
+                        }
                         }
                     }
                 }
@@ -367,10 +385,27 @@ ScrollView {
                     }
                 }
 
-                ColumnLayout {
-                    visible: page.addActionExpanded
+                Item {
+                    id: sceneAddClip
                     Layout.fillWidth: true
-                    spacing: Theme.space2
+                    Layout.preferredHeight: revealHeight
+                    clip: true
+                    visible: revealHeight > 0.01
+                    property real revealHeight: page.addActionExpanded ? sceneAddWrap.implicitHeight : 0
+                    Behavior on revealHeight {
+                        NumberAnimation {
+                            duration: Theme.motionCardMs
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.motionStandardCurve
+                        }
+                    }
+
+                    ColumnLayout {
+                        id: sceneAddWrap
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        spacing: Theme.space2
 
                     CockpitCombo {
                         id: inScene
@@ -479,6 +514,7 @@ ScrollView {
                         text: "添加动作"
                         accentColor: Theme.accentCool
                         onClicked: page.addActionFromForm()
+                    }
                     }
                 }
             }

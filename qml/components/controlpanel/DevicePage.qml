@@ -274,10 +274,27 @@ ScrollView {
                     }
                 }
 
-                ColumnLayout {
-                    visible: page.addFormExpanded
+                Item {
+                    id: addFormClip
                     Layout.fillWidth: true
-                    spacing: Theme.space2
+                    Layout.preferredHeight: revealHeight
+                    clip: true
+                    visible: revealHeight > 0.01
+                    property real revealHeight: page.addFormExpanded ? addFormWrap.implicitHeight : 0
+                    Behavior on revealHeight {
+                        NumberAnimation {
+                            duration: Theme.motionCardMs
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.motionStandardCurve
+                        }
+                    }
+
+                    ColumnLayout {
+                        id: addFormWrap
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        spacing: Theme.space2
 
                     CockpitCombo {
                         id: newRoom
@@ -315,6 +332,7 @@ ScrollView {
                         text: "确认添加设备"
                         tooltipText: "将新设备添加到所选房间"
                         onClicked: page.addDeviceFromForm()
+                    }
                     }
                 }
             }

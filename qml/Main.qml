@@ -79,6 +79,7 @@ Window {
     property real pitch: -89
     property real dist: 2650
     property vector3d target: Qt.vector3d(0, 0, 0)
+    property bool cameraFocusTransition: false
 
     // Smooth camera horizontal offset keeps the house centered in the uncovered
     // left region when the right-side drawer slides open (zero FBO resize cost).
@@ -99,11 +100,37 @@ Window {
         "阳台": [382, 929, 566, 1250]
     })
 
-    Behavior on maxH { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
-    Behavior on yaw { enabled: !drag.pressed; NumberAnimation { duration: Theme.animCamera; easing.type: Easing.InOutCubic } }
-    Behavior on pitch { enabled: !drag.pressed; NumberAnimation { duration: Theme.animCamera; easing.type: Easing.InOutCubic } }
-    Behavior on dist { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
-    Behavior on target { Vector3dAnimation { duration: Theme.animCamera; easing.type: Easing.InOutCubic } }
+    Behavior on maxH { NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
+    Behavior on yaw {
+        enabled: !drag.pressed
+        NumberAnimation {
+            duration: win.cameraFocusTransition ? Theme.motionCameraMs : Theme.animCamera
+            easing.type: win.cameraFocusTransition ? Easing.BezierSpline : Easing.InOutCubic
+            easing.bezierCurve: Theme.motionStandardCurve
+        }
+    }
+    Behavior on pitch {
+        enabled: !drag.pressed
+        NumberAnimation {
+            duration: win.cameraFocusTransition ? Theme.motionCameraMs : Theme.animCamera
+            easing.type: win.cameraFocusTransition ? Easing.BezierSpline : Easing.InOutCubic
+            easing.bezierCurve: Theme.motionStandardCurve
+        }
+    }
+    Behavior on dist {
+        NumberAnimation {
+            duration: win.cameraFocusTransition ? Theme.motionCameraMs : 700
+            easing.type: win.cameraFocusTransition ? Easing.BezierSpline : Easing.OutCubic
+            easing.bezierCurve: Theme.motionStandardCurve
+        }
+    }
+    Behavior on target {
+        Vector3dAnimation {
+            duration: win.cameraFocusTransition ? Theme.motionCameraMs : Theme.animCamera
+            easing.type: win.cameraFocusTransition ? Easing.BezierSpline : Easing.InOutCubic
+            easing.bezierCurve: Theme.motionStandardCurve
+        }
+    }
 
     NumberAnimation {
         id: growIntroAnim
@@ -116,6 +143,8 @@ Window {
     }
 
     function playHouseIntro() {
+        cameraFocusTransition = false
+        focusCameraTimer.stop()
         sel = -1
         target = Qt.vector3d(0, 0, 0)
         yaw = 0
@@ -133,6 +162,12 @@ Window {
             win.pitch = -55
             win.dist = 2000
         }
+    }
+
+    Timer {
+        id: focusCameraTimer
+        interval: Theme.motionCameraMs
+        onTriggered: win.cameraFocusTransition = false
     }
 
     function px(x) { return (x - 1155) * k }
@@ -215,6 +250,8 @@ Window {
     function focusRoom(i) {
         if (i !== sel && soundManager)
             soundManager.play(SoundManager.ViewSwitch)
+        cameraFocusTransition = true
+        focusCameraTimer.restart()
         sel = i
         target = i < 0 ? Qt.vector3d(0, 0, 0) : Qt.vector3d(px(H.rooms[i][1]), 0, pz(H.rooms[i][2]))
         dist = i < 0 ? 2000 : 880
@@ -310,7 +347,7 @@ Window {
         readonly property real panelLen: Math.max(18, (span * 0.5) * (0.14 + 0.86 * closedFraction))
         readonly property real curH: Math.max(4, win.wallH - sill)
 
-        Behavior on openingPct { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        Behavior on openingPct { NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
 
         Model {
             pickable: true
@@ -361,7 +398,7 @@ Window {
         anchors.fill: parent
         visible: !win.editorActive
         color: win.night ? Theme.skyNight : (win.mode3d ? Theme.skyDay3d : Theme.skyDayPlan)
-        Behavior on color { ColorAnimation { duration: Theme.animView; easing.type: Easing.InOutCubic } }
+        Behavior on color { ColorAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
 
         MeteorShowerItem {
             anchors.fill: parent
@@ -594,7 +631,7 @@ Window {
         transform: Translate {
             x: -controlPanel.drawerVisualOffset * 0.5
         }
-        Behavior on opacity { NumberAnimation { duration: Theme.animView } }
+        Behavior on opacity { NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
 
         function screenToBlueprint(sx, sy) {
             const s = Math.min(width / 1720, (height - 160) / 1100)

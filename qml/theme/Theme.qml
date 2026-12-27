@@ -157,6 +157,26 @@ QtObject {
     readonly property int animView: 600
     readonly property int animCamera: 1000
 
+    // Material-style motion.  The Windows "Animation effects" preference
+    // shortens every transition to a quick fade rather than removing feedback.
+    readonly property bool motionReduced: typeof systemAnimationsEnabled !== "undefined"
+                                          ? !systemAnimationsEnabled : false
+    readonly property var motionStateCurve: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]
+    readonly property var motionStandardCurve: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]
+    readonly property var motionEnterCurve: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
+    readonly property var motionExitCurve: [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
+    readonly property int motionStateMs: motionReduced ? 100 : 150
+    readonly property int motionStandardMs: motionReduced ? 100 : 300
+    readonly property int motionEnterMs: motionReduced ? 100 : 400
+    readonly property int motionExitMs: motionReduced ? 100 : 200
+    readonly property int motionTabOutMs: 90
+    readonly property int motionTabInMs: motionReduced ? 100 : 210
+    readonly property int motionPillMs: motionReduced ? 100 : 200
+    readonly property int motionSelectionMs: motionReduced ? 100 : 200
+    readonly property int motionSwitchMs: motionReduced ? 100 : 200
+    readonly property int motionCardMs: motionReduced ? 100 : 300
+    readonly property int motionCameraMs: motionReduced ? 100 : 450
+
     // Sky backdrop (shared by the 3D scenes and the transparent 2D plans)
     readonly property color skyNight: "#0f1422"
     readonly property color skyDay3d: "#e7dfd2"

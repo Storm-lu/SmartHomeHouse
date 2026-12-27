@@ -99,7 +99,7 @@ DeviceCardBase {
 
                     Behavior on width {
                         enabled: !card.dragging
-                        NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve }
                     }
 
                     // Pleat lines
@@ -130,7 +130,7 @@ DeviceCardBase {
 
                     Behavior on width {
                         enabled: !card.dragging
-                        NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve }
                     }
 
                     Row {

@@ -119,9 +119,10 @@ Button {
             size: control.resolvedIconSize
             filled: control.selected
             rotation: control.iconRotation
-            Behavior on rotation { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on rotation { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
             anchors.verticalCenter: parent.verticalCenter
             color: control.contentColor
+            Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
         }
 
         Text {
@@ -132,6 +133,7 @@ Button {
             lineHeightMode: Text.FixedHeight
             height: 17
             color: control.contentColor
+            Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             anchors.verticalCenter: parent.verticalCenter
@@ -162,8 +164,8 @@ Button {
             border.color: control.outlineColor
             antialiasing: true
 
-            Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-            Behavior on border.color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+            Behavior on border.color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
         }
 
         // Hover 8 %, keyboard focus 10 %, pressed 10 % state layers.
@@ -184,7 +186,7 @@ Button {
                     return Theme.stateHoverOpacity
                 return 0
             }
-            Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
         }
 
         Canvas {
@@ -248,16 +250,18 @@ Button {
         id: rippleExpand
         target: control
         property: "rippleRadius"
-        duration: 300
-        easing.type: Easing.OutCubic
+        duration: Theme.motionReduced ? 100 : 300
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.motionStateCurve
     }
 
     NumberAnimation {
         id: rippleFade
         target: control
         property: "rippleOpacity"
-        duration: 200
-        easing.type: Easing.OutCubic
+        duration: Theme.motionExitMs
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.motionStateCurve
         onFinished: {
             control.rippleOpacity = 0
             control.rippleRadius = 0

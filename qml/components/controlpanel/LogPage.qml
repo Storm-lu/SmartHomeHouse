@@ -241,7 +241,7 @@ ScrollView {
                                 color: barRow.active > 0 ? Theme.accentCool : Theme.inactive
 
                                 Behavior on width {
-                                    NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic }
+                                    NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve }
                                 }
                             }
                         }

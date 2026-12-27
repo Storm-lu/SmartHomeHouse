@@ -19,7 +19,7 @@ DeviceCardBase {
     readonly property string sensorType: String(propValue("sensorType", "温度"))
     property var historySamples: []
     property real animatedReading: reading
-    Behavior on animatedReading { NumberAnimation { duration: Theme.animNumber; easing.type: Easing.OutCubic } }
+    Behavior on animatedReading { NumberAnimation { duration: Theme.motionStandardMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStandardCurve } }
 
     accentColor: Theme.accentSafe
     iconPath: Icons.sensor
