@@ -18,6 +18,7 @@ DeviceCardBase {
     readonly property bool locked: String(propValue("locked", "已上锁")) === "已上锁"
     readonly property bool armed: String(propValue("armed", "布防")) === "布防"
     property real holdProgress: 0
+    property bool holdCompleted: false
 
     // Turning power off on a DoorLock never unlocks it; keep switch hidden or explicit
     showPowerSwitch: false
@@ -31,7 +32,7 @@ DeviceCardBase {
             return
         card.finish(
             card.backend.setValue(card.deviceId, "locked", shouldLock ? "已上锁" : "已解锁"),
-            shouldLock ? SoundManager.SwitchOn : SoundManager.Alarm,
+            shouldLock ? SoundManager.SwitchOn : SoundManager.Success,
             card.deviceName + (shouldLock ? " 已安全上锁" : " 已解锁，请注意门禁安全")
         )
     }
@@ -54,8 +55,14 @@ DeviceCardBase {
         to: 1
         duration: 900
         onFinished: {
-            card.holdProgress = 0
-            card.setLockState(false)
+            // Arm the unlock here, but commit it from MouseArea.onReleased.
+            // setLockState() updates the device list, which makes the Repeater
+            // destroy and recreate every card. Doing that while this button's
+            // MouseArea still owns the mouse grab tears down a grabbed item and
+            // crashes Qt Quick. Waiting for the release keeps the pointer's
+            // grab released before the card is rebuilt.
+            card.holdProgress = 1
+            card.holdCompleted = true
         }
     }
 
@@ -164,7 +171,9 @@ DeviceCardBase {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
-                    text: holdArea.pressed ? "继续按住…" : "长按解锁"
+                    text: holdArea.pressed
+                        ? (card.holdCompleted ? "松开解锁" : "继续按住…")
+                        : "长按解锁"
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
@@ -183,17 +192,25 @@ DeviceCardBase {
                 id: holdArea
                 anchors.fill: parent
                 enabled: card.isOnline
+                acceptedButtons: Qt.LeftButton
+                preventStealing: true
                 cursorShape: Qt.PointingHandCursor
                 onPressed: {
+                    card.holdCompleted = false
                     card.holdProgress = 0
                     holdAnim.restart()
                 }
                 onReleased: {
                     holdAnim.stop()
+                    const completed = card.holdCompleted
+                    card.holdCompleted = false
                     card.holdProgress = 0
+                    if (completed)
+                        Qt.callLater(() => card.setLockState(false))
                 }
                 onCanceled: {
                     holdAnim.stop()
+                    card.holdCompleted = false
                     card.holdProgress = 0
                 }
             }
