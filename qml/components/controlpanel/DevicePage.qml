@@ -133,8 +133,10 @@ ScrollView {
                 Text {
                     Layout.fillWidth: true
                     text: "正在显示「" + page.selectedRoom + "」· " + page.filteredDevices.length + " 台设备"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textPrimary
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
@@ -178,8 +180,10 @@ ScrollView {
                     text: searchField.text.trim() !== ""
                         ? ("未找到匹配「" + searchField.text.trim() + "」的设备")
                         : "当前房间暂无设备"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontBody
+                    lineHeight: Theme.lineBody
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
                 }

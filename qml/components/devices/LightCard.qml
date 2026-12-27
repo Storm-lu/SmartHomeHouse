@@ -71,8 +71,10 @@ DeviceCardBase {
 
         Text {
             text: "亮度"
-            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontCaption
+            lineHeight: Theme.lineCaption
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
             color: Theme.textSecondary
             Layout.preferredWidth: 36
             textFormat: Text.PlainText
@@ -110,10 +112,11 @@ DeviceCardBase {
             Layout.preferredWidth: 46
             horizontalAlignment: Text.AlignRight
             text: Math.round(brightSlider.value) + "%"
-            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
-            font.weight: Font.DemiBold
+            lineHeight: Theme.lineBody
+            lineHeightMode: Text.FixedHeight
             font.features: ({ "tnum": 1 })
+            font.weight: Font.Medium
             color: card.isOn ? Theme.textPrimary : Theme.textSecondary
             textFormat: Text.PlainText
         }
@@ -130,8 +133,10 @@ DeviceCardBase {
 
             Text {
                 text: "色温"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 Layout.preferredWidth: 36
                 textFormat: Text.PlainText
@@ -170,10 +175,11 @@ DeviceCardBase {
                 Layout.preferredWidth: 56
                 horizontalAlignment: Text.AlignRight
                 text: Math.round(tempSlider.value) + "K"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
-                font.weight: Font.DemiBold
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
                 font.features: ({ "tnum": 1 })
+                font.weight: Font.Medium
                 color: Theme.textPrimary
                 textFormat: Text.PlainText
             }

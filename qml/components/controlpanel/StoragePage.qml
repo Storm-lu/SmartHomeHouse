@@ -43,9 +43,11 @@ ColumnLayout {
 
             Text {
                 text: "配置文件（JSON 格式）"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSection
-                font.weight: Font.DemiBold
+                lineHeight: Theme.lineSection
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
+                font.weight: Font.Medium
                 color: Theme.textPrimary
                 textFormat: Text.PlainText
             }
@@ -93,8 +95,10 @@ ColumnLayout {
             Text {
                 Layout.fillWidth: true
                 text: "日志文件路径：" + (page.backend ? page.backend.logFilePath : "")
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText

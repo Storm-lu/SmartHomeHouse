@@ -127,9 +127,11 @@ Rectangle {
                     Text {
                         Layout.fillWidth: true
                         text: card.deviceName
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSection
-                        font.weight: Font.DemiBold
+                        lineHeight: Theme.lineSection
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: card.isOnline ? Theme.textPrimary : Theme.textSecondary
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -140,8 +142,10 @@ Rectangle {
                         text: card.roomName + " · " + card.deviceId + " · "
                             + (!card.isOnline ? "离线"
                                : (card.statusText !== "" ? card.statusText : (card.isOn ? "已开启" : "已关闭")))
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: !card.isOnline ? Theme.alarmText
                             : (card.isOn ? card.accentColor : Theme.textSecondary)
                         elide: Text.ElideRight
@@ -207,8 +211,10 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: "设备连接已断开，操作控件已锁定"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.alarmText
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
@@ -250,8 +256,10 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 text: card.backend && card.deviceId !== "" ? card.backend.describe(card.deviceId) : ""
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
@@ -300,8 +308,10 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: "确定删除「" + card.deviceName + "」？"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.alarmText
                     elide: Text.ElideRight
                     textFormat: Text.PlainText

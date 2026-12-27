@@ -23,9 +23,9 @@ Button {
     bottomPadding: 0
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    font.family: Theme.fontFamily
     font.pixelSize: Theme.fontBody
-    font.weight: variant === "primary" || active ? Font.DemiBold : Font.Medium
+    font.features: ({ "tnum": 1 })
+    font.weight: Font.Medium
 
     ToolTip.visible: hovered && tooltipText !== ""
     ToolTip.delay: 450
@@ -52,6 +52,8 @@ Button {
             visible: control.text !== ""
             text: control.text
             font: control.font
+            lineHeight: Theme.lineBody
+            lineHeightMode: Text.FixedHeight
             color: !control.enabled ? Theme.inactive
                 : (control.active && control.variant === "chip" ? Theme.textOnAccent : control.textColor)
             verticalAlignment: Text.AlignVCenter

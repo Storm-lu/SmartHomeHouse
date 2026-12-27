@@ -70,19 +70,22 @@ DeviceCardBase {
                 Text {
                     id: readingText
                     text: card.animatedReading.toFixed(1)
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontReading
-                    font.weight: Font.Bold
+                    lineHeight: Theme.lineReading
+                    lineHeightMode: Text.FixedHeight
                     font.features: ({ "tnum": 1 })
+                    font.weight: Font.Bold
                     color: card.isOnline ? Theme.textPrimary : Theme.textSecondary
                     textFormat: Text.PlainText
                 }
                 Text {
                     anchors.baseline: readingText.baseline
                     text: "°C"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSection
-                    font.weight: Font.DemiBold
+                    lineHeight: Theme.lineSection
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
+                    font.weight: Font.Medium
                     color: card.accentColor
                     textFormat: Text.PlainText
                 }
@@ -90,8 +93,10 @@ DeviceCardBase {
 
             Text {
                 text: card.sensorType + " · 已采样 " + card.historySamples.length + " 点"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 textFormat: Text.PlainText
             }
@@ -132,8 +137,10 @@ DeviceCardBase {
                 anchors.bottom: parent.bottom
                 anchors.margins: 6
                 text: "实时监测中"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 textFormat: Text.PlainText
             }
@@ -143,8 +150,10 @@ DeviceCardBase {
     expandedContent: Text {
         Layout.fillWidth: true
         text: "读数由传感器只读上报，不支持手动修改；趋势线仅记录本次运行期间的实际采样值。"
-        font.family: Theme.fontFamily
         font.pixelSize: Theme.fontCaption
+        lineHeight: Theme.lineCaption
+        lineHeightMode: Text.FixedHeight
+        font.features: ({ "tnum": 1 })
         color: Theme.textSecondary
         wrapMode: Text.Wrap
         textFormat: Text.PlainText

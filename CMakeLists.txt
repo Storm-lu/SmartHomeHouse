@@ -79,6 +79,8 @@ qt_add_executable(SmartHomeHouse
 	${CMAKE_CURRENT_SOURCE_DIR}/app/AppBootstrap.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/StartupFlow.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/StartupFlow.h
+	${CMAKE_CURRENT_SOURCE_DIR}/app/UiFonts.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/app/UiFonts.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.h)
 set_source_files_properties(
@@ -247,6 +249,17 @@ qt_add_resources(SmartHomeHouse "smarthome_splash"
 	FILES
 		${SMART_HOME_SPLASH_DIR}/blueprint.png
 		${SMART_HOME_SPLASH_DIR}/hero-house.png)
+set(SMART_HOME_FONT_DIR ${SMART_HOME_ROOT}/resources/fonts)
+qt_add_resources(SmartHomeHouse "smarthome_fonts"
+	PREFIX "/fonts"
+	BASE ${SMART_HOME_FONT_DIR}
+	FILES
+		${SMART_HOME_FONT_DIR}/GoogleSansFlex.ttf
+		${SMART_HOME_FONT_DIR}/NotoSansSC-Regular.otf
+		${SMART_HOME_FONT_DIR}/NotoSansSC-Medium.otf
+		${SMART_HOME_FONT_DIR}/NotoSansSC-Bold.otf
+		${SMART_HOME_FONT_DIR}/GoogleSansFlex-OFL.txt
+		${SMART_HOME_FONT_DIR}/NotoSansSC-OFL.txt)
 if(WIN32)
 	target_sources(SmartHomeHouse PRIVATE ${SMART_HOME_ROOT}/resources/windows/SmartHomeHouse.rc)
 endif()

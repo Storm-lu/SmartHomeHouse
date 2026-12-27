@@ -348,8 +348,10 @@ Item {
             text: root.activeTool === "room"
                 ? "在画布上按住左键拖拽，绘制第一个房间"
                 : "点击左侧「房间区域」，在画布上拖拽绘制第一个房间"
-            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
+            lineHeight: Theme.lineBody
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
             color: Theme.textPrimary
             textFormat: Text.PlainText
         }

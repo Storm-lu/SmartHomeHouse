@@ -88,18 +88,21 @@ ScrollView {
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: page.activeCount + " / " + page.totalCount
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontTitle
-                        font.weight: Font.Bold
+                        font.pixelSize: Theme.fontMetric
+                        lineHeight: Theme.lineMetric
+                        lineHeightMode: Text.FixedHeight
                         font.features: ({ "tnum": 1 })
+                        font.weight: Font.Bold
                         color: Theme.accentLight
                         textFormat: Text.PlainText
                     }
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: "开启 / 总设备"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
                         textFormat: Text.PlainText
                     }
@@ -121,18 +124,21 @@ ScrollView {
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: String(page.totalSceneRuns)
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontTitle
-                        font.weight: Font.Bold
+                        font.pixelSize: Theme.fontMetric
+                        lineHeight: Theme.lineMetric
+                        lineHeightMode: Text.FixedHeight
                         font.features: ({ "tnum": 1 })
+                        font.weight: Font.Bold
                         color: Theme.accentCool
                         textFormat: Text.PlainText
                     }
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: "场景执行次数"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
                         textFormat: Text.PlainText
                     }
@@ -161,9 +167,11 @@ ScrollView {
 
                 Text {
                     text: "各房间开启设备对比"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSection
-                    font.weight: Font.DemiBold
+                    lineHeight: Theme.lineSection
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
+                    font.weight: Font.Medium
                     color: Theme.textPrimary
                     textFormat: Text.PlainText
                 }
@@ -182,8 +190,10 @@ ScrollView {
                         Text {
                             Layout.preferredWidth: 56
                             text: barRow.modelData.name
-                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontCaption
+                            lineHeight: Theme.lineCaption
+                            lineHeightMode: Text.FixedHeight
+                            font.features: ({ "tnum": 1 })
                             color: Theme.textSecondary
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
@@ -222,8 +232,9 @@ ScrollView {
                             Layout.preferredWidth: 42
                             horizontalAlignment: Text.AlignRight
                             text: barRow.active + "/" + barRow.total
-                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontCaption
+                            lineHeight: Theme.lineCaption
+                            lineHeightMode: Text.FixedHeight
                             font.features: ({ "tnum": 1 })
                             color: barRow.active > 0 ? Theme.textPrimary : Theme.textSecondary
                             textFormat: Text.PlainText
@@ -257,16 +268,20 @@ ScrollView {
                     Text {
                         Layout.fillWidth: true
                         text: "操作日志"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSection
-                        font.weight: Font.DemiBold
+                        lineHeight: Theme.lineSection
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: Theme.textPrimary
                         textFormat: Text.PlainText
                     }
                     Text {
                         text: page.filteredLogs.length + " 条"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
                         textFormat: Text.PlainText
                     }
@@ -299,8 +314,10 @@ ScrollView {
                 Text {
                     visible: page.filteredLogs.length === 0
                     text: page.logFilter === "all" ? "暂无操作记录" : "当前筛选下暂无记录"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
                 }
@@ -325,8 +342,10 @@ ScrollView {
                             anchors.leftMargin: Theme.space2
                             anchors.rightMargin: Theme.space2
                             text: entryBox.modelData
-                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontCaption
+                            lineHeight: Theme.lineCaption
+                            lineHeightMode: Text.FixedHeight
+                            font.features: ({ "tnum": 1 })
                             color: entryBox.isError ? Theme.alarmText : Theme.textPrimary
                             wrapMode: Text.Wrap
                             textFormat: Text.PlainText

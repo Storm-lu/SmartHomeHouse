@@ -130,17 +130,21 @@ Item {
 
                     Text {
                         text: "我的房屋"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontTitle
-                        font.weight: Font.Bold
+                        lineHeight: Theme.lineTitle
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: Theme.textPrimary
                         textFormat: Text.PlainText
                     }
 
                     Text {
                         text: "创建 2D 平面图并自动生成 3D 房屋；启动时始终默认显示示范户型"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -209,8 +213,10 @@ Item {
                     anchors.leftMargin: Theme.space3
                     anchors.rightMargin: Theme.space3
                     text: dialog.statusMessage
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: dialog.statusError ? Theme.alarmText : Theme.textPrimary
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText
@@ -273,9 +279,11 @@ Item {
 
                                     Text {
                                         text: String(itemCard.modelData.name)
-                                        font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fontSection
-                                        font.weight: Font.DemiBold
+                                        lineHeight: Theme.lineSection
+                                        lineHeightMode: Text.FixedHeight
+                                        font.features: ({ "tnum": 1 })
+                                        font.weight: Font.Medium
                                         color: Theme.textPrimary
                                         elide: Text.ElideRight
                                         textFormat: Text.PlainText
@@ -292,8 +300,10 @@ Item {
                                             id: builtInLbl
                                             anchors.centerIn: parent
                                             text: "内置"
-                                            font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontCaption
+                                            lineHeight: Theme.lineCaption
+                                            lineHeightMode: Text.FixedHeight
+                                            font.features: ({ "tnum": 1 })
                                             color: Theme.accentCool
                                             textFormat: Text.PlainText
                                         }
@@ -310,8 +320,10 @@ Item {
                                             id: activeLbl
                                             anchors.centerIn: parent
                                             text: "使用中"
-                                            font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontCaption
+                                            lineHeight: Theme.lineCaption
+                                            lineHeightMode: Text.FixedHeight
+                                            font.features: ({ "tnum": 1 })
                                             color: Theme.accentSafe
                                             textFormat: Text.PlainText
                                         }
@@ -324,8 +336,10 @@ Item {
                                             + String(itemCard.modelData.deviceCount) + " 台设备 · "
                                             + String(itemCard.modelData.updatedAt))
                                         : ("文件异常：" + String(itemCard.modelData.errorMessage))
-                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontCaption
+                                    lineHeight: Theme.lineCaption
+                                    lineHeightMode: Text.FixedHeight
+                                    font.features: ({ "tnum": 1 })
                                     color: itemCard.isValid ? Theme.textSecondary : Theme.alarmText
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
@@ -458,8 +472,10 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 text: "确定永久删除「" + String(itemCard.modelData.name) + "」吗？"
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
+                                lineHeight: Theme.lineCaption
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 color: Theme.alarmText
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
@@ -491,8 +507,10 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: "存储位置：" + (dialog.library ? dialog.library.housesDirectory : "")
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 elide: Text.ElideMiddle
                 textFormat: Text.PlainText

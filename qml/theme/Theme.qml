@@ -66,13 +66,28 @@ QtObject {
     readonly property color tintSafe: "#2434D399"
     readonly property color tintAlarm: "#2EFF4D5E"
 
-    // Typography (Windows native; nothing below 13 px)
-    readonly property string fontFamily: "Segoe UI, Microsoft YaHei UI, sans-serif"
+    // Typography. The bundled family fallback stack (Google Sans Flex -> Noto
+    // Sans SC -> Microsoft YaHei UI -> sans-serif) is installed once on the
+    // application default font in app/UiFonts.cpp. QML's font value only has a
+    // single `family` property, so text items intentionally inherit it here.
+    // Type scale: 22/28 panel, 16/24 card, 14/20 body and button, 12/16 caption.
+    // Large status numbers keep their size (20) and use the 28 px line box so
+    // they align with the panel-title rhythm. Nothing goes below 12 px.
+    readonly property string fontFamily: "Google Sans Flex"
+    readonly property int fontDisplay: 40
     readonly property int fontReading: 32
-    readonly property int fontTitle: 20
+    readonly property int fontMetric: 20
+    readonly property int fontTitle: 22
     readonly property int fontSection: 16
     readonly property int fontBody: 14
-    readonly property int fontCaption: 13
+    readonly property int fontCaption: 12
+    readonly property int lineDisplay: 48
+    readonly property int lineReading: 40
+    readonly property int lineMetric: 28
+    readonly property int lineTitle: 28
+    readonly property int lineSection: 24
+    readonly property int lineBody: 20
+    readonly property int lineCaption: 16
 
     // 8 px spacing grid (4 px half-step for tight inline groups)
     readonly property int space1: 4

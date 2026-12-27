@@ -129,8 +129,10 @@ Rectangle {
                 Text {
                     visible: overlay.editor && overlay.editor.dirty
                     text: "· 未保存"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.accentLight
                     textFormat: Text.PlainText
                 }
@@ -215,8 +217,10 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: "检测到上次未保存的自动恢复草稿，是否恢复？"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.accentLight
                     textFormat: Text.PlainText
                 }
@@ -288,8 +292,10 @@ Rectangle {
                         id: bannerLbl
                         anchors.centerIn: parent
                         text: overlay.bannerText
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: overlay.bannerError ? Theme.alarmText : Theme.textPrimary
                         textFormat: Text.PlainText
                     }
@@ -319,8 +325,9 @@ Rectangle {
 
                 Text {
                     text: "坐标：(" + editorCanvas.cursorWorldX.toFixed(1) + " m, " + editorCanvas.cursorWorldY.toFixed(1) + " m)"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
@@ -328,8 +335,10 @@ Rectangle {
 
                 Text {
                     text: "缩放：" + Math.round(editorCanvas.pixelsPerMeter / 56 * 100) + "%"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
                 }
@@ -351,8 +360,10 @@ Rectangle {
                         if (t === "device") return "设备工具：点击房间内放置智能设备（窗帘/门锁可自动吸附门窗）"
                         return "选择工具：点击选中 · 拖拽移动 · 方向键微调 0.1m · Space/中键拖动画布 · Ctrl+Z/Y/S/D/Del"
                     }
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.accentCool
                     textFormat: Text.PlainText
                 }
@@ -383,9 +394,11 @@ Rectangle {
 
                 Text {
                     text: "有未保存的修改"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontTitle
-                    font.weight: Font.Bold
+                    lineHeight: Theme.lineTitle
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
+                    font.weight: Font.Medium
                     color: Theme.textPrimary
                     textFormat: Text.PlainText
                 }
@@ -393,8 +406,10 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: "是否在退出编辑器前保存当前更改？"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontBody
+                    lineHeight: Theme.lineBody
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText

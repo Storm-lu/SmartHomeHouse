@@ -92,17 +92,21 @@ DeviceCardBase {
 
                     Text {
                         text: card.locked ? "已上锁" : "已解锁"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSection
-                        font.weight: Font.Bold
+                        lineHeight: Theme.lineSection
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: card.locked ? Theme.accentSafe : Theme.alarmText
                         textFormat: Text.PlainText
                     }
 
                     Text {
                         text: card.armed ? "安防布防中" : "安防已撤防"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
                         textFormat: Text.PlainText
                     }
@@ -155,9 +159,11 @@ DeviceCardBase {
                 }
                 Text {
                     text: holdArea.pressed ? "继续按住…" : "长按解锁"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontBody
-                    font.weight: Font.DemiBold
+                    lineHeight: Theme.lineBody
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
+                    font.weight: Font.Medium
                     color: Theme.alarmText
                     anchors.verticalCenter: parent.verticalCenter
                     textFormat: Text.PlainText

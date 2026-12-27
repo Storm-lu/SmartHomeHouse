@@ -11,8 +11,8 @@ ComboBox {
     implicitHeight: Theme.hitTarget
     leftPadding: Theme.space3
     rightPadding: 34
-    font.family: Theme.fontFamily
     font.pixelSize: Theme.fontBody
+    font.features: ({ "tnum": 1 })
     hoverEnabled: true
 
     contentItem: Text {
@@ -20,6 +20,8 @@ ComboBox {
         rightPadding: 0
         text: control.displayText
         font: control.font
+        lineHeight: Theme.lineBody
+        lineHeightMode: Text.FixedHeight
         color: control.enabled ? Theme.textPrimary : Theme.inactive
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -53,8 +55,10 @@ ComboBox {
 
         contentItem: Text {
             text: control.textRole ? itemDelegate.modelData[control.textRole] : String(itemDelegate.modelData)
-            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontBody
+            lineHeight: Theme.lineBody
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
             color: itemDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight

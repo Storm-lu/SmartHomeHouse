@@ -120,10 +120,11 @@ DeviceCardBase {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Math.round(card.animatedTemp) + "°"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontReading
-                    font.weight: Font.Bold
+                    lineHeight: Theme.lineReading
+                    lineHeightMode: Text.FixedHeight
                     font.features: ({ "tnum": 1 })
+                    font.weight: Font.Bold
                     color: card.isOn && card.isOnline ? Theme.textPrimary : Theme.textSecondary
                     textFormat: Text.PlainText
                 }
@@ -133,8 +134,10 @@ DeviceCardBase {
                     text: card.hasRoomTemperature
                         ? ("室温 " + card.roomTemperature.toFixed(1) + "°")
                         : "无室温传感器"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
                 }
@@ -144,8 +147,10 @@ DeviceCardBase {
                 x: 16
                 y: 94
                 text: "16°"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 textFormat: Text.PlainText
             }
@@ -153,8 +158,10 @@ DeviceCardBase {
                 x: 94
                 y: 94
                 text: "30°"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 textFormat: Text.PlainText
             }
@@ -196,8 +203,10 @@ DeviceCardBase {
                 Text {
                     Layout.fillWidth: true
                     text: card.isOn ? (card.mode + "运行中") : ("当前：" + card.mode)
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontBody
+                    lineHeight: Theme.lineBody
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     font.weight: Font.Medium
                     color: card.isOn ? Theme.textPrimary : Theme.textSecondary
                     elide: Text.ElideRight

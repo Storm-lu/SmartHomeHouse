@@ -14,8 +14,8 @@ TextField {
     placeholderTextColor: Theme.textSecondary
     selectionColor: Theme.withAlpha(accentColor, 0.35)
     selectedTextColor: Theme.textPrimary
-    font.family: Theme.fontFamily
     font.pixelSize: Theme.fontBody
+    font.features: ({ "tnum": 1 })
     verticalAlignment: TextInput.AlignVCenter
 
     SvgIcon {

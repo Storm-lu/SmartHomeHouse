@@ -97,9 +97,11 @@ Window {
             y: 15
             text: "SmartHomeHouse"
             color: Theme.textPrimary
-            font.family: Theme.fontFamily
-            font.pixelSize: 40
-            font.weight: Font.DemiBold
+            font.pixelSize: Theme.fontDisplay
+            lineHeight: Theme.lineDisplay
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
+            font.weight: Font.Medium
             font.letterSpacing: 0.2
         }
         Row {
@@ -109,9 +111,11 @@ Window {
             Text {
                 text: "Copilot"
                 color: Theme.accentCool
-                font.family: Theme.fontFamily
-                font.pixelSize: 17
-                font.weight: Font.DemiBold
+                font.pixelSize: Theme.fontSection
+                lineHeight: Theme.lineSection
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
+                font.weight: Font.Medium
                 font.letterSpacing: 0.4
             }
             Rectangle {
@@ -124,8 +128,10 @@ Window {
             Text {
                 text: "v" + startupState.version
                 color: Theme.textSecondary
-                font.family: Theme.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontCaption
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -150,9 +156,11 @@ Window {
             y: 41
             text: "DIGITAL TWIN"
             color: "#7D96BD"
-            font.family: Theme.fontFamily
-            font.pixelSize: 9
-            font.weight: Font.DemiBold
+            font.pixelSize: Theme.fontCaption
+            lineHeight: Theme.lineCaption
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
+            font.weight: Font.Medium
             font.letterSpacing: 2.2
         }
 
@@ -236,8 +244,10 @@ Window {
                 id: statusText
                 text: startupState.status
                 color: Theme.textSecondary
-                font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontBody
+                lineHeight: Theme.lineBody
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -249,8 +259,10 @@ Window {
             text: "v" + startupState.version + "  ·  Qt " + startupState.qtVersion + "  ·  © 2026 Storm-lu"
             color: Theme.textSecondary
             opacity: 0.72
-            font.family: Theme.fontFamily
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontCaption
+            lineHeight: Theme.lineCaption
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
         }
 
         Rectangle {

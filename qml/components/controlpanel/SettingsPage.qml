@@ -108,9 +108,11 @@ ScrollView {
 
                     Text {
                         text: "音效设置"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSection
-                        font.weight: Font.DemiBold
+                        lineHeight: Theme.lineSection
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: Theme.textPrimary
                         textFormat: Text.PlainText
                     }
@@ -165,8 +167,9 @@ ScrollView {
                             Layout.preferredWidth: 44
                             horizontalAlignment: Text.AlignRight
                             text: Math.round(volumeSlider.value * 100) + "%"
-                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontCaption
+                            lineHeight: Theme.lineCaption
+                            lineHeightMode: Text.FixedHeight
                             font.features: ({ "tnum": 1 })
                             color: Theme.textPrimary
                             textFormat: Text.PlainText
@@ -176,8 +179,10 @@ ScrollView {
                     Text {
                         visible: page.soundManager !== null && !page.soundManager.available
                         text: "未检测到音频输出设备，已自动静默运行。"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
@@ -204,9 +209,11 @@ ScrollView {
 
                     Text {
                         text: "天空效果"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSection
-                        font.weight: Font.DemiBold
+                        lineHeight: Theme.lineSection
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: Theme.textPrimary
                         textFormat: Text.PlainText
                     }
@@ -221,8 +228,10 @@ ScrollView {
 
                             Text {
                                 text: "夜间流星雨"
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontBody
+                                lineHeight: Theme.lineBody
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 font.weight: Font.Medium
                                 color: Theme.textPrimary
                                 textFormat: Text.PlainText
@@ -231,8 +240,10 @@ ScrollView {
                             Text {
                                 Layout.fillWidth: true
                                 text: "夜间模式下，在 3D 场景与 2D 平面图后方随机划过流星。"
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
+                                lineHeight: Theme.lineCaption
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 wrapMode: Text.Wrap
                                 textFormat: Text.PlainText
@@ -265,8 +276,10 @@ ScrollView {
 
                             Text {
                                 text: "冬季飘雪"
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontBody
+                                lineHeight: Theme.lineBody
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 font.weight: Font.Medium
                                 color: Theme.textPrimary
                                 textFormat: Text.PlainText
@@ -275,8 +288,10 @@ ScrollView {
                             Text {
                                 Layout.fillWidth: true
                                 text: "主视图上方飘落柔和雪花；鼠标划过时可带起一阵微风。默认在 12 月至 2 月开启。"
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
+                                lineHeight: Theme.lineCaption
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 wrapMode: Text.Wrap
                                 textFormat: Text.PlainText
@@ -320,9 +335,11 @@ ScrollView {
 
                     Text {
                         text: "体验与快捷键"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSection
-                        font.weight: Font.DemiBold
+                        lineHeight: Theme.lineSection
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: Theme.textPrimary
                         textFormat: Text.PlainText
                     }
@@ -330,10 +347,11 @@ ScrollView {
                     Text {
                         Layout.fillWidth: true
                         text: "· Esc 收起控制面板\n· 点击 3D/2D 任意房间直达对应设备卡\n· 窗帘支持直接在小窗户上左右拖拽\n· 门锁解锁需长按 0.9 秒确认"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
-                        lineHeight: 1.35
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
                     }

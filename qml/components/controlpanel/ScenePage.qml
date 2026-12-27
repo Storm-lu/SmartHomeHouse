@@ -185,9 +185,11 @@ ScrollView {
 
                                 Text {
                                     text: sceneCard.modelData.name
-                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSection
-                                    font.weight: Font.DemiBold
+                                    lineHeight: Theme.lineSection
+                                    lineHeightMode: Text.FixedHeight
+                                    font.features: ({ "tnum": 1 })
+                                    font.weight: Font.Medium
                                     color: sceneCard.modelData.enabled ? Theme.textPrimary : Theme.textSecondary
                                     textFormat: Text.PlainText
                                 }
@@ -195,8 +197,9 @@ ScrollView {
                                 Text {
                                     text: sceneCard.modelData.actions.length + " 个动作 · 已执行 "
                                         + sceneCard.modelData.runs + " 次"
-                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontCaption
+                                    lineHeight: Theme.lineCaption
+                                    lineHeightMode: Text.FixedHeight
                                     font.features: ({ "tnum": 1 })
                                     color: Theme.textSecondary
                                     textFormat: Text.PlainText
@@ -245,8 +248,10 @@ ScrollView {
                         Text {
                             visible: sceneCard.modelData.actions.length === 0
                             text: "暂无动作，可在下方「为场景添加动作」中添加"
-                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontCaption
+                            lineHeight: Theme.lineCaption
+                            lineHeightMode: Text.FixedHeight
+                            font.features: ({ "tnum": 1 })
                             color: Theme.textSecondary
                             textFormat: Text.PlainText
                         }
@@ -269,8 +274,10 @@ ScrollView {
                                     anchors.leftMargin: Theme.space2
                                     anchors.rightMargin: Theme.space2
                                     text: page.actionSummary(actChip.modelData)
-                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontCaption
+                                    lineHeight: Theme.lineCaption
+                                    lineHeightMode: Text.FixedHeight
+                                    font.features: ({ "tnum": 1 })
                                     color: Theme.textPrimary
                                     wrapMode: Text.Wrap
                                     textFormat: Text.PlainText
@@ -303,9 +310,11 @@ ScrollView {
 
                 Text {
                     text: "自定义场景"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSection
-                    font.weight: Font.DemiBold
+                    lineHeight: Theme.lineSection
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
+                    font.weight: Font.Medium
                     color: Theme.accentLight
                     textFormat: Text.PlainText
                 }
@@ -428,10 +437,11 @@ ScrollView {
                             Layout.preferredWidth: 54
                             horizontalAlignment: Text.AlignRight
                             text: String(Math.round(actionSlider.value))
-                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontBody
-                            font.weight: Font.DemiBold
+                            lineHeight: Theme.lineBody
+                            lineHeightMode: Text.FixedHeight
                             font.features: ({ "tnum": 1 })
+                            font.weight: Font.Medium
                             color: Theme.textPrimary
                             textFormat: Text.PlainText
                         }

@@ -162,10 +162,11 @@ DeviceCardBase {
                     Text {
                         anchors.centerIn: parent
                         text: card.shownOpening + "%"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontBody
-                        font.weight: Font.Bold
+                        lineHeight: Theme.lineBody
+                        lineHeightMode: Text.FixedHeight
                         font.features: ({ "tnum": 1 })
+                        font.weight: Font.Bold
                         color: Theme.textPrimary
                         textFormat: Text.PlainText
                     }
@@ -213,8 +214,10 @@ DeviceCardBase {
         Text {
             Layout.fillWidth: true
             text: "在窗户上左右拖动可直接调节开合度"
-            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontCaption
+            lineHeight: Theme.lineCaption
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
             color: Theme.textSecondary
             horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText

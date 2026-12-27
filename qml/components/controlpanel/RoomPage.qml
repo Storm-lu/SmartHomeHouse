@@ -89,9 +89,11 @@ ColumnLayout {
                     Text {
                         Layout.fillWidth: true
                         text: roomCard.modelData.name
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSection
-                        font.weight: Font.DemiBold
+                        lineHeight: Theme.lineSection
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: Theme.textPrimary
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -99,8 +101,9 @@ ColumnLayout {
 
                     Text {
                         text: roomCard.activeCount + " / " + roomCard.totalCount + " 开启"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
                         font.features: ({ "tnum": 1 })
                         color: roomCard.activeCount > 0 ? Theme.accentSafe : Theme.textSecondary
                         textFormat: Text.PlainText
@@ -167,8 +170,10 @@ ColumnLayout {
                     Text {
                         Layout.fillWidth: true
                         text: "删除将移除其内 " + roomCard.totalCount + " 台设备"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         color: Theme.alarmText
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -247,8 +252,10 @@ ColumnLayout {
             anchors.top: parent.top
             anchors.margins: Theme.space3
             text: page.report
-            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontCaption
+            lineHeight: Theme.lineCaption
+            lineHeightMode: Text.FixedHeight
+            font.features: ({ "tnum": 1 })
             color: Theme.textPrimary
             wrapMode: Text.Wrap
             textFormat: Text.PlainText

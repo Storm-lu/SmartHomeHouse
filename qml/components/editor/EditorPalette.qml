@@ -49,9 +49,11 @@ GlassSurface {
             Text {
                 Layout.leftMargin: Theme.space3
                 text: "设计工具"
-                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontCaption
-                font.weight: Font.DemiBold
+                lineHeight: Theme.lineCaption
+                lineHeightMode: Text.FixedHeight
+                font.features: ({ "tnum": 1 })
+                font.weight: Font.Medium
                 color: Theme.textSecondary
                 textFormat: Text.PlainText
             }
@@ -99,8 +101,10 @@ GlassSurface {
                     Layout.leftMargin: Theme.space3
                     Layout.topMargin: Theme.space1
                     text: "房间类型"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
                 }
@@ -144,8 +148,10 @@ GlassSurface {
                     Layout.leftMargin: Theme.space3
                     Layout.topMargin: Theme.space1
                     text: "设备类型"
-                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
                 }

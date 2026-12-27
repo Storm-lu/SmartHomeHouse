@@ -362,9 +362,11 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         text: "SmartHome 驾驶舱"
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontTitle
-                        font.weight: Font.DemiBold
+                        lineHeight: Theme.lineTitle
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
+                        font.weight: Font.Medium
                         color: Theme.textPrimary
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -420,17 +422,20 @@ Item {
 
                             Text {
                                 text: root.animatedActiveCount + " / " + root.totalDeviceCount
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontTitle
-                                font.weight: Font.Bold
+                                font.pixelSize: Theme.fontMetric
+                                lineHeight: Theme.lineMetric
+                                lineHeightMode: Text.FixedHeight
                                 font.features: ({ "tnum": 1 })
+                                font.weight: Font.Bold
                                 color: root.activeDeviceCount > 0 ? Theme.accentLight : Theme.textPrimary
                                 textFormat: Text.PlainText
                             }
                             Text {
                                 text: "开启中"
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
+                                lineHeight: Theme.lineCaption
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 textFormat: Text.PlainText
                             }
@@ -453,17 +458,20 @@ Item {
 
                             Text {
                                 text: root.primaryTemperatureText
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontTitle
-                                font.weight: Font.Bold
+                                font.pixelSize: Theme.fontMetric
+                                lineHeight: Theme.lineMetric
+                                lineHeightMode: Text.FixedHeight
                                 font.features: ({ "tnum": 1 })
+                                font.weight: Font.Bold
                                 color: Theme.accentCool
                                 textFormat: Text.PlainText
                             }
                             Text {
                                 text: root.primaryTemperatureLabel
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
+                                lineHeight: Theme.lineCaption
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -491,16 +499,20 @@ Item {
                                 text: root.offlineDeviceCount > 0
                                     ? (root.offlineDeviceCount + " 离线")
                                     : (root.unlockedDoorCount > 0 ? "门未锁" : "安全")
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontTitle
+                                font.pixelSize: Theme.fontMetric
+                                lineHeight: Theme.lineMetric
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 font.weight: Font.Bold
                                 color: root.alertCount > 0 ? Theme.alarmText : Theme.accentSafe
                                 textFormat: Text.PlainText
                             }
                             Text {
                                 text: root.alertCount > 0 ? (root.alertCount + " 项告警") : "安防状态"
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
+                                lineHeight: Theme.lineCaption
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 textFormat: Text.PlainText
                             }
@@ -694,8 +706,10 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         text: root.toastMessage
-                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
+                        lineHeight: Theme.lineCaption
+                        lineHeightMode: Text.FixedHeight
+                        font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
                         color: root.toastKind === "error" ? Theme.alarmText : Theme.textPrimary
                         wrapMode: Text.Wrap
@@ -840,9 +854,11 @@ Item {
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: tabBtn.modelData.label
-                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption
-                                font.weight: tabBtn.checked ? Font.DemiBold : Font.Normal
+                                lineHeight: Theme.lineCaption
+                                lineHeightMode: Text.FixedHeight
+                                font.features: ({ "tnum": 1 })
+                                font.weight: tabBtn.checked ? Font.Medium : Font.Normal
                                 color: tabBtn.checked ? Theme.accentCool : Theme.textSecondary
                                 textFormat: Text.PlainText
                             }
