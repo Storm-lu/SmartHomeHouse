@@ -132,6 +132,9 @@ Rectangle {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.accentLight
                     textFormat: Text.PlainText
@@ -220,6 +223,9 @@ Rectangle {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.accentLight
                     textFormat: Text.PlainText
@@ -295,6 +301,9 @@ Rectangle {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
+                        height: 16
+                        Layout.preferredHeight: 16
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         color: overlay.bannerError ? Theme.alarmText : Theme.textPrimary
                         textFormat: Text.PlainText
@@ -328,6 +337,9 @@ Rectangle {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
@@ -338,6 +350,9 @@ Rectangle {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
@@ -363,6 +378,9 @@ Rectangle {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.accentCool
                     textFormat: Text.PlainText
@@ -397,6 +415,9 @@ Rectangle {
                     font.pixelSize: Theme.fontTitle
                     lineHeight: Theme.lineTitle
                     lineHeightMode: Text.FixedHeight
+                    height: 25
+                    Layout.preferredHeight: 25
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     font.weight: Font.Medium
                     color: Theme.textPrimary
@@ -409,6 +430,9 @@ Rectangle {
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
+                    height: 17
+                    Layout.preferredHeight: 17
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     wrapMode: Text.Wrap

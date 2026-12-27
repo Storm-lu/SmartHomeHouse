@@ -61,6 +61,9 @@ GlassSurface {
                 font.pixelSize: Theme.fontSection
                 lineHeight: Theme.lineSection
                 lineHeightMode: Text.FixedHeight
+                height: 20
+                Layout.preferredHeight: 20
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 font.weight: Font.Medium
                 color: Theme.textPrimary
@@ -84,6 +87,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 32
+                    Layout.preferredHeight: 32
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     wrapMode: Text.Wrap
@@ -98,7 +104,7 @@ GlassSurface {
                 Layout.fillWidth: true
                 spacing: Theme.space2
 
-                Text { text: "房间名称"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                Text { text: "房间名称"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                 CockpitField {
                     id: roomNameInput
                     Layout.fillWidth: true
@@ -106,7 +112,7 @@ GlassSurface {
                     onEditingFinished: if (text !== (inspector.sel.name || "")) inspector.apply("name", text)
                 }
 
-                Text { text: "房间类型"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                Text { text: "房间类型"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                 CockpitCombo {
                     Layout.fillWidth: true
                     textRole: "label"
@@ -133,7 +139,7 @@ GlassSurface {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: "宽度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                        Text { text: "宽度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                         CockpitField {
                             Layout.fillWidth: true
                             text: inspector.sel.width !== undefined ? Number(inspector.sel.width).toFixed(1) : ""
@@ -143,7 +149,7 @@ GlassSurface {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: "进深 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                        Text { text: "进深 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                         CockpitField {
                             Layout.fillWidth: true
                             text: inspector.sel.depth !== undefined ? Number(inspector.sel.depth).toFixed(1) : ""
@@ -157,12 +163,15 @@ GlassSurface {
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
+                    height: 17
+                    Layout.preferredHeight: 17
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.accentCool
                     textFormat: Text.PlainText
                 }
 
-                Text { text: "地板颜色"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                Text { text: "地板颜色"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.space2
@@ -199,6 +208,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
+                    height: 17
+                    Layout.preferredHeight: 17
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.accentCool
                     textFormat: Text.PlainText
@@ -210,7 +222,7 @@ GlassSurface {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: "墙厚 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                        Text { text: "墙厚 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                         CockpitField {
                             Layout.fillWidth: true
                             text: inspector.sel.thickness !== undefined ? Number(inspector.sel.thickness).toFixed(2) : "0.20"
@@ -220,7 +232,7 @@ GlassSurface {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: "墙高 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                        Text { text: "墙高 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                         CockpitField {
                             Layout.fillWidth: true
                             text: inspector.sel.height !== undefined ? Number(inspector.sel.height).toFixed(2) : "2.80"
@@ -241,6 +253,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
+                    height: 17
+                    Layout.preferredHeight: 17
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.accentCool
                     textFormat: Text.PlainText
@@ -252,7 +267,7 @@ GlassSurface {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: "宽度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                        Text { text: "宽度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                         CockpitField {
                             Layout.fillWidth: true
                             text: inspector.sel.width !== undefined ? Number(inspector.sel.width).toFixed(2) : ""
@@ -262,7 +277,7 @@ GlassSurface {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: "高度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                        Text { text: "高度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                         CockpitField {
                             Layout.fillWidth: true
                             text: inspector.sel.height !== undefined ? Number(inspector.sel.height).toFixed(2) : ""
@@ -275,7 +290,7 @@ GlassSurface {
                     visible: inspector.sel.kind === "window"
                     Layout.fillWidth: true
                     spacing: 2
-                    Text { text: "窗台高度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                    Text { text: "窗台高度 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                     CockpitField {
                         Layout.fillWidth: true
                         text: inspector.sel.sill !== undefined ? Number(inspector.sel.sill).toFixed(2) : "0.90"
@@ -283,7 +298,7 @@ GlassSurface {
                     }
                 }
 
-                Text { text: "沿墙偏移 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                Text { text: "沿墙偏移 (m)"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                 CockpitField {
                     Layout.fillWidth: true
                     text: inspector.sel.offset !== undefined ? Number(inspector.sel.offset).toFixed(2) : ""
@@ -302,12 +317,15 @@ GlassSurface {
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
+                    height: 17
+                    Layout.preferredHeight: 17
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.accentLight
                     textFormat: Text.PlainText
                 }
 
-                Text { text: "设备名称"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
+                Text { text: "设备名称"; font.pixelSize: Theme.fontCaption; lineHeight: Theme.lineCaption; lineHeightMode: Text.FixedHeight; height: 16; Layout.preferredHeight: 16; verticalAlignment: Text.AlignVCenter; font.features: ({ "tnum": 1 }); color: Theme.textSecondary; textFormat: Text.PlainText }
                 CockpitField {
                     Layout.fillWidth: true
                     text: inspector.sel.name || ""
@@ -319,6 +337,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: inspector.sel.roomName ? Theme.textSecondary : Theme.alarmText
                     textFormat: Text.PlainText
@@ -372,6 +393,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontSection
                     lineHeight: Theme.lineSection
                     lineHeightMode: Text.FixedHeight
+                    height: 20
+                    Layout.preferredHeight: 20
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     font.weight: Font.Medium
                     color: Theme.textPrimary
@@ -382,6 +406,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: inspector.issues.length === 0 ? Theme.accentSafe : Theme.alarmText
                     textFormat: Text.PlainText
@@ -394,6 +421,9 @@ GlassSurface {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
+                height: 16
+                Layout.preferredHeight: 16
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 wrapMode: Text.Wrap
@@ -434,6 +464,9 @@ GlassSurface {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
+                        height: 16
+                        Layout.preferredHeight: 16
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         color: issueCard.isErr ? Theme.alarmText : Theme.accentLight
                         wrapMode: Text.Wrap

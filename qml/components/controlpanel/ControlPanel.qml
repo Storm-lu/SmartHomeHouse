@@ -355,6 +355,9 @@ Item {
                         font.pixelSize: Theme.fontTitle
                         lineHeight: Theme.lineTitle
                         lineHeightMode: Text.FixedHeight
+                        height: 25
+                        Layout.preferredHeight: 25
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
                         color: Theme.textPrimary
@@ -415,6 +418,9 @@ Item {
                                 font.pixelSize: Theme.fontMetric
                                 lineHeight: Theme.lineMetric
                                 lineHeightMode: Text.FixedHeight
+                                height: 25
+                                Layout.preferredHeight: 25
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Bold
                                 color: root.activeDeviceCount > 0 ? Theme.accentLight : Theme.textPrimary
@@ -425,6 +431,9 @@ Item {
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
+                                height: 16
+                                Layout.preferredHeight: 16
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 textFormat: Text.PlainText
@@ -451,6 +460,9 @@ Item {
                                 font.pixelSize: Theme.fontMetric
                                 lineHeight: Theme.lineMetric
                                 lineHeightMode: Text.FixedHeight
+                                height: 25
+                                Layout.preferredHeight: 25
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Bold
                                 color: Theme.accentCool
@@ -461,6 +473,9 @@ Item {
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
+                                height: 16
+                                Layout.preferredHeight: 16
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 elide: Text.ElideRight
@@ -492,6 +507,9 @@ Item {
                                 font.pixelSize: Theme.fontMetric
                                 lineHeight: Theme.lineMetric
                                 lineHeightMode: Text.FixedHeight
+                                height: 25
+                                Layout.preferredHeight: 25
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Bold
                                 color: root.alertCount > 0 ? Theme.alarmText : Theme.accentSafe
@@ -502,6 +520,9 @@ Item {
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
+                                height: 16
+                                Layout.preferredHeight: 16
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
                                 textFormat: Text.PlainText
@@ -697,6 +718,9 @@ Item {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
+                        height: 16
+                        Layout.preferredHeight: 16
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
                         color: root.toastKind === "error" ? Theme.alarmText : Theme.textPrimary
@@ -871,6 +895,9 @@ Item {
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
+                                height: 16
+                                Layout.preferredHeight: 16
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Medium
                                 color: tabBtn.checked ? Theme.surfaceContent : Theme.surfaceVariantContent

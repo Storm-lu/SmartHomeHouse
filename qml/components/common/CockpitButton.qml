@@ -130,6 +130,7 @@ Button {
             font: control.font
             lineHeight: Theme.lineBody
             lineHeightMode: Text.FixedHeight
+            height: 17
             color: control.contentColor
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter

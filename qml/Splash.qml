@@ -100,6 +100,8 @@ Window {
             font.pixelSize: Theme.fontDisplay
             lineHeight: Theme.lineDisplay
             lineHeightMode: Text.FixedHeight
+            height: 48
+            verticalAlignment: Text.AlignVCenter
             font.features: ({ "tnum": 1 })
             font.weight: Font.Medium
             font.letterSpacing: 0.2
@@ -114,6 +116,8 @@ Window {
                 font.pixelSize: Theme.fontSection
                 lineHeight: Theme.lineSection
                 lineHeightMode: Text.FixedHeight
+                height: 20
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 font.weight: Font.Medium
                 font.letterSpacing: 0.4
@@ -131,6 +135,8 @@ Window {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
+                height: 16
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -159,6 +165,8 @@ Window {
             font.pixelSize: Theme.fontCaption
             lineHeight: Theme.lineCaption
             lineHeightMode: Text.FixedHeight
+            height: 16
+            verticalAlignment: Text.AlignVCenter
             font.features: ({ "tnum": 1 })
             font.weight: Font.Medium
             font.letterSpacing: 2.2
@@ -247,6 +255,8 @@ Window {
                 font.pixelSize: Theme.fontBody
                 lineHeight: Theme.lineBody
                 lineHeightMode: Text.FixedHeight
+                height: 17
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -262,6 +272,8 @@ Window {
             font.pixelSize: Theme.fontCaption
             lineHeight: Theme.lineCaption
             lineHeightMode: Text.FixedHeight
+            height: 16
+            verticalAlignment: Text.AlignVCenter
             font.features: ({ "tnum": 1 })
         }
 

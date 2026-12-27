@@ -92,6 +92,9 @@ ColumnLayout {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
+                        height: 20
+                        Layout.preferredHeight: 20
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
                         color: Theme.textPrimary
@@ -104,6 +107,9 @@ ColumnLayout {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
+                        height: 16
+                        Layout.preferredHeight: 16
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         color: roomCard.activeCount > 0 ? Theme.accentSafe : Theme.textSecondary
                         textFormat: Text.PlainText
@@ -173,6 +179,9 @@ ColumnLayout {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
+                        height: 16
+                        Layout.preferredHeight: 16
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         color: Theme.alarmText
                         elide: Text.ElideRight
@@ -255,6 +264,9 @@ ColumnLayout {
             font.pixelSize: Theme.fontCaption
             lineHeight: Theme.lineCaption
             lineHeightMode: Text.FixedHeight
+            height: 16
+            Layout.preferredHeight: 16
+            verticalAlignment: Text.AlignVCenter
             font.features: ({ "tnum": 1 })
             color: Theme.textPrimary
             wrapMode: Text.Wrap

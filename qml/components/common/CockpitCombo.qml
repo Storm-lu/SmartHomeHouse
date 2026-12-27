@@ -22,6 +22,7 @@ ComboBox {
         font: control.font
         lineHeight: Theme.lineBody
         lineHeightMode: Text.FixedHeight
+        height: 17
         color: control.enabled ? Theme.textPrimary : Theme.inactive
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -58,6 +59,7 @@ ComboBox {
             font.pixelSize: Theme.fontBody
             lineHeight: Theme.lineBody
             lineHeightMode: Text.FixedHeight
+            height: 17
             font.features: ({ "tnum": 1 })
             color: itemDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
             verticalAlignment: Text.AlignVCenter

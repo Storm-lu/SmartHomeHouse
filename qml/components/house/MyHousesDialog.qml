@@ -133,6 +133,9 @@ Item {
                         font.pixelSize: Theme.fontTitle
                         lineHeight: Theme.lineTitle
                         lineHeightMode: Text.FixedHeight
+                        height: 25
+                        Layout.preferredHeight: 25
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
                         color: Theme.textPrimary
@@ -144,6 +147,9 @@ Item {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
+                        height: 16
+                        Layout.preferredHeight: 16
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
                         elide: Text.ElideRight
@@ -216,6 +222,9 @@ Item {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: dialog.statusError ? Theme.alarmText : Theme.textPrimary
                     wrapMode: Text.Wrap
@@ -282,6 +291,9 @@ Item {
                                         font.pixelSize: Theme.fontSection
                                         lineHeight: Theme.lineSection
                                         lineHeightMode: Text.FixedHeight
+                                        height: 20
+                                        Layout.preferredHeight: 20
+                                        verticalAlignment: Text.AlignVCenter
                                         font.features: ({ "tnum": 1 })
                                         font.weight: Font.Medium
                                         color: Theme.textPrimary
@@ -303,6 +315,9 @@ Item {
                                             font.pixelSize: Theme.fontCaption
                                             lineHeight: Theme.lineCaption
                                             lineHeightMode: Text.FixedHeight
+                                            height: 16
+                                            Layout.preferredHeight: 16
+                                            verticalAlignment: Text.AlignVCenter
                                             font.features: ({ "tnum": 1 })
                                             color: Theme.accentCool
                                             textFormat: Text.PlainText
@@ -323,6 +338,9 @@ Item {
                                             font.pixelSize: Theme.fontCaption
                                             lineHeight: Theme.lineCaption
                                             lineHeightMode: Text.FixedHeight
+                                            height: 16
+                                            Layout.preferredHeight: 16
+                                            verticalAlignment: Text.AlignVCenter
                                             font.features: ({ "tnum": 1 })
                                             color: Theme.accentSafe
                                             textFormat: Text.PlainText
@@ -339,6 +357,9 @@ Item {
                                     font.pixelSize: Theme.fontCaption
                                     lineHeight: Theme.lineCaption
                                     lineHeightMode: Text.FixedHeight
+                                    height: 16
+                                    Layout.preferredHeight: 16
+                                    verticalAlignment: Text.AlignVCenter
                                     font.features: ({ "tnum": 1 })
                                     color: itemCard.isValid ? Theme.textSecondary : Theme.alarmText
                                     wrapMode: Text.Wrap
@@ -475,6 +496,9 @@ Item {
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
+                                height: 16
+                                Layout.preferredHeight: 16
+                                verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 color: Theme.alarmText
                                 elide: Text.ElideRight
@@ -510,6 +534,9 @@ Item {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
+                height: 16
+                Layout.preferredHeight: 16
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 elide: Text.ElideMiddle

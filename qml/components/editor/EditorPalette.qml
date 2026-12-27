@@ -52,6 +52,9 @@ GlassSurface {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
+                height: 16
+                Layout.preferredHeight: 16
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 font.weight: Font.Medium
                 color: Theme.textSecondary
@@ -104,6 +107,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
@@ -151,6 +157,9 @@ GlassSurface {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText

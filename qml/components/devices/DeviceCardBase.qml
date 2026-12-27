@@ -130,6 +130,9 @@ Rectangle {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
+                        height: 20
+                        Layout.preferredHeight: 20
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
                         color: card.isOnline ? Theme.textPrimary : Theme.textSecondary
@@ -145,6 +148,9 @@ Rectangle {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
+                        height: 16
+                        Layout.preferredHeight: 16
+                        verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         color: !card.isOnline ? Theme.alarmText
                             : (card.isOn ? card.accentColor : Theme.textSecondary)
@@ -215,6 +221,9 @@ Rectangle {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.alarmText
                     elide: Text.ElideRight
@@ -260,6 +269,9 @@ Rectangle {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
+                height: 16
+                Layout.preferredHeight: 16
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 wrapMode: Text.Wrap
@@ -312,6 +324,9 @@ Rectangle {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.alarmText
                     elide: Text.ElideRight

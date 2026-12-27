@@ -123,6 +123,9 @@ DeviceCardBase {
                     font.pixelSize: Theme.fontReading
                     lineHeight: Theme.lineReading
                     lineHeightMode: Text.FixedHeight
+                    height: 39
+                    Layout.preferredHeight: 39
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     font.weight: Font.Bold
                     color: card.isOn && card.isOnline ? Theme.textPrimary : Theme.textSecondary
@@ -137,6 +140,9 @@ DeviceCardBase {
                     font.pixelSize: Theme.fontCaption
                     lineHeight: Theme.lineCaption
                     lineHeightMode: Text.FixedHeight
+                    height: 16
+                    Layout.preferredHeight: 16
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
                     textFormat: Text.PlainText
@@ -150,6 +156,9 @@ DeviceCardBase {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
+                height: 16
+                Layout.preferredHeight: 16
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 textFormat: Text.PlainText
@@ -161,6 +170,9 @@ DeviceCardBase {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
+                height: 16
+                Layout.preferredHeight: 16
+                verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary
                 textFormat: Text.PlainText
@@ -206,6 +218,9 @@ DeviceCardBase {
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
+                    height: 17
+                    Layout.preferredHeight: 17
+                    verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     font.weight: Font.Medium
                     color: card.isOn ? Theme.textPrimary : Theme.textSecondary
