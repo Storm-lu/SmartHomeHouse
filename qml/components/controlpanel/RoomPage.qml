@@ -128,7 +128,7 @@ ColumnLayout {
                         tooltipText: "开启该房间所有设备"
                         onClicked: page.finish(
                             page.backend.setRoomPower(roomCard.modelData.name, true),
-                            SoundManager.SwitchOn,
+                            SoundManager.LightOn,
                             roomCard.modelData.name + " 已全部开启"
                         )
                     }
@@ -139,7 +139,7 @@ ColumnLayout {
                         tooltipText: "关闭该房间所有设备"
                         onClicked: page.finish(
                             page.backend.setRoomPower(roomCard.modelData.name, false),
-                            SoundManager.SwitchOff,
+                            SoundManager.LightOff,
                             roomCard.modelData.name + " 已全部关闭"
                         )
                     }
@@ -191,7 +191,11 @@ ColumnLayout {
                     CockpitButton {
                         variant: "secondary"
                         text: "取消"
-                        onClicked: page.pendingDeleteRoom = ""
+                        onClicked: {
+                            page.pendingDeleteRoom = ""
+                            if (page.soundManager)
+                                page.soundManager.play(SoundManager.Click)
+                        }
                     }
 
                     CockpitButton {

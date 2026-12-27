@@ -870,7 +870,7 @@ Window {
                 onClicked: {
                     win.night = !win.night
                     if (win.soundManager)
-                        win.soundManager.play(win.night ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+                        win.soundManager.play(SoundManager.ViewSwitch)
                     if (!win.mode3d) {
                         plan.requestPaint()
                         customPlan2d.requestPaint()
@@ -887,7 +887,7 @@ Window {
                 onClicked: {
                     win.tall = !win.tall
                     if (win.soundManager)
-                        win.soundManager.play(win.tall ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+                        win.soundManager.play(SoundManager.ViewSwitch)
                 }
             }
         }

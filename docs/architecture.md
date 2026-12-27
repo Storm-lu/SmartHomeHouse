@@ -7,7 +7,7 @@
 - `app/`：应用入口、启动引导与 GUI 音效层。
   - `AppBootstrap` 创建 `StartupFlow`；`StartupFlow` 先加载独立的 `Splash` 窗口，再按真实启动阶段创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController`、`SkySettings` 与 `SoundManager`，注入 QML 上下文与初始属性；等主窗口画出首帧后，以约 320 ms 交叉淡入并发出交接信号。
   - `app/StartupFlow.*`：两个 QQuickWindow 的生命周期、`QQmlApplicationEngine`、真实启动阶段（读取配置 / 注册设备类型 / 载入户型 / 初始化音频 / 构建三维场景 / 就绪）、跳过等待、跨淡交接、焦点保护与设置页重播。
-  - `app/audio/`：基于 `Qt6::Multimedia` 的 `SoundManager` 与 `SoundSynthesizer`（含 12 种音效、节流与无设备静默降级）。
+  - `app/audio/`：基于 `Qt6::Multimedia` 的 `SoundManager`，预加载内嵌在 `:/sounds/` 的真实录音 WAV；UI、设备与场景共 27 个音效 ID（对应 28 个 WAV 文件，亮度刻度复用滑块刻度素材），提供三套轮换轻触音、每声源冷却与 80 ms 滑块节流、并发声部上限、空调风机与窗帘电机的循环渐入/渐出、静音或音量归零立即终止、后端关机时的循环清理、音量记忆及无音频设备时的静默降级。节目类声音仅在用户操作成功后触发，数据载入、界面刷新和动画不发声。素材来源与许可见 `resources/sounds/CREDITS.md`。
 - `core/`：领域模型与业务规则（`smarthome_core`，**仅依赖 `Qt6::Core`**，不使用 `QColor` / `QVector3D` / `QPolygonF` / `QUndoStack`）。
   - `core/devices/`：抽象基类 `Device`、5 种派生设备（`Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor`）及 `DeviceFactory`。
   - `core/rooms/Room.*`：房间运行时设备集合、添加/移除设备、整间供电与状态描述。

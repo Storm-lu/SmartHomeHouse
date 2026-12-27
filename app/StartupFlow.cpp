@@ -353,10 +353,8 @@ void StartupFlow::ensureHouses()
 
 void StartupFlow::ensureAudio()
 {
-	if (!m_soundManager) {
+	if (!m_soundManager)
 		m_soundManager = std::make_unique<SoundManager>();
-		m_soundManager->playStartupOnce();
-	}
 }
 
 void StartupFlow::loadMainWindow()
@@ -577,9 +575,6 @@ void StartupFlow::requestReplay()
 	m_stageTimer->stop();
 	m_handoverTimer->stop();
 	m_expectingMainFrame = false;
-
-	if (m_soundManager)
-		m_soundManager->play(SoundManager::SoundId::Startup);
 
 	m_mainWindow->setOpacity(0.0);
 	setMainWindowVisible(false);

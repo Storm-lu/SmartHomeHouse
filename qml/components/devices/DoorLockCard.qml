@@ -32,7 +32,7 @@ DeviceCardBase {
             return
         card.finish(
             card.backend.setValue(card.deviceId, "locked", shouldLock ? "已上锁" : "已解锁"),
-            shouldLock ? SoundManager.SwitchOn : SoundManager.Success,
+            shouldLock ? SoundManager.DoorLock : SoundManager.DoorUnlock,
             card.deviceName + (shouldLock ? " 已安全上锁" : " 已解锁，请注意门禁安全")
         )
     }
@@ -42,7 +42,7 @@ DeviceCardBase {
             return
         card.finish(
             card.backend.setValue(card.deviceId, "armed", shouldArm ? "布防" : "撤防"),
-            SoundManager.Click,
+            shouldArm ? SoundManager.KeypadArm : SoundManager.KeypadDisarm,
             card.deviceName + (shouldArm ? " 已布防" : " 已撤防")
         )
     }

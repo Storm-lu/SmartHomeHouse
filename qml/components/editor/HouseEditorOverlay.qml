@@ -50,6 +50,33 @@ Rectangle {
         exitCompleted(hid)
     }
 
+    function cue(id) {
+        if (soundManager)
+            soundManager.play(id)
+    }
+
+    function runUndo() {
+        if (editor && editor.canUndo) {
+            editor.undo()
+            cue(SoundManager.EditorUndo)
+        }
+    }
+
+    function runRedo() {
+        if (editor && editor.canRedo) {
+            editor.redo()
+            cue(SoundManager.EditorUndo)
+        }
+    }
+
+    function runSave() {
+        if (!editor)
+            return ""
+        const err = editor.save()
+        cue(err ? SoundManager.Error : SoundManager.Success)
+        return err
+    }
+
     Connections {
         target: overlay.editor
         function onStatusMessage(message, isError) {
@@ -64,19 +91,39 @@ Rectangle {
     }
 
     // Keyboard shortcuts
-    Shortcut { sequence: "Ctrl+Z"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.undo() }
-    Shortcut { sequence: "Ctrl+Y"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.redo() }
-    Shortcut { sequence: "Ctrl+S"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.save() }
-    Shortcut { sequence: "Ctrl+D"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.duplicateSelected() }
-    Shortcut { sequence: "Delete"; enabled: overlay.visible; onActivated: if (overlay.editor) overlay.editor.deleteSelected() }
+    Shortcut { sequence: "Ctrl+Z"; enabled: overlay.visible; onActivated: overlay.runUndo() }
+    Shortcut { sequence: "Ctrl+Y"; enabled: overlay.visible; onActivated: overlay.runRedo() }
+    Shortcut { sequence: "Ctrl+S"; enabled: overlay.visible; onActivated: overlay.runSave() }
+    Shortcut {
+        sequence: "Ctrl+D"
+        enabled: overlay.visible
+        onActivated: {
+            if (!overlay.editor)
+                return
+            const err = overlay.editor.duplicateSelected()
+            overlay.cue(err ? SoundManager.Error : SoundManager.EditorPlace)
+        }
+    }
+    Shortcut {
+        sequence: "Delete"
+        enabled: overlay.visible
+        onActivated: {
+            if (!overlay.editor)
+                return
+            const err = overlay.editor.deleteSelected()
+            overlay.cue(err ? SoundManager.Error : SoundManager.EditorPlace)
+        }
+    }
     Shortcut {
         sequence: "Escape"
         enabled: overlay.visible
         onActivated: {
-            if (overlay.exitConfirmVisible)
+            if (overlay.exitConfirmVisible) {
                 overlay.exitConfirmVisible = false
-            else if (overlay.editor)
-                overlay.editor.cancelPendingOperation()
+                overlay.cue(SoundManager.Click)
+            } else if (overlay.editor && overlay.editor.cancelPendingOperation()) {
+                overlay.cue(SoundManager.Click)
+            }
         }
     }
     Shortcut { sequence: "Left"; enabled: overlay.visible && !overlay.preview3d; onActivated: if (overlay.editor) overlay.editor.nudgeSelected(-0.1, 0) }
@@ -149,7 +196,7 @@ Rectangle {
                     enabled: overlay.editor && overlay.editor.canUndo
                     tooltipText: overlay.editor && overlay.editor.canUndo
                         ? ("撤销：" + overlay.editor.undoDescription + " (Ctrl+Z)") : "无可撤销操作"
-                    onClicked: if (overlay.editor) overlay.editor.undo()
+                    onClicked: overlay.runUndo()
                 }
 
                 CockpitButton {
@@ -159,7 +206,7 @@ Rectangle {
                     enabled: overlay.editor && overlay.editor.canRedo
                     tooltipText: overlay.editor && overlay.editor.canRedo
                         ? ("重做：" + overlay.editor.redoDescription + " (Ctrl+Y)") : "无可重做操作"
-                    onClicked: if (overlay.editor) overlay.editor.redo()
+                    onClicked: overlay.runRedo()
                 }
 
                 CockpitButton {
@@ -184,11 +231,7 @@ Rectangle {
                     text: "保存"
                     tooltipText: "保存房屋配置 (Ctrl+S)"
                     onClicked: {
-                        if (!overlay.editor)
-                            return
-                        const err = overlay.editor.save()
-                        if (overlay.soundManager)
-                            overlay.soundManager.play(err ? SoundManager.Error : SoundManager.Success)
+                        overlay.runSave()
                     }
                 }
 
@@ -196,7 +239,10 @@ Rectangle {
                     variant: "secondary"
                     iconPath: Icons.exit
                     text: "退出"
-                    onClicked: overlay.requestExit()
+                    onClicked: {
+                        overlay.cue(SoundManager.Click)
+                        overlay.requestExit()
+                    }
                 }
             }
         }
@@ -235,13 +281,22 @@ Rectangle {
                     variant: "primary"
                     accentColor: Theme.accentLight
                     text: "恢复草稿"
-                    onClicked: if (overlay.editor) overlay.editor.restoreDraft()
+                    onClicked: {
+                        if (!overlay.editor)
+                            return
+                        const err = overlay.editor.restoreDraft()
+                        overlay.cue(err ? SoundManager.Error : SoundManager.Success)
+                    }
                 }
 
                 CockpitButton {
                     variant: "ghost"
                     text: "忽略"
-                    onClicked: if (overlay.editor) overlay.editor.discardDraft()
+                    onClicked: {
+                        if (overlay.editor)
+                            overlay.editor.discardDraft()
+                        overlay.cue(SoundManager.Click)
+                    }
                 }
             }
         }
@@ -268,6 +323,7 @@ Rectangle {
                     anchors.fill: parent
                     visible: !overlay.preview3d
                     editor: overlay.editor
+                    soundManager: overlay.soundManager
                     onStatusReported: (msg, isErr) => overlay.showBanner(msg, isErr)
                 }
 
@@ -446,7 +502,10 @@ Rectangle {
                     CockpitButton {
                         variant: "secondary"
                         text: "取消"
-                        onClicked: overlay.exitConfirmVisible = false
+                        onClicked: {
+                            overlay.exitConfirmVisible = false
+                            overlay.cue(SoundManager.Click)
+                        }
                     }
 
                     Item { Layout.fillWidth: true }
@@ -458,6 +517,7 @@ Rectangle {
                             if (overlay.editor)
                                 overlay.editor.discardDraft()
                             overlay.finishExit()
+                            overlay.cue(SoundManager.Click)
                         }
                     }
 
@@ -466,9 +526,7 @@ Rectangle {
                         accentColor: Theme.accentSafe
                         text: "保存并退出"
                         onClicked: {
-                            if (!overlay.editor)
-                                return
-                            const err = overlay.editor.save()
+                            const err = overlay.runSave()
                             if (!err)
                                 overlay.finishExit()
                             else

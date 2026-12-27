@@ -23,6 +23,8 @@ DeviceCardBase {
 
     accentColor: Theme.accentSafe
     iconPath: Icons.sensor
+    powerOnSound: SoundManager.Relay
+    powerOffSound: SoundManager.Relay
     glowStrength: card.isOn ? 0.16 : 0
     statusText: sensorType + " · " + reading.toFixed(1) + "°C"
 

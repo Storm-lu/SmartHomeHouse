@@ -32,6 +32,8 @@ GlassSurface {
                 soundManager.play(SoundManager.Error)
         } else {
             statusReported("已更新属性", false)
+            if (soundManager)
+                soundManager.play(SoundManager.EditorPlace)
         }
     }
 
@@ -360,8 +362,11 @@ GlassSurface {
                     text: "复制"
                     tooltipText: "复制选中元素 (Ctrl+D)"
                     onClicked: {
-                        if (inspector.editor)
-                            inspector.editor.duplicateSelected()
+                        if (!inspector.editor)
+                            return
+                        const err = inspector.editor.duplicateSelected()
+                        if (inspector.soundManager)
+                            inspector.soundManager.play(err ? SoundManager.Error : SoundManager.EditorPlace)
                     }
                 }
 
@@ -372,8 +377,11 @@ GlassSurface {
                     text: "删除"
                     tooltipText: "删除选中元素 (Del)"
                     onClicked: {
-                        if (inspector.editor)
-                            inspector.editor.deleteSelected()
+                        if (!inspector.editor)
+                            return
+                        const err = inspector.editor.deleteSelected()
+                        if (inspector.soundManager)
+                            inspector.soundManager.play(err ? SoundManager.Error : SoundManager.EditorPlace)
                     }
                 }
             }
@@ -450,6 +458,8 @@ GlassSurface {
                         onClicked: {
                             if (inspector.editor && issueCard.modelData.itemId)
                                 inspector.editor.selectedId = String(issueCard.modelData.itemId)
+                            if (inspector.soundManager)
+                                inspector.soundManager.play(SoundManager.Click)
                         }
                     }
 

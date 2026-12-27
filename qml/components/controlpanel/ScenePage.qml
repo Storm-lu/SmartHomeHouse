@@ -56,6 +56,18 @@ ScrollView {
         page.result(error, okMessage || "")
     }
 
+    function sceneSoundFor(name) {
+        const key = String(name || "").trim()
+        if (key === "离家")
+            return SoundManager.SceneAway
+        if (key === "睡眠")
+            return SoundManager.SceneSleep
+        if (key === "观影")
+            return SoundManager.SceneMovie
+        // 回家 and user-created scenes share the warm, neutral chime.
+        return SoundManager.SceneHome
+    }
+
     function deviceLabel(dev) {
         return dev.room + " · " + dev.name + " (" + dev.id + ")"
     }
@@ -220,7 +232,7 @@ ScrollView {
                             tooltipText: sceneCard.modelData.enabled ? "禁用该场景" : "启用该场景"
                             onToggled: page.finish(
                                 page.backend.setSceneEnabled(sceneCard.modelData.name, checked),
-                                checked ? SoundManager.SwitchOn : SoundManager.SwitchOff,
+                                checked ? SoundManager.SceneOn : SoundManager.SceneOff,
                                 "场景「" + sceneCard.modelData.name + "」" + (checked ? "已启用" : "已禁用")
                             )
                         }
@@ -233,7 +245,7 @@ ScrollView {
                             tooltipText: "立即执行该场景的全部动作"
                             onClicked: page.finish(
                                 page.backend.runScene(sceneCard.modelData.name),
-                                SoundManager.SceneActivate,
+                                page.sceneSoundFor(sceneCard.modelData.name),
                                 "已执行场景「" + sceneCard.modelData.name + "」"
                             )
                         }
@@ -449,7 +461,11 @@ ScrollView {
                             text: "开"
                             active: page.actionPowerValue
                             accentColor: Theme.accentSafe
-                            onClicked: page.actionPowerValue = true
+                            onClicked: {
+                                page.actionPowerValue = true
+                                if (page.soundManager)
+                                    page.soundManager.play(SoundManager.Click)
+                            }
                         }
                         CockpitButton {
                             Layout.fillWidth: true
@@ -457,7 +473,11 @@ ScrollView {
                             text: "关"
                             active: !page.actionPowerValue
                             accentColor: Theme.accentAlarm
-                            onClicked: page.actionPowerValue = false
+                            onClicked: {
+                                page.actionPowerValue = false
+                                if (page.soundManager)
+                                    page.soundManager.play(SoundManager.Click)
+                            }
                         }
                     }
 
@@ -466,6 +486,7 @@ ScrollView {
                         visible: page.selectedProp.kind === "options"
                         Layout.fillWidth: true
                         model: page.selectedProp.options || []
+                        onActivated: if (page.soundManager) page.soundManager.play(SoundManager.Click)
                     }
 
                     RowLayout {
@@ -481,6 +502,7 @@ ScrollView {
                             stepSize: page.selectedProp.key === "colorTemp" ? 100 : 1
                             useGradientTrack: page.selectedProp.key === "colorTemp"
                             value: page.actionSliderValue
+                            onMoved: if (page.soundManager) page.soundManager.play(SoundManager.SliderTick)
                         }
 
                         Text {

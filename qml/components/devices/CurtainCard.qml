@@ -24,6 +24,9 @@ DeviceCardBase {
 
     accentColor: Theme.accentCurtain
     iconPath: Icons.curtain
+    customPower: true
+    powerOnSound: SoundManager.Relay
+    powerOffSound: SoundManager.Relay
     glowStrength: card.isOn ? 0.2 : 0
     statusText: shownOpening === 0 ? "全关 0%"
         : (shownOpening === 100 ? "全开 100%" : ("开合 " + shownOpening + "%"))
@@ -32,10 +35,35 @@ DeviceCardBase {
         const clamped = Math.max(0, Math.min(100, Math.round(value)))
         if (!card.backend)
             return
+        const previous = card.opening
+        const error = card.backend.setValue(card.deviceId, "open", clamped)
+        if (!error && card.soundManager) {
+            if (clamped !== previous && card.isOn) {
+                // No travel-time metadata exists in the model; use a 3.2 s full
+                // stroke and play the motor only for the travelled percentage.
+                const duration = Math.max(350, Math.min(3200, Math.abs(clamped - previous) * 32))
+                card.soundManager.startLoop(SoundManager.CurtainMotor, duration)
+            } else if (clamped === previous) {
+                card.soundManager.play(SoundManager.Click)
+            }
+        }
         card.finish(
-            card.backend.setValue(card.deviceId, "open", clamped),
+            error,
             undefined,
             card.deviceName + " 开合度 → " + clamped + "%"
+        )
+    }
+
+    onPowerChangeRequested: (nextOn) => {
+        if (!card.backend)
+            return
+        const error = card.backend.setPower(card.deviceId, nextOn)
+        if (!error && !nextOn && card.soundManager)
+            card.soundManager.stopLoop(SoundManager.CurtainMotor)
+        card.finish(
+            error,
+            SoundManager.Relay,
+            card.deviceName + (nextOn ? " 已开启" : " 已关闭")
         )
     }
 

@@ -10,7 +10,7 @@ SmartHomeHouse/
 │   ├── main.cpp
 │   ├── AppBootstrap.{h,cpp}
 │   ├── StartupFlow.{h,cpp}       # Splash/主窗口生命周期、真实启动阶段、交接、跳过与重播
-│   └── audio/                    # SoundManager、SoundSynthesizer
+│   └── audio/                    # SoundManager（WAV 资源预加载、冷却/并发、循环淡入淡出与控制台设置）
 ├── controllers/                  # QML 外观层（仅依赖 Qt6::Core）
 │   ├── SmartHomeController.{h,cpp}
 │   ├── HouseLibraryController.{h,cpp}

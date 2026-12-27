@@ -33,9 +33,9 @@ SmartHomeHouse/
 │   └── layout/                 # 自定义房屋布局模型、校验与 commands/ 撤销重做
 ├── infrastructure/persistence/ # 配置与房屋 JSON 持久化
 ├── qml/                        # Qt Quick 界面：Main、Splash、theme/、components/（含自绘标题栏 window/）
-├── resources/                  # 应用图标与 Windows 版本/图标资源
+├── resources/                  # 应用图标、音效素材（sounds/）、字体与 Windows 版本资源
 ├── packaging/windows/          # Inno Setup 安装脚本、中文语言文件、图标生成器
-├── tests/                      # Qt Test 单元测试（tst_smarthome / tst_layout / tst_sky）
+├── tests/                      # Qt Test 单元测试（tst_smarthome / tst_layout / tst_sky / tst_audio）
 ├── docs/                       # 用户手册、架构说明、API 与 OOP 报告素材
 ├── CMakeLists.txt              # 唯一 CMake 构建入口
 ├── CMakePresets.json
@@ -48,6 +48,7 @@ SmartHomeHouse/
 ## 主要功能
 
 - **控制驾驶舱抽屉（440 px）**：顶部全屋实时摘要（开启数、传感器室温、门锁/离线告警）、一键场景栏、房间芯片联动栏、底部 4 个分页（`设备 / 场景 / 日志 / 设置`）以及支持 **5 秒撤销（Undo）** 的批量操作提示条。
+- **真实录音驱动的交互音效**：`app/audio/SoundManager` 预加载 28 个内嵌 WAV（UI / 设备 / 场景三层），按操作语义分别触发按钮轻触、页签与滑块刻度、壁灯开关、空调提示音与渐入渐出的风机声、窗帘电机随行程收束的循环声、门锁锁舌、门锁键盘布防/撤防声、四套场景提示音，以及编辑器落点/撤销与错误提示。支持每声源冷却、并发声部上限、三套轮换按钮音、静音或音量归零立即终止循环、从全屋/房间/场景关闭设备时同步淡出循环声、音量记忆以及 `<exeDir>/sounds/` 覆盖；仅响应用户操作，载入配置、刷新界面与星空动画不发声。素材来源与处理见 [音效素材与许可](resources/sounds/CREDITS.md)。
 - **自定义房屋与 2D → 3D 编辑器（新增）**：
   - 控制面板外侧左缘配备随抽屉同步移动的 **`+`（自定义房屋）** 按钮，收起抽屉时依然可见。
   - **「我的房屋」管理面板**：内置示范户型始终标记为只读并作为每次启动的默认房屋；支持新建空白房屋、切换使用、编辑、重命名、复制、删除（二次确认）、JSON 导入/导出。
@@ -70,7 +71,7 @@ SmartHomeHouse/
 
 ```powershell
 cmake --preset x64-debug -DSMART_HOME_BUILD_TESTS=ON
-cmake --build out/build/x64-debug --target SmartHomeHouse tst_smarthome tst_layout tst_sky
+cmake --build out/build/x64-debug --target SmartHomeHouse tst_smarthome tst_layout tst_sky tst_audio
 .\out\build\x64-debug\SmartHomeHouse.exe
 ```
 
@@ -125,6 +126,7 @@ python packaging\windows\generate_icon.py
 - [用户手册](docs/user_manual.md)
 - [架构说明](docs/architecture.md)
 - [QML / C++ 接口说明](docs/api.md)
+- [音效素材来源与 CC0 许可](resources/sounds/CREDITS.md)
 - [OOP 设计说明（课程报告素材）](docs/oop_report_section.md)
 
 ## 验证
@@ -133,6 +135,8 @@ python packaging\windows\generate_icon.py
   - `tst_smarthome.exe`：**10 项通过、0 项失败**（含 `DoorLock` 安全逻辑、JSON 存取往返与 `removeDevice` 校验）。
   - `tst_layout.exe`：**10 项通过、0 项失败**（含 `LayoutItem` 多态与工厂、共享墙合并与门窗墙体分段、校验规则、命令模式撤销/重做与合并、原子保存与损坏/高版本文件保护、运行时 `Home` 桥接、端到端切换与状态恢复及未完成操作取消）。
   - `tst_sky.exe`：**12 项通过、0 项失败**（流星雨与冬季飘雪的渲染、数量适配、分层摆动、鼠标微风及持久化）。
+- **音频回归测试**（2026-12-27 构建并运行）：
+  - `tst_audio.exe`：**6 项通过、0 项失败**（28 个内嵌 WAV 的 UI/设备/场景目录完整性、RIFF PCM16/44.1 kHz 格式、时长与峰值电平，以及音量/静音设置持久化、重复写入去抖、无音频设备时公共 API 安全降级；测试使用独立临时 INI 配置，不读写真实用户设置）。
 - **静态检查**：仓库全部 **36 个 QML 文件**通过 `qmllint`，退出码 `0`、无错误、无警告、无提示。
 - **无边框窗口交互**：在 150% DPI 的 Windows 桌面上实测顶栏拖动、双击最大化/还原、四边与四角拉伸、最小尺寸限制（窗口最小 840×520，展开抽屉不裁切）、任务栏与 Win+方向键，以及关闭按钮与 Alt+F4 正常退出。另验证了抽屉展开时“+”按钮变暗且无法打开「我的房屋」，以及「我的房屋」/编辑器打开时控制面板入口保持禁用；标题栏图标在日间/夜间与抽屉展开时自动切换墨色。全部通过。
 - **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于命令行程序与单元测试。

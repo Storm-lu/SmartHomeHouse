@@ -81,9 +81,7 @@ qt_add_executable(SmartHomeHouse
 	${CMAKE_CURRENT_SOURCE_DIR}/app/StartupFlow.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/SystemMotion.h
 	${CMAKE_CURRENT_SOURCE_DIR}/app/UiFonts.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/app/UiFonts.h
-	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundSynthesizer.h)
+	${CMAKE_CURRENT_SOURCE_DIR}/app/UiFonts.h)
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(
@@ -267,6 +265,12 @@ qt_add_resources(SmartHomeHouse "smarthome_material_icons"
 	PREFIX "/icons/material"
 	BASE ${SMART_HOME_MATERIAL_ICON_DIR}
 	FILES ${SMART_HOME_MATERIAL_ICON_FILES})
+set(SMART_HOME_SOUND_DIR ${SMART_HOME_ROOT}/resources/sounds)
+file(GLOB_RECURSE SMART_HOME_SOUND_FILES CONFIGURE_DEPENDS ${SMART_HOME_SOUND_DIR}/*.wav)
+qt_add_resources(SmartHomeHouse "smarthome_sounds"
+	PREFIX "/sounds"
+	BASE ${SMART_HOME_SOUND_DIR}
+	FILES ${SMART_HOME_SOUND_FILES})
 if(WIN32)
 	target_sources(SmartHomeHouse PRIVATE ${SMART_HOME_ROOT}/resources/windows/SmartHomeHouse.rc)
 endif()
@@ -297,4 +301,16 @@ if(SMART_HOME_BUILD_TESTS)
 	target_include_directories(tst_sky PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/sky)
 	target_link_libraries(tst_sky PRIVATE Qt6::Quick Qt6::Test)
 	add_test(NAME tst_sky COMMAND tst_sky)
+
+	qt_add_executable(tst_audio
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_audio.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.h
+		${CMAKE_CURRENT_SOURCE_DIR}/app/audio/SoundManager.cpp)
+	qt_add_resources(tst_audio "tst_audio_sounds"
+		PREFIX "/sounds"
+		BASE ${SMART_HOME_SOUND_DIR}
+		FILES ${SMART_HOME_SOUND_FILES})
+	target_include_directories(tst_audio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app/audio)
+	target_link_libraries(tst_audio PRIVATE Qt6::Multimedia Qt6::Qml Qt6::Test)
+	add_test(NAME tst_audio COMMAND tst_audio)
 endif()

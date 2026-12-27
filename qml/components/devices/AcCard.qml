@@ -46,6 +46,7 @@ DeviceCardBase {
 
     accentColor: modeColor(mode)
     iconPath: Icons.ac
+    customPower: true
     glowStrength: card.isOn ? 0.24 : 0
     statusText: card.isOn ? (mode + " · 目标 " + targetTemp + "°C") : ("待机 · " + mode)
 
@@ -57,8 +58,27 @@ DeviceCardBase {
             return
         card.finish(
             card.backend.setValue(card.deviceId, "temp", next),
-            SoundManager.SliderTick,
+            SoundManager.AcBeep,
             card.deviceName + " 目标温度 → " + next + "°C"
+        )
+    }
+
+    onPowerChangeRequested: (nextOn) => {
+        if (!card.backend)
+            return
+        const error = card.backend.setPower(card.deviceId, nextOn)
+        if (!error && card.soundManager) {
+            if (nextOn) {
+                card.soundManager.play(SoundManager.AcBeep)
+                card.soundManager.startLoop(SoundManager.AcFan, 0, 320)
+            } else {
+                card.soundManager.stopLoop(SoundManager.AcFan)
+            }
+        }
+        card.finish(
+            error,
+            undefined,
+            card.deviceName + (nextOn ? " 已开启" : " 已关闭")
         )
     }
 
@@ -276,7 +296,7 @@ DeviceCardBase {
                         return
                     card.finish(
                         card.backend.setValue(card.deviceId, "mode", modeBtn.modelData),
-                        SoundManager.Click,
+                        SoundManager.AcBeep,
                         card.deviceName + " → " + modeBtn.modelData
                     )
                 }

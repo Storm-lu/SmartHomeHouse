@@ -44,6 +44,11 @@ Item {
         pendingDeleteId = ""
     }
 
+    function clickCue() {
+        if (soundManager)
+            soundManager.play(SoundManager.Click)
+    }
+
     function notify(err, okMsg) {
         if (err && err !== "") {
             statusMessage = err
@@ -93,7 +98,10 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: dialog.close()
+            onClicked: {
+                dialog.close()
+                dialog.clickCue()
+            }
         }
     }
 
@@ -162,7 +170,10 @@ Item {
                     variant: "ghost"
                     iconPath: Icons.close
                     tooltipText: "关闭"
-                    onClicked: dialog.close()
+                    onClicked: {
+                        dialog.close()
+                        dialog.clickCue()
+                    }
                 }
             }
 
@@ -187,6 +198,7 @@ Item {
                         const name = createNameField.text.trim() || "我的新家"
                         createNameField.text = ""
                         dialog.close()
+                        dialog.clickCue()
                         dialog.newHouseEditRequested(name)
                     }
                 }
@@ -196,7 +208,10 @@ Item {
                     iconPath: Icons.upload
                     text: "导入"
                     tooltipText: "从本地 JSON 文件导入房屋"
-                    onClicked: importFileDialog.open()
+                    onClicked: {
+                        dialog.clickCue()
+                        importFileDialog.open()
+                    }
                 }
             }
 
@@ -403,6 +418,7 @@ Item {
                                 onClicked: {
                                     const hid = String(itemCard.modelData.id)
                                     dialog.close()
+                                    dialog.clickCue()
                                     dialog.editRequested(hid)
                                 }
                             }
@@ -414,6 +430,7 @@ Item {
                                 onClicked: {
                                     dialog.pendingRenameId = String(itemCard.modelData.id)
                                     renameField.text = String(itemCard.modelData.name)
+                                    dialog.clickCue()
                                 }
                             }
 
@@ -437,6 +454,7 @@ Item {
                                 tooltipText: "导出为 JSON 文件"
                                 onClicked: {
                                     dialog.exportHouseId = String(itemCard.modelData.id)
+                                    dialog.clickCue()
                                     exportFileDialog.open()
                                 }
                             }
@@ -448,7 +466,10 @@ Item {
                                 variant: "danger"
                                 iconPath: Icons.trash
                                 tooltipText: "删除房屋"
-                                onClicked: dialog.pendingDeleteId = String(itemCard.modelData.id)
+                                onClicked: {
+                                    dialog.pendingDeleteId = String(itemCard.modelData.id)
+                                    dialog.clickCue()
+                                }
                             }
                         }
 
@@ -480,7 +501,10 @@ Item {
                             CockpitButton {
                                 variant: "secondary"
                                 text: "取消"
-                                onClicked: dialog.pendingRenameId = ""
+                                onClicked: {
+                                    dialog.pendingRenameId = ""
+                                    dialog.clickCue()
+                                }
                             }
                         }
 
@@ -508,7 +532,10 @@ Item {
                             CockpitButton {
                                 variant: "secondary"
                                 text: "取消"
-                                onClicked: dialog.pendingDeleteId = ""
+                                onClicked: {
+                                    dialog.pendingDeleteId = ""
+                                    dialog.clickCue()
+                                }
                             }
 
                             CockpitButton {

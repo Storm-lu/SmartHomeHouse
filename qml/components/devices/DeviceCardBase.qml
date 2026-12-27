@@ -19,6 +19,9 @@ Rectangle {
     property bool expanded: false
     property bool confirmingDelete: false
     property bool showPowerSwitch: true
+    property bool customPower: false
+    property int powerOnSound: SoundManager.Relay
+    property int powerOffSound: SoundManager.Relay
     property color accentColor: Theme.accentCool
     property string statusText: ""
     property string iconPath: Icons.tabDevices
@@ -35,6 +38,7 @@ Rectangle {
 
     signal toggleExpandRequested(string id)
     signal locateRequested(string roomName, string deviceId)
+    signal powerChangeRequested(bool on)
     signal result(string error, string message)
 
     implicitHeight: contentCol.implicitHeight + Theme.space4 * 2
@@ -171,9 +175,13 @@ Rectangle {
                 onToggled: {
                     if (!card.backend)
                         return
+                    if (card.customPower) {
+                        card.powerChangeRequested(checked)
+                        return
+                    }
                     card.finish(
                         card.backend.setPower(card.deviceId, checked),
-                        checked ? SoundManager.SwitchOn : SoundManager.SwitchOff,
+                        checked ? card.powerOnSound : card.powerOffSound,
                         card.deviceName + (checked ? " 已开启" : " 已关闭")
                     )
                 }
@@ -353,7 +361,11 @@ Rectangle {
                 CockpitButton {
                     variant: "secondary"
                     text: "取消"
-                    onClicked: card.confirmingDelete = false
+                    onClicked: {
+                        card.confirmingDelete = false
+                        if (card.soundManager)
+                            card.soundManager.play(SoundManager.Click)
+                    }
                 }
 
                 CockpitButton {

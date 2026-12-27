@@ -130,6 +130,8 @@ GlassSurface {
                         onClicked: {
                             if (palette.editor)
                                 palette.editor.pendingRoomType = String(rtBtn.modelData.key)
+                            if (palette.soundManager)
+                                palette.soundManager.play(SoundManager.Click)
                         }
                     }
                 }
@@ -181,6 +183,8 @@ GlassSurface {
                         onClicked: {
                             if (palette.editor)
                                 palette.editor.pendingDeviceType = String(dtBtn.modelData.key)
+                            if (palette.soundManager)
+                                palette.soundManager.play(SoundManager.Click)
                         }
                     }
                 }

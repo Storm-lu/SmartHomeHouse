@@ -280,7 +280,7 @@ ScrollView {
                                     return
                                 page.skySettings.meteorShowerEnabled = checked
                                 if (page.soundManager)
-                                    page.soundManager.play(checked ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+                                    page.soundManager.play(checked ? SoundManager.SceneOn : SoundManager.SceneOff)
                             }
                         }
                     }
@@ -335,7 +335,7 @@ ScrollView {
                                     return
                                 page.skySettings.snowfallEnabled = checked
                                 if (page.soundManager)
-                                    page.soundManager.play(checked ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+                                    page.soundManager.play(checked ? SoundManager.SceneOn : SoundManager.SceneOff)
                             }
                         }
                     }

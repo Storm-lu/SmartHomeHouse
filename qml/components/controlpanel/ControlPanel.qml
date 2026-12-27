@@ -111,6 +111,37 @@ Item {
             soundManager.play(successSound)
     }
 
+    function sceneSoundFor(name) {
+        const key = String(name || "").trim()
+        if (key === "离家")
+            return SoundManager.SceneAway
+        if (key === "睡眠")
+            return SoundManager.SceneSleep
+        if (key === "观影")
+            return SoundManager.SceneMovie
+        // 回家 and user-created scenes share the warm, neutral chime.
+        return SoundManager.SceneHome
+    }
+
+    function syncLoopStateFromBackend() {
+        if (!soundManager || !backend)
+            return
+        let hasPoweredAc = false
+        let hasPoweredCurtain = false
+        const currentDevices = backend.devices || []
+        for (let i = 0; i < currentDevices.length; ++i) {
+            const dev = currentDevices[i]
+            if (!dev.on)
+                continue
+            if (dev.type === "AirConditioner")
+                hasPoweredAc = true
+            else if (dev.type === "Curtain")
+                hasPoweredCurtain = true
+        }
+        soundManager.syncLoopState(SoundManager.AcFan, hasPoweredAc)
+        soundManager.syncLoopState(SoundManager.CurtainMotor, hasPoweredCurtain)
+    }
+
     function snapshotDevices(predicate) {
         const snap = []
         for (let i = 0; i < devices.length; ++i) {
@@ -125,7 +156,7 @@ Item {
         if (!backend)
             return
         if (powered) {
-            run(backend.setAllPower(true), SoundManager.SwitchOn, "已开启全屋设备")
+            run(backend.setAllPower(true), SoundManager.LightOn, "已开启全屋设备")
             return
         }
         const snap = snapshotDevices(d => d.on)
@@ -135,7 +166,7 @@ Item {
             return
         }
         if (soundManager)
-            soundManager.play(SoundManager.SwitchOff)
+            soundManager.play(SoundManager.LightOff)
         if (snap.length > 0) {
             undoSnapshot = snap
             showToast("已关闭全屋 " + snap.length + " 台设备", "undo")
@@ -159,7 +190,7 @@ Item {
         }
         const nowLit = backend.roomLit(roomName)
         if (soundManager)
-            soundManager.play(nowLit ? SoundManager.SwitchOn : SoundManager.SwitchOff)
+            soundManager.play(nowLit ? SoundManager.LightOn : SoundManager.LightOff)
         if (wasLit && !nowLit && snap.length > 0) {
             undoSnapshot = snap
             showToast("已关闭 " + roomName + " 灯光", "undo")
@@ -217,6 +248,13 @@ Item {
             if (root.currentRoom === "")
                 roomChipsFlick.contentX = 0
         })
+    }
+
+    Connections {
+        target: root.backend
+        function onStateChanged() {
+            root.syncLoopStateFromBackend()
+        }
     }
 
     Timer {
@@ -562,7 +600,7 @@ Item {
                                     if (!root.backend)
                                         return
                                     const err = root.backend.runScene(sceneChip.modelData.name)
-                                    root.run(err, SoundManager.SceneActivate, "已执行场景「" + sceneChip.modelData.name + "」")
+                                    root.run(err, root.sceneSoundFor(sceneChip.modelData.name), "已执行场景「" + sceneChip.modelData.name + "」")
                                 }
                             }
                         }
@@ -597,7 +635,7 @@ Item {
                                 tooltipText: "显示全部房间设备"
                                 onClicked: {
                                     if (root.soundManager)
-                                        root.soundManager.play(SoundManager.Click)
+                                        root.soundManager.play(SoundManager.TabSwitch)
                                     root.roomRequested("")
                                 }
                             }
@@ -615,7 +653,7 @@ Item {
                                     tooltipText: modelData.name + "（" + litCount + "/" + modelData.devices.length + " 开启）"
                                     onClicked: {
                                         if (root.soundManager)
-                                            root.soundManager.play(SoundManager.Click)
+                                            root.soundManager.play(SoundManager.TabSwitch)
                                         root.roomRequested(rChip.modelData.name)
                                     }
                                 }
@@ -699,6 +737,7 @@ Item {
                         }
                     }
                     backend: root.backend
+                    soundManager: root.soundManager
                 }
 
                 SettingsPage {
@@ -791,6 +830,8 @@ Item {
                             root.toastMessage = ""
                             root.undoSnapshot = []
                             undoAnim.stop()
+                            if (root.soundManager)
+                                root.soundManager.play(SoundManager.Click)
                         }
                     }
                 }

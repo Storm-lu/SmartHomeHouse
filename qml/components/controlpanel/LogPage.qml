@@ -10,6 +10,7 @@ import "../common"
 ScrollView {
     id: page
     property var backend: null
+    property SoundManager soundManager: null
     property string statisticsText: ""
     property string logFilter: "all"   // "all" | "error" | "scene"
 
@@ -333,7 +334,11 @@ ScrollView {
                             text: modelData.label
                             active: page.logFilter === modelData.key
                             accentColor: modelData.key === "error" ? Theme.accentAlarm : Theme.accentCool
-                            onClicked: page.logFilter = fBtn.modelData.key
+                            onClicked: {
+                                page.logFilter = fBtn.modelData.key
+                                if (page.soundManager)
+                                    page.soundManager.play(SoundManager.Click)
+                            }
                         }
                     }
                 }

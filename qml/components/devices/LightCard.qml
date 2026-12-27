@@ -23,6 +23,8 @@ DeviceCardBase {
 
     accentColor: Theme.lightColorForTemp(colorTemp)
     iconPath: Icons.light
+    powerOnSound: SoundManager.LightOn
+    powerOffSound: SoundManager.LightOff
     glowStrength: card.isOn ? (0.12 + 0.28 * (brightness / 100.0)) : 0
     statusText: card.isOn
         ? ("亮度 " + brightness + "% · " + Theme.lightLabelForTemp(colorTemp))
@@ -91,14 +93,14 @@ DeviceCardBase {
             stepSize: 1
             accentColor: card.accentColor
             value: card.brightness
-            property int lastTick: Math.round(value)
-            onValueChanged: if (!pressed) lastTick = Math.round(value)
+            property int lastTick: Math.round(value / 10)
+            onValueChanged: if (!pressed) lastTick = Math.round(value / 10)
             onMoved: {
-                const rounded = Math.round(value)
-                if (rounded !== lastTick) {
-                    lastTick = rounded
+                const bucket = Math.round(value / 10)
+                if (bucket !== lastTick) {
+                    lastTick = bucket
                     if (card.soundManager)
-                        card.soundManager.play(SoundManager.SliderTick)
+                        card.soundManager.play(SoundManager.BrightnessTick)
                 }
             }
             onPressedChanged: if (!pressed && card.backend) {

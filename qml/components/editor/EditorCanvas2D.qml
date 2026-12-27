@@ -10,6 +10,7 @@ Item {
     clip: true
 
     property var editor: null
+    property SoundManager soundManager: null
     property real pixelsPerMeter: 56
     property real panX: 4.5        // World coordinate at canvas center (meters)
     property real panY: 3.5
@@ -48,6 +49,11 @@ Item {
     function screenToWorldY(sy) { return (sy - height * 0.5) / pixelsPerMeter + panY }
 
     function snap(val) { return Math.round(val * 10.0) / 10.0 }
+
+    function cue(id) {
+        if (soundManager)
+            soundManager.play(id)
+    }
 
     function hexToRgba(hex, alpha) {
         const s = String(hex || "#c59f74").replace("#", "")
@@ -386,8 +392,8 @@ Item {
                 // Right-click is the same single cancel path as Esc: abandon
                 // an unfinished draft (a pending wall keeps the wall tool) or
                 // leave a non-select tool. Only the controller changes state.
-                if (root.editor)
-                    root.editor.cancelPendingOperation()
+                if (root.editor && root.editor.cancelPendingOperation())
+                    root.cue(SoundManager.Click)
                 root.ghostPreview = null
                 canvas.requestPaint()
                 return
@@ -408,8 +414,12 @@ Item {
                 } else {
                     root.editor.updateWallDraft(wx, wy, root.shiftHeld)
                     const err = root.editor.commitWallDraft()
-                    if (err)
+                    if (err) {
                         root.statusReported(err, true)
+                        root.cue(SoundManager.Error)
+                    } else {
+                        root.cue(SoundManager.EditorPlace)
+                    }
                 }
                 canvas.requestPaint()
                 return
@@ -418,6 +428,7 @@ Item {
             if (root.activeTool === "door" || root.activeTool === "window") {
                 const err = root.editor.addOpeningAt(root.activeTool, wx, wy)
                 root.statusReported(err || (root.activeTool === "door" ? "已添加门" : "已添加窗户"), Boolean(err))
+                root.cue(err ? SoundManager.Error : SoundManager.EditorPlace)
                 canvas.requestPaint()
                 return
             }
@@ -425,6 +436,7 @@ Item {
             if (root.activeTool === "device") {
                 const err = root.editor.addDeviceAt(root.editor.pendingDeviceType, wx, wy)
                 root.statusReported(err || "已添加设备", Boolean(err))
+                root.cue(err ? SoundManager.Error : SoundManager.EditorPlace)
                 canvas.requestPaint()
                 return
             }
@@ -439,14 +451,18 @@ Item {
                     const d2 = Math.hypot(e.x - root.worldToScreenX(w.endX), e.y - root.worldToScreenY(w.endY))
                     if (d1 <= 12) {
                         const err = root.editor.beginWallEndpointDrag(String(w.id), false)
-                        if (err)
+                        if (err) {
                             root.statusReported(err, true)
+                            root.cue(SoundManager.Error)
+                        }
                         return
                     }
                     if (d2 <= 12) {
                         const err = root.editor.beginWallEndpointDrag(String(w.id), true)
-                        if (err)
+                        if (err) {
                             root.statusReported(err, true)
+                            root.cue(SoundManager.Error)
+                        }
                         return
                     }
                 }
@@ -456,8 +472,10 @@ Item {
             root.editor.selectedId = hitId
             if (hitId !== "") {
                 const err = root.editor.beginItemDrag(hitId, wx, wy)
-                if (err)
+                if (err) {
                     root.statusReported(err, true)
+                    root.cue(SoundManager.Error)
+                }
             }
             canvas.requestPaint()
         }
@@ -518,10 +536,13 @@ Item {
                 return
             if (root.pendingOperation === "room") {
                 const err = root.editor.commitRoomDraft()
-                if (err)
+                if (err) {
                     root.statusReported(err, true)
-                else
+                    root.cue(SoundManager.Error)
+                } else {
                     root.statusReported("已创建房间并自动合并共享墙", false)
+                    root.cue(SoundManager.EditorPlace)
+                }
                 canvas.requestPaint()
                 return
             }
@@ -529,8 +550,12 @@ Item {
                     || root.pendingOperation === "endpoint"
                     || root.pendingOperation === "opening") {
                 const err = root.editor.commitItemDrag()
-                if (err)
+                if (err) {
                     root.statusReported(err, true)
+                    root.cue(SoundManager.Error)
+                } else {
+                    root.cue(SoundManager.EditorPlace)
+                }
                 canvas.requestPaint()
             }
         }

@@ -102,7 +102,11 @@ ScrollView {
                 variant: "ghost"
                 iconPath: Icons.close
                 tooltipText: "清空搜索"
-                onClicked: searchField.text = ""
+                onClicked: {
+                    searchField.text = ""
+                    if (page.soundManager)
+                        page.soundManager.play(SoundManager.Click)
+                }
             }
         }
 
@@ -150,7 +154,11 @@ ScrollView {
                     text: "看全屋"
                     textColor: Theme.accentCool
                     tooltipText: "取消房间筛选并显示全屋设备"
-                    onClicked: page.clearRoomFilter()
+                    onClicked: {
+                        page.clearRoomFilter()
+                        if (page.soundManager)
+                            page.soundManager.play(SoundManager.Click)
+                    }
                 }
             }
         }
@@ -200,6 +208,8 @@ ScrollView {
                     onClicked: {
                         searchField.text = ""
                         page.clearRoomFilter()
+                        if (page.soundManager)
+                            page.soundManager.play(SoundManager.Click)
                     }
                 }
             }
