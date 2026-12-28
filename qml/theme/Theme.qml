@@ -159,8 +159,11 @@ QtObject {
 
     // Material-style motion.  The Windows "Animation effects" preference
     // shortens every transition to a quick fade rather than removing feedback.
+    // systemAnimationsEnabled is injected on the root context by StartupFlow.
+    // qmllint disable unqualified
     readonly property bool motionReduced: typeof systemAnimationsEnabled !== "undefined"
                                           ? !systemAnimationsEnabled : false
+    // qmllint enable unqualified
     readonly property var motionStateCurve: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]
     readonly property var motionStandardCurve: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]
     readonly property var motionEnterCurve: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]

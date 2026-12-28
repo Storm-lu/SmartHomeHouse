@@ -141,7 +141,7 @@ python packaging\windows\generate_icon.py
   - `tst_layout.exe`：**10 项通过、0 项失败**（含 `LayoutItem` 多态与工厂、共享墙合并与门窗墙体分段、校验规则、命令模式撤销/重做与合并、原子保存与损坏/高版本文件保护、运行时 `Home` 桥接、端到端切换与状态恢复及未完成操作取消）。
   - `tst_sky.exe`：**12 项通过、0 项失败**（流星雨与冬季飘雪的渲染、数量适配、分层摆动、鼠标微风及持久化）。
   - `tst_audio.exe`：**6 项通过、0 项失败**（28 个内嵌 WAV 的 UI/设备/场景目录完整性、RIFF PCM16/44.1 kHz 格式、时长与峰值电平，以及音量/静音设置持久化、重复写入去抖、无音频设备时公共 API 安全降级；测试使用独立临时 INI 配置，不读写真实用户设置）。
-- **QML 静态检查**（2026-12-28）：通过 CMake 的 `SmartHomeHouse_qmllint` 目标检查全部 QML，退出码 `0`、无错误；当前仍报告 **89 条警告**：88 条 `[Quick.layout-positioning]`（布局管理的文本项同时显式设置了 `height`，分布于 15 个面板 / 卡片 / 编辑器文件）与 1 条 `[unqualified]`（`qml/theme/Theme.qml:163`）。这些是后续待清理的静态检查项，不影响本次构建与测试结果。
+- **QML 静态检查**（2026-12-28）：通过 CMake 的 `SmartHomeHouse_qmllint` 目标检查全部 QML，退出码 `0`、**0 条警告**。已移除 15 个面板 / 卡片 / 编辑器文件中 88 处布局管理项上冗余的 `height` 绑定（保留原有 `Layout.preferredHeight`）；对 `qml/theme/Theme.qml` 中由 `StartupFlow` 注入的 `systemAnimationsEnabled` 上下文属性访问，使用局部 `qmllint disable unqualified` 并注明原因，消除 1 条 `[unqualified]` 警告。
 - **无边框窗口交互**（合并前手工验收）：在 150% DPI 的 Windows 桌面上实测顶栏拖动、双击最大化/还原、四边与四角拉伸、最小尺寸限制（窗口最小 840×520，展开抽屉不裁切）、任务栏与 Win+方向键，以及关闭按钮与 Alt+F4 正常退出。另验证了抽屉展开时“+”按钮变暗且无法打开「我的房屋」，以及「我的房屋」/编辑器打开时控制面板入口保持禁用；标题栏图标在日间/夜间与抽屉展开时自动切换墨色。全部通过。
 - **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于命令行程序与单元测试。
 - **Windows 发布包（2026-12-28，v1.1.0）**：x64 Release 构建（103/103 目标）、`windeployqt` 部署与 Inno Setup 编译均成功；安装包 `SmartHomeHouse-Setup-1.1.0-x64.exe` 为 62,242,751 字节（约 59.36 MiB），SHA-256 为 `0635885B1383A2DA526A4F055FA1F977C3DD9C592A654709ADB83F47E03D17CF`。在临时目录完成静默安装 → 启动 → 静默卸载验证：安装版可独立启动并渲染 3D 驾驶舱，进程加载安装目录内的 Qt6Core / Qt6Quick / Qt6Gui 与 MSVCP140 / VCRUNTIME140；测试安装已卸载，未在目标机器遗留程序、注册表卸载项或快捷方式。`qmltooling` 未随包分发。

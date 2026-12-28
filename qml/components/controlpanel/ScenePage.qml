@@ -200,7 +200,6 @@ ScrollView {
                                     font.pixelSize: Theme.fontSection
                                     lineHeight: Theme.lineSection
                                     lineHeightMode: Text.FixedHeight
-                                    height: 20
                                     Layout.preferredHeight: 20
                                     verticalAlignment: Text.AlignVCenter
                                     font.features: ({ "tnum": 1 })
@@ -215,7 +214,6 @@ ScrollView {
                                     font.pixelSize: Theme.fontCaption
                                     lineHeight: Theme.lineCaption
                                     lineHeightMode: Text.FixedHeight
-                                    height: 16
                                     Layout.preferredHeight: 16
                                     verticalAlignment: Text.AlignVCenter
                                     font.features: ({ "tnum": 1 })
@@ -286,7 +284,6 @@ ScrollView {
                             font.pixelSize: Theme.fontCaption
                             lineHeight: Theme.lineCaption
                             lineHeightMode: Text.FixedHeight
-                            height: 16
                             Layout.preferredHeight: 16
                             verticalAlignment: Text.AlignVCenter
                             font.features: ({ "tnum": 1 })
@@ -355,7 +352,6 @@ ScrollView {
                     font.pixelSize: Theme.fontSection
                     lineHeight: Theme.lineSection
                     lineHeightMode: Text.FixedHeight
-                    height: 20
                     Layout.preferredHeight: 20
                     verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
@@ -512,7 +508,6 @@ ScrollView {
                             font.pixelSize: Theme.fontBody
                             lineHeight: Theme.lineBody
                             lineHeightMode: Text.FixedHeight
-                            height: 17
                             Layout.preferredHeight: 17
                             verticalAlignment: Text.AlignVCenter
                             font.features: ({ "tnum": 1 })

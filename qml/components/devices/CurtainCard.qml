@@ -248,7 +248,6 @@ DeviceCardBase {
             font.pixelSize: Theme.fontCaption
             lineHeight: Theme.lineCaption
             lineHeightMode: Text.FixedHeight
-            height: 16
             Layout.preferredHeight: 16
             verticalAlignment: Text.AlignVCenter
             font.features: ({ "tnum": 1 })
