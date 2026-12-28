@@ -4,7 +4,7 @@
 
 ### Windows 安装版（推荐）
 
-1. 打开 [SmartHomeHouse v1.0.0 Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.0.0)，下载 `SmartHomeHouse-Setup-1.0.0-x64.exe`（Windows 10 / 11 x64，约 39.6 MiB）。
+1. 打开 [SmartHomeHouse v1.1.0 Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.1.0)，下载 `SmartHomeHouse-Setup-1.1.0-x64.exe`（Windows 10 / 11 x64，约 59.4 MiB）。
 2. 双击安装包并按向导完成安装。安装程序按当前用户安装（默认目录 `%LOCALAPPDATA%\Programs\SmartHomeHouse`），**无需管理员权限**；会自动创建“SmartHome 全屋智能驾驶舱”开始菜单快捷方式，桌面快捷方式可按需勾选。
 3. 从开始菜单或桌面启动 **SmartHome 全屋智能驾驶舱**。首次启动显示工业 CAD 风格的“蓝图 → 实景”启动画面；此后可随时在 **设置 → 存储与系统 → 重播启动动画** 中重播。
 
@@ -16,7 +16,7 @@
 
 ## 启动与重播
 
-启动时先出现居中的独立启动画面（约 720×450、无边框、圆角与阴影，主窗口尚不可见）：标题为 **SmartHomeHouse**，副标题为 **Copilot · v1.0.0**，右上角为 `DIGITAL TWIN`，底部显示加载状态与细进度条。画面先以 250 ms 淡入青色蓝图线稿，再用约 1.2 s 单次从左到右擦除为本应用实际 3D 场景的等轴户型图。
+启动时先出现居中的独立启动画面（约 720×450、无边框、圆角与阴影，主窗口尚不可见）：标题为 **SmartHomeHouse**，副标题为当前版本（**Copilot · v1.1.0**），右上角为 `DIGITAL TWIN`，底部显示加载状态与细进度条。画面先以 250 ms 淡入青色蓝图线稿，再用约 1.2 s 单次从左到右擦除为本应用实际 3D 场景的等轴户型图。
 
 底部状态依次反映真实启动阶段：`正在读取配置… → 正在注册设备类型… → 正在载入户型数据… → 正在初始化音频… → 正在构建三维场景… → 就绪`。主窗口绘制首帧后，启动画面约 320 ms 交叉淡入主窗口，再播放原有墙体升起和镜头推进。
 

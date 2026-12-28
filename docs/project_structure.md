@@ -98,9 +98,9 @@ SmartHomeHouse/
 - 内置字体在 `CMakeLists.txt` 的 `smarthome_fonts` 资源列表中显式维护；Material SVG 与 WAV 分别通过 `CONFIGURE_DEPENDS` 的 glob 自动纳入资源。新增或替换第三方素材时，同步更新对应的 README、`CREDITS.md` 与 OFL/Apache 许可文件。
 - 提交前可按 [README](../README.md#构建与运行) 重新配置并运行 `ctest`，确认清理没有影响构建。
 
-## 6. 发布与图标资源（1.0.0）
+## 6. 发布与图标资源（当前 1.1.0）
 
-1.0.0 发布版本增加了应用图标、EXE 版本信息与 Windows 安装包，相关文件均已纳入版本管理，**不会改变任何领域模型、控制器或界面业务逻辑**：
+1.0.0 发布版本开始引入应用图标、EXE 版本信息与 Windows 安装包，当前 1.1.0 沿用同一套发布链路并同步更新了版本号，相关文件均已纳入版本管理，**不会改变任何领域模型、控制器或界面业务逻辑**：
 
 | 路径 | 用途 |
 | --- | --- |
@@ -112,9 +112,9 @@ SmartHomeHouse/
 | `packaging/windows/ChineseSimplified.isl` | Inno Setup 简体中文消息翻译文件（来自 Inno Setup 官方翻译仓库的 Unofficial 语言文件） |
 
 - **图标集成**：`CMakeLists.txt` 在 WIN32 下启用 RC 语言并把 ICO 加入 Qt 资源；`app/AppBootstrap.cpp` 在创建窗口前调用 `QGuiApplication::setWindowIcon(QIcon(":/icons/app.ico"))`。不要尝试给 Qt Quick 的 `Window` 设置不存在的 `icon` 属性，否则运行时会报 `Cannot assign to non-existent property "icon"`。
-- **版本同步**：当前版本为 `1.0.0`。升级版本时需同步修改 `CMakeLists.txt` 的 `project(... VERSION ...)`、`resources/windows/SmartHomeHouse.rc` 的 `FILEVERSION` / `PRODUCTVERSION` / 字符串版本，以及 `SmartHomeHouse.iss` 的 `MyAppVersion`、`MyAppSetupName`、`VersionInfoVersion`、`VersionInfoProductVersion`。CMake 会把版本作为 `SMART_HOME_VERSION` 编译宏注入，并在运行时通过 `QCoreApplication::applicationVersion()` 暴露给 QML。
+- **版本同步**：当前版本为 `1.1.0`。升级版本时需同步修改 `CMakeLists.txt` 的 `project(... VERSION ...)`、`resources/windows/SmartHomeHouse.rc` 的 `FILEVERSION` / `PRODUCTVERSION` / 字符串版本，以及 `SmartHomeHouse.iss` 的 `MyAppVersion`、`MyAppSetupName`、`VersionInfoVersion`、`VersionInfoProductVersion`。CMake 会把版本作为 `SMART_HOME_VERSION` 编译宏注入，并在运行时通过 `QCoreApplication::applicationVersion()` 暴露给 QML。
 - **安装包内容**：`windeployqt --release` 部署 Qt 运行库、QML 模块与必要插件；随后复制 `Microsoft.VC145.CRT` 目录下的 10 个 MSVC C++ 运行时 DLL 到安装目录（应用本地部署），并移除仅用于调试的 `qmltooling/`。目标电脑不需要单独安装 Qt 或 VC 可再发行包。
-- **输出与发布**：`out/package/SmartHomeHouse/` 是部署暂存目录，`out/package/SmartHomeHouse-Setup-1.0.0-x64.exe` 是最终安装包；二者都被 `.gitignore` 忽略，不提交二进制产物，而是作为 GitHub Release 的资产上传。完整打包命令、校验值和发布地址见 [README](../README.md#windows-发布包制作)。
+- **输出与发布**：`out/package/SmartHomeHouse/` 是部署暂存目录，`out/package/SmartHomeHouse-Setup-1.1.0-x64.exe` 是最终安装包；二者都被 `.gitignore` 忽略，不提交二进制产物，而是作为 GitHub Release 的资产上传。完整打包命令、校验值和发布地址见 [README](../README.md#windows-发布包制作)。
 
 ## 7. 界面资产与主题资源（Material 3 更新）
 

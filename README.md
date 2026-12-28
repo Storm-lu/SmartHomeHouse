@@ -8,19 +8,17 @@
 
 ## 下载与安装（Windows x64）
 
-在 [GitHub Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.0.0) 下载 [SmartHomeHouse-Setup-1.0.0-x64.exe](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.0.0/SmartHomeHouse-Setup-1.0.0-x64.exe)（约 39.6 MiB）。
-
-> 说明：GitHub Release 的 v1.0.0 安装包构建于 2026-12-25，早于本次合并的字体、Material 3 控件/动效与真实录音音效更新。如需体验最新 `main`，请按[构建与运行](#构建与运行)从源码构建；重新发布安装包时需同时更新包体描述与下方校验值。
+在 [GitHub Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.1.0) 下载 [SmartHomeHouse-Setup-1.1.0-x64.exe](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.0/SmartHomeHouse-Setup-1.1.0-x64.exe)（约 59.4 MiB）。该版本包含 `main` 上的内置字体、Material 3 控件与动效、真实录音音效以及自定义户型编辑器等完整功能。
 
 - 支持 Windows 10 / 11 x64；安装包已内置 Qt 与 MSVC C++ 运行库，**目标电脑无需安装 Qt、Visual Studio 或 VC 可再发行组件**。
 - 按当前用户安装（默认 `%LOCALAPPDATA%\Programs\SmartHomeHouse`），无需管理员权限；自动创建开始菜单快捷方式，桌面快捷方式可选。
 - 安装向导与程序窗口使用统一的 SmartHomeHouse 图标。可在 **Windows 设置 → 应用 → 已安装的应用 → SmartHome 全屋智能驾驶舱 → 卸载** 中移除。
 
-校验下载的安装包（校验文件：[SHA256SUMS.txt](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.0.0/SHA256SUMS.txt)）：
+校验下载的安装包（校验文件：[SHA256SUMS.txt](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.0/SHA256SUMS.txt)）：
 
 ```powershell
-Get-FileHash .\SmartHomeHouse-Setup-1.0.0-x64.exe -Algorithm SHA256
-# 1F407A45CAB84996D9E2F65B86D43E8CBD7022A2F3B1BD39179125928EA4651E
+Get-FileHash .\SmartHomeHouse-Setup-1.1.0-x64.exe -Algorithm SHA256
+# 0635885B1383A2DA526A4F055FA1F977C3DD9C592A654709ADB83F47E03D17CF
 ```
 
 ## 项目结构
@@ -63,7 +61,7 @@ SmartHomeHouse/
 - **2D/3D 双向深度联动**：点击 3D/2D 中任意房间或设备指示模型，自动聚焦视角、打开抽屉并展开对应设备卡；在卡片点击“定位房间”可反向聚焦。
 - **夜间流星雨**：仅在主视图夜间模式下显示，位于 3D 房屋与 2D 平面图之后（不会遮住房屋、抽屉、弹窗，日间与编辑器内不出现）。约每 2–6 秒划过一颗带渐隐拖尾的暖色流星，偶发三颗连发；切换昼夜时 600 ms 淡入淡出。可在 **设置 → 存储与系统 → 天空效果 → 夜间流星雨** 关闭，默认开启并自动保存。
 - **冬季飘雪**：3D 立体与 2D 平面视图上方均可飘落柔和雪花，位于抽屉、工具条与弹窗之下，编辑房屋时暂停。雪花数量按窗口面积约每 `1920×1080` 200 片适配（上限 300 片），分远、中、近三层在大小、亮度与下落速度上区分，自然缓摆并在顶部重生；鼠标靠近时带起局部微风，停止或移出窗口后约 1 秒恢复。可在 **设置 → 存储与系统 → 天空效果 → 冬季飘雪** 关闭；12 月至次年 2 月默认开启，其他月份默认关闭，选择自动保存并在重启后保持。
-- **工业 CAD 风格启动画面**：启动时先显示独立的 720×450 无边框圆角 Splash 窗口（主窗口尚未可见）。居中显示 `SmartHomeHouse`、`Copilot · v1.0.0`、版本/Qt 版权页脚、状态与细进度条；250 ms 淡入后，约 1.2 s 单次从左向右把青色蓝图线稿擦除为从实际 3D 场景一次抓取的等轴户型图。进度与六个状态跟随真实启动阶段（读取配置 → 注册设备类型 → 载入户型 → 初始化音频 → 构建三维场景 → 就绪），主窗口完成首帧绘制后约 320 ms 交叉淡入并播放墙体升起与镜头推进。点击画面或按任意键可跳过剩余等待（不会跳过仍在进行的加载）；可在 **设置 → 存储与系统 → 重播启动动画** 重播。
+- **工业 CAD 风格启动画面**：启动时先显示独立的 720×450 无边框圆角 Splash 窗口（主窗口尚未可见）。居中显示 `SmartHomeHouse`、`Copilot · v1.1.0`、版本/Qt 版权页脚、状态与细进度条；250 ms 淡入后，约 1.2 s 单次从左向右把青色蓝图线稿擦除为从实际 3D 场景一次抓取的等轴户型图。进度与六个状态跟随真实启动阶段（读取配置 → 注册设备类型 → 载入户型 → 初始化音频 → 构建三维场景 → 就绪），主窗口完成首帧绘制后约 320 ms 交叉淡入并播放墙体升起与镜头推进。点击画面或按任意键可跳过剩余等待（不会跳过仍在进行的加载）；可在 **设置 → 存储与系统 → 重播启动动画** 重播。
 - **统一的玻璃质感浮层**：`qml/theme/GlassSurface.qml` 提供一套共享的毛玻璃材质（16 px 圆角、深色半透明渐变底、1 px 浅色描边与顶部高光、柔和投影、背景模糊）。右侧控制面板、悬浮的“+ / 控制面板”按钮、左上工具条、底部房间栏、编辑器工具条与属性检查器、对话框及撤销提示条均复用该组件。每个浮层只截取自身屏幕矩形后的场景层、降采样到 1/4 线性分辨率再交给 `MultiEffect` 模糊，因此日间亮色场景下仍能保持足够对比度，也不会按面板数量对全分辨率整个场景重复采样；没有场景背景时则平稳回退为纯深色玻璃底。
 - **无边框窗口与原生窗口交互**：通过 Qt 6.9+ 的 `ExpandedClientAreaHint` 实现自绘标题栏，同时保留 Windows 窗口阴影与 Snap 行为。右上角的最小化 / 最大化·还原 / 关闭按钮由 `qml/components/window/` 自绘：采用内置的 Material Symbols Rounded 矢量图标（按钮 28×22 px、字形约 10×10 px，悬停底色与可点击区域随字形收拢，无独立玻璃底），颜色随背景明暗切换，带中文提示与关闭按钮的红色悬停态；抽屉展开时仍位于最上层并可点击。顶部约 36 px 空白条可拖动窗口、双击最大化或还原，拖动已最大化的窗口会先还原并跟随鼠标；四边与四角可拉伸窗口，最小尺寸 840×520，最大化时不会遮住任务栏。仍恢复 `WS_MINIMIZEBOX` / `WS_MAXIMIZEBOX`，因此任务栏最小化/还原、Win+方向键与 Alt+F4 等系统行为可用；自绘关闭按钮同样调用 `window.close()`，保留编辑器的未保存确认与配置保存流程。控制面板展开时“+”按钮变暗禁用，打开「我的房屋」或进入编辑器时控制面板入口变暗禁用，避免两个浮层互相遮挡，关闭当前浮层后自动恢复。
 
@@ -114,7 +112,7 @@ $iscc = "C:\Users\inter\AppData\Local\SmartHomeHouse-tools\InnoSetup\ISCC.exe"
 & $iscc "packaging\windows\SmartHomeHouse.iss"
 ```
 
-安装包输出为 `out/package/SmartHomeHouse-Setup-1.0.0-x64.exe`（约 39.6 MiB），它是按当前用户安装的 Inno Setup 单文件安装程序，内含 Qt 模块、QML 模块、`platforms` / `imageformats` / `iconengines` / `multimedia` 等运行组件、MSVC 运行库及可选的桌面快捷方式；`qmltooling` 调试插件不随发布包分发。
+安装包输出为 `out/package/SmartHomeHouse-Setup-1.1.0-x64.exe`（约 59.4 MiB），它是按当前用户安装的 Inno Setup 单文件安装程序，内含 Qt 模块、QML 模块、`platforms` / `imageformats` / `iconengines` / `multimedia` 等运行组件、MSVC 运行库及可选的桌面快捷方式；`qmltooling` 调试插件不随发布包分发。
 
 应用图标由 [generate_icon.py](packaging/windows/generate_icon.py) 用 Pillow 程序化生成，源码结果保存在 `resources/icons/`。需要重新绘制时执行：
 
@@ -146,4 +144,4 @@ python packaging\windows\generate_icon.py
 - **QML 静态检查**（2026-12-28）：通过 CMake 的 `SmartHomeHouse_qmllint` 目标检查全部 QML，退出码 `0`、无错误；当前仍报告 **89 条警告**：88 条 `[Quick.layout-positioning]`（布局管理的文本项同时显式设置了 `height`，分布于 15 个面板 / 卡片 / 编辑器文件）与 1 条 `[unqualified]`（`qml/theme/Theme.qml:163`）。这些是后续待清理的静态检查项，不影响本次构建与测试结果。
 - **无边框窗口交互**（合并前手工验收）：在 150% DPI 的 Windows 桌面上实测顶栏拖动、双击最大化/还原、四边与四角拉伸、最小尺寸限制（窗口最小 840×520，展开抽屉不裁切）、任务栏与 Win+方向键，以及关闭按钮与 Alt+F4 正常退出。另验证了抽屉展开时“+”按钮变暗且无法打开「我的房屋」，以及「我的房屋」/编辑器打开时控制面板入口保持禁用；标题栏图标在日间/夜间与抽屉展开时自动切换墨色。全部通过。
 - **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于命令行程序与单元测试。
-- **Windows 发布包（2026-12-25，v1.0.0）**：x64 Release 构建、`windeployqt` 部署与 Inno Setup 编译均成功；在临时目录完成静默安装 → 启动 → 静默卸载验证。安装版可独立启动并正常渲染 3D 驾驶舱，标题栏显示新图标，进程加载安装目录内的 MSVC 与 Qt 运行库；测试安装已卸载，未在目标机器遗留程序或快捷方式。该安装包早于 2026-12-27/28 合并的视觉、动效与真实录音音效更新，重新发布时需重新打包并更新安装包大小与 SHA-256 校验值。
+- **Windows 发布包（2026-12-28，v1.1.0）**：x64 Release 构建（103/103 目标）、`windeployqt` 部署与 Inno Setup 编译均成功；安装包 `SmartHomeHouse-Setup-1.1.0-x64.exe` 为 62,242,751 字节（约 59.36 MiB），SHA-256 为 `0635885B1383A2DA526A4F055FA1F977C3DD9C592A654709ADB83F47E03D17CF`。在临时目录完成静默安装 → 启动 → 静默卸载验证：安装版可独立启动并渲染 3D 驾驶舱，进程加载安装目录内的 Qt6Core / Qt6Quick / Qt6Gui 与 MSVCP140 / VCRUNTIME140；测试安装已卸载，未在目标机器遗留程序、注册表卸载项或快捷方式。`qmltooling` 未随包分发。
