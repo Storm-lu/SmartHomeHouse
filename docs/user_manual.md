@@ -1,5 +1,7 @@
 # 用户手册
 
+> 相关文档：[README](../README.md) · [项目结构说明](project_structure.md) · [架构说明](architecture.md) · [API 说明](api.md)。本手册面向使用与配置，开发者可从项目结构说明开始阅读。
+
 ## 安装与启动
 
 ### Windows 安装版（推荐）

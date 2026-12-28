@@ -69,12 +69,12 @@ SmartHomeHouse/
 │       └── commands/                 # LayoutCommand（命令基类）与 CommandHistory（撤销/重做）
 ├── infrastructure/
 │   └── persistence/
-│       ├── ConfigStorage.{h,cpp}     # INI 配置：音量、天空效果等
+│       ├── ConfigStorage.{h,cpp}     # 传统全屋 JSON 配置（Home + Scene，兼容 smarthome.txt）
 │       └── HouseStorage.{h,cpp}      # 用户房屋 JSON、原子写盘与草稿存储
 ├── qml/                              # Qt Quick 表现层
 │   ├── Main.qml                      # 主窗口：3D/2D 视图、抽屉、弹窗与编辑器入口
 │   ├── Splash.qml                    # 启动画面（蓝图 → 实景交接）
-│   ├── house.js                      # 2D/3D 共用的房间、门窗与布局辅助逻辑
+│   ├── house.js                      # 默认 2D/3D 示范户型的房间、墙体、门窗与家具几何数据（由 Main.qml 引用）
 │   ├── theme/
 │   │   ├── Theme.qml                 # 角色色、字体、字号、动效与状态层令牌
 │   │   ├── Icons.qml                 # 图标名称映射与填充/描边切换
@@ -83,7 +83,7 @@ SmartHomeHouse/
 │   └── components/
 │       ├── common/                   # CockpitButton / Switch / Field / Combo / Slider
 │       ├── window/                   # 自绘标题栏、窗口按钮、拖动区
-│       ├── controlpanel/             # 440 px 抽屉及设备/房间/场景/日志/存储/设置分页
+│       ├── controlpanel/             # 440 px 抽屉、4 个底部页签（设备/场景/日志/设置）及其子页组件
 │       ├── devices/                  # DeviceCardBase、DeviceCardFactory 与 5 类设备卡
 │       ├── house/                    # MyHousesDialog（我的房屋）
 │       ├── editor/                   # 2D 平面图编辑器：画布、工具面板、属性检查器
@@ -96,7 +96,12 @@ SmartHomeHouse/
 │   └── windows/SmartHomeHouse.rc     # EXE 图标与 Windows 版本信息
 ├── packaging/windows/                # SmartHomeHouse.iss、ChineseSimplified.isl、generate_icon.py
 ├── tests/                            # Qt Test：tst_smarthome / tst_layout / tst_sky / tst_audio
-├── docs/                             # user_manual / architecture / api / project_structure / oop_report_section
+├── docs/                             # 工作文档
+│   ├── user_manual.md                # 用户手册：安装启动、窗口操作、自定义户型、控制面板与音效
+│   ├── project_structure.md          # 目录职责、依赖边界、数据流与维护约定
+│   ├── architecture.md               # 分层实现、QML 模块树与关键设计决策
+│   ├── api.md                        # 启动上下文、控制器、音效与天空效果接口
+│   └── oop_report_section.md         # 面向对象设计、类图与课程报告参考
 ├── CMakeLists.txt                    # 唯一构建入口：版本号、smarthome_core、应用、资源与测试目标
 ├── CMakePresets.json                 # x64 Debug / Release 预设
 ├── README.md
@@ -107,7 +112,7 @@ SmartHomeHouse/
 
 | 层 | 目录 | 职责 | 依赖 |
 | --- | --- | --- | --- |
-| 领域模型、持久化与控制器 | `core/`、`infrastructure/persistence/`、`controllers/` | 设备/房间/场景/布局规则、JSON 与 INI 存储、QML 控制器 | 一起编译为静态库 `smarthome_core`，仅链接 `Qt6::Core`，不引入 GUI、Quick 或音频依赖 |
+| 领域模型、持久化与控制器 | `core/`、`infrastructure/persistence/`、`controllers/` | 设备/房间/场景/布局规则、全屋与自定义房屋的 JSON 持久化、QML 控制器 | 一起编译为静态库 `smarthome_core`，仅链接 `Qt6::Core`，不引入 GUI、Quick 或音频依赖 |
 | 应用装配 | `app/` | 创建并持有控制器与系统服务、加载 QML、处理启动交接、音效与天空效果 | `smarthome_core`、`Qt6::Quick`、`Qt6::Quick3D`、`Qt6::QuickControls2`、`Qt6::Multimedia` |
 | 表现层 | `qml/` | 页面、组件、主题与 2D/3D 渲染；通过上下文属性、属性绑定、信号和 `Q_INVOKABLE` 调用 C++ | Qt Quick / Quick 3D / Quick Controls，不直接包含 C++ 头文件 |
 | 资产与发布 | `resources/`、`packaging/windows/` | 图标、字体、音效、启动图、EXE 版本信息与 Windows 安装包脚本 | 由 Qt 资源系统、`.rc` 与 Inno Setup 使用 |
@@ -133,9 +138,9 @@ qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普�
 | 主题、控件样式、动效、音效与天气效果 | [qml/theme/Theme.qml](qml/theme/Theme.qml) → [qml/components/common/](qml/components/common/) → [app/audio/SoundManager.cpp](app/audio/SoundManager.cpp) / [app/sky/](app/sky/) → [resources/](resources/) |
 | 单元测试与 Windows 发布流程 | [tests/](tests/) → [CMakeLists.txt](CMakeLists.txt) → [packaging/windows/](packaging/windows/) |
 
-`out/build/` 存放 CMake 构建结果，`out/package/` 存放 `windeployqt` 部署目录与安装包输出；它们和 `.vs/`、`.qtcreator/` 等本机 IDE 缓存均不属于源码。
+`out/build/` 存放 CMake 预设的构建结果，`out/package/` 存放 `windeployqt` 部署目录与安装包输出；`build/` 是 Qt Creator 的本地构建目录。以上目录和 `.dsh-build/`、`.vs/`、`.qtcreator/` 等本机缓存均不属于源码，已写入 `.gitignore`，不纳入版本管理。
 
-目录职责、依赖方向与本次清理记录见 [项目结构说明](docs/project_structure.md)。
+目录职责、依赖边界、数据流与维护约定见 [项目结构说明](docs/project_structure.md)。
 
 ## 主要功能
 

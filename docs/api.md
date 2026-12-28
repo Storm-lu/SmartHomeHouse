@@ -36,11 +36,15 @@
 
 ### 操作接口
 
-所有操作均返回 `QString`：空字符串表示成功，非空为中文错误原因。
+除查询房间是否亮灯的 `roomLit(name)` 返回 `bool` 外，其余 `Q_INVOKABLE` 操作均返回 `QString`：空字符串表示成功，非空为中文错误原因。
 
 - **房间与设备**：`addRoom(name)`、`removeRoom(name)`、`addDevice(roomName, type, id, name)`、`removeDevice(id)`、`setPower(id, powered)`、`setValue(id, key, value)`、`setRoomPower(name, powered)`、`setAllPower(powered)`、`toggleRoomLight(name)`、`roomLit(name)`、`describe(id)`、`describeRoom(name)`、`describeHome()`。
 - **场景与统计**：`addScene(name)`、`setSceneEnabled(name, enabled)`、`addAction(sceneName, deviceId, key, value)`、`runScene(name)`、`statistics()`。
 - **原有配置持久化**：`save(path)`、`load(path)`（保留旧 `SmartHomeHouse` JSON 格式 100% 兼容）。
+
+信号：`stateChanged()`（设备、房间、场景、统计变化）、`logsChanged()`、`activeHouseChanged()`。
+
+房屋切换由 `HouseLibraryController` 统一驱动；`activateDefaultHouse()`、`activateCustomHouse(...)` 等非 `Q_INVOKABLE` 的 C++ 接口供控制器内部调用，不直接从 QML 调用。
 
 ---
 
@@ -66,7 +70,13 @@
 | `deleteHouse(id)` | 删除自定义房屋及其草稿（若当前正在使用则自动切回默认房屋）。 |
 | `importHouse(pathOrUrl)` / `exportHouse(id, destPathOrUrl)` | 导入（ID 冲突时自动重生成）/ 导出 `.json`。 |
 | `selectHouse(id)` | 校验并切换全屋至指定房屋；切回 `"default"` 时无损还原默认房屋状态。 |
+| `validateHouseForUse(id)` | 校验房屋是否满足启用条件；空字符串表示可用，否则返回一条中文错误原因。 |
+| `validationIssuesForHouse(id)` | 返回用于「我的房屋」列表展示的校验问题列表；文件读取失败时返回一条 `severity = "error"`、`itemType = "file"` 的错误项。 |
+| `lastCreatedHouseId()` | 最近一次新建/复制/导入所得房屋的 ID（创建失败时不会更新）。 |
+| `reloadIfActive(id)` | 通知列表刷新（`housesChanged`）；若 `id` 是当前活动的自定义房屋，则重新载入该房屋。 |
 | `persistActiveCustomState()` | 将当前自定义房屋的实时设备状态与场景写回本地 JSON。 |
+
+信号：`housesChanged()`、`activeHouseChanged()`、`activeLayoutChanged()`。`setStorageDirectory(dir)` 仅用于测试隔离，不属于 QML 接口。
 
 ---
 
@@ -74,17 +84,44 @@
 
 ### 属性
 
-- 会话状态：`active`、`houseId`、`houseName`、`dirty`、`hasDraftRecovery`。
-- 撤销/重做：`canUndo`、`canRedo`、`undoDescription`、`redoDescription`。
-- 工具与选中：`activeTool`（`select`/`room`/`wall`/`door`/`window`/`device`）、`pendingRoomType`、`pendingDeviceType`、`selectedId`、`selectedItem`。
-- 实时数据：`layout`（含 `wallSegments` 3D 自动分段）、`validationIssues`、`roomTypeOptions`、`deviceTypeOptions`。
+| 属性 | 类型 | 通知 | 说明 |
+| --- | --- | --- | --- |
+| `active` | `bool` | `activeChanged` | 编辑器会话是否打开。 |
+| `houseId` / `houseName` | `QString` | `documentChanged` | 当前编辑的房屋 ID 与名称。 |
+| `dirty` | `bool` | `stateChanged` | 相对上次保存/恢复点是否有未保存修改。 |
+| `canUndo` / `canRedo` | `bool` | `stateChanged` | 是否可撤销 / 重做。 |
+| `undoDescription` / `redoDescription` | `QString` | `stateChanged` | 下一次撤销 / 重做操作的描述。 |
+| `activeTool` | `QString` | `toolChanged` | 当前工具：`select`、`room`、`wall`、`door`、`window`、`device`；可由 QML 写入。 |
+| `pendingRoomType` / `pendingDeviceType` | `QString` | `toolChanged` | 当前待放置的房间 / 设备类型；可由 QML 写入。 |
+| `selectedId` / `selectedItem` | `QString` / `QVariantMap` | `selectionChanged` | 当前选中元素 ID / 属性快照；`selectedId` 可由 QML 写入。 |
+| `layout` | `QVariantMap` | `documentChanged` | 实时布局快照，含 3D 自动分段 `wallSegments`。 |
+| `validationIssues` | `QVariantList` | `documentChanged` | 实时校验问题列表，每项含严重度、元素信息与中文提示。 |
+| `hasDraftRecovery` | `bool` | `draftChanged` | 是否存在可恢复的自动保存草稿。 |
+| `roomTypeOptions` / `deviceTypeOptions` | `QVariantList` | 常量 | 可选房间类型 / 设备类型及显示名称。 |
+| `pendingOperation` | `QString` | `pendingChanged` | 未提交预览的类型：空串、`room`、`wall`、`move`、`endpoint` 或 `opening`。 |
+| `pendingGeometry` | `QVariantMap` | `pendingChanged` | 当前未提交草稿/拖拽预览的几何快照，供 2D 画布叠加绘制。 |
 
 ### 主要方法
 
 - **生命周期**：`openHouse(id)`、`openNewHouse(name)`、`closeEditor()`、`restoreDraft()`、`discardDraft()`、`save()`、`renameHouse(newName)`。
 - **绘制与编辑（全部经 `CommandHistory` 支持撤销/重做）**：`addRoomRect(x, y, w, d, name, type)`、`addWallSegment(x1, y1, x2, y2)`、`addOpeningAt(kind, x, y)`、`addDeviceAt(deviceType, x, y)`、`moveItemTo(id, x, y, merge)`、`moveWallEndpoint(wallId, isEnd, x, y, merge)`、`slideOpeningTo(openingId, x, y, merge)`、`nudgeSelected(dx, dy)`、`updateProperty(id, key, value)`、`duplicateSelected()`、`deleteSelected()`、`deleteItem(id)`。
-- **历史与辅助**：`undo()`、`redo()`、`snapPoint(x, y, radius)`、`previewOpeningAt(...)`、`previewDeviceAt(...)`、`hitTest(x, y)`、`canActivateCurrentHouse()`。
-- **信号**：`statusMessage(message, isError)`、`activeChanged()`、`documentChanged()`、`stateChanged()`、`toolChanged()`、`selectionChanged()`、`draftChanged()`。
+- **未提交草稿与拖拽预览**：先调用 `begin*`/`update*` 更新预览，再调用 `commit*` 提交为命令；预览期间不改写撤销栈，`pendingGeometry` 与 `pendingChanged` 随预览同步更新。
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `beginRoomDraft(x, y)` / `updateRoomDraft(x, y)` | `bool` | 开始 / 更新矩形房间草稿；`update` 仅在房间草稿进行中返回 `true`。 |
+| `commitRoomDraft()` | `QString` | 提交矩形房间草稿；无房间草稿时返回空串（不执行操作），否则返回添加房间的错误结果。 |
+| `beginWallDraft(x, y)` / `updateWallDraft(x, y, freeAngle = false)` | `bool` | 开始 / 更新墙段草稿；`freeAngle` 为 `false` 时约束为水平或垂直。 |
+| `commitWallDraft()` | `QString` | 提交当前墙段草稿；成功后以吸附后的终点作为下一段起点，支持链式画墙。 |
+| `beginItemDrag(id, x, y)` / `beginWallEndpointDrag(wallId, isEnd)` | `QString` | 捕获元素或墙端点的拖动前快照；空串成功，非空为错误原因。 |
+| `updateItemDrag(x, y)` | `QString` | 移动草稿中的元素、门窗或墙端点并校验；无效位置返回错误说明。 |
+| `commitItemDrag()` | `QString` | 将有效预览提交为移动/调整墙体的可撤销命令；未移动或拖动后还原时不产生历史记录。 |
+| `cancelPendingOperation()` | `bool` | 放弃当前未提交预览并恢复原元素，不影响已提交编辑；若没有预览但当前不是选择工具，则退出到 `select`。有处理时返回 `true`。 |
+
+- **历史与辅助**：`undo()` / `redo()` 返回 `bool`；`snapPoint(x, y, radius = 0.25)`、`previewOpeningAt(kind, x, y, ignoreId = "")`、`previewDeviceAt(deviceType, x, y)` 返回 `QVariantMap`；`hitTest(x, y)` 返回命中的元素 ID（无命中为空串）；`canActivateCurrentHouse()` 返回 `bool`。
+- **信号**：`statusMessage(message, isError)`、`activeChanged()`、`documentChanged()`、`stateChanged()`、`toolChanged()`、`selectionChanged()`、`draftChanged()`、`pendingChanged()`。
+
+`setStorageDirectory(dir)` 仅用于测试隔离；`cancelPendingOperation()` 在无未完成操作且已处于 `select` 时返回 `false`。
 
 ---
 

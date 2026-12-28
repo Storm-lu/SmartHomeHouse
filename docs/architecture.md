@@ -1,6 +1,6 @@
 # 架构说明
 
-完整的目录树、依赖方向与构建产物说明见 [项目结构说明](project_structure.md)。
+相关文档：[项目结构说明](project_structure.md) · [API 说明](api.md) · [用户手册](user_manual.md) · [OOP 设计说明](oop_report_section.md)。完整的目录树、依赖方向与构建产物说明见项目结构说明。
 
 ## 目录分工
 
@@ -25,7 +25,7 @@
     - `LayoutValidator.*`：启用前完整校验与编辑时实时放置校验。
     - `commands/LayoutCommand.*` 与 `commands/CommandHistory.*`：经典命令模式实现撤销/重做栈、相邻拖拽合并与脏状态跟踪。
 - `infrastructure/persistence/`：
-  - `ConfigStorage.*`：原有默认配置/单文件 JSON 读写与校验（100% 兼容旧格式）。
+  - `ConfigStorage.*`：传统全屋配置的单文件 JSON 读写与校验（`Home` + `Scene`，100% 兼容旧 `smarthome.txt` 格式）；它不是 INI 配置。音量、静音与天空偏好由应用层的 `QSettings` 分别保存。
   - `HouseStorage.*`：自定义房屋原子存储（`QSaveFile` 写盘至 `AppDataLocation/houses/*.json`）、`.drafts/` 自动恢复草稿、导入/导出、损坏与高版本文件中文报错保护，以及内置 `default` 只读防护。
 - `controllers/`：QML 与领域层之间的外观层（同样仅链接 `Qt6::Core`）。
   - `SmartHomeController.*`：主控制面板外观层，支持内置默认房屋与自定义房屋双槽无损切换。
@@ -44,12 +44,19 @@
 qml/
 ├── Main.qml                                  # 默认 3D/2D 视图 + 自定义房屋条件切换 + 窗口未保存拦截
 ├── Splash.qml                                # 独立无边框 Splash：淡入、蓝图→实景擦除、状态与进度、点击/按键跳过
-├── house.js                                  # 内置默认示范户型几何数据（只读，保持原样）
+├── house.js                                  # 内置默认示范户型几何数据（2D/3D 共用，只读，保持原样）
 ├── theme/                                    # Theme（角色色、状态层、字体/动效令牌）、单例 Icons、矢量 SvgIcon 与 GlassSurface
 └── components/
     ├── common/                               # 驾驶舱通用控件（Material 3 状态、≥40×40 热区、统一焦点环与 Tooltip）
     ├── devices/                              # DeviceCardBase + DeviceCardFactory + 5 类专属设备卡
-    ├── controlpanel/                         # 440 px 右侧抽屉（左缘附随 `+` 自定义房屋按钮）与 4 个分页
+    ├── controlpanel/                         # 440 px 右侧抽屉（左缘附随 `+` 自定义房屋按钮）
+    │   ├── ControlPanel.qml                  # 抽屉外壳、页签栏与 4 个底部页签（设备/场景/日志/设置）
+    │   ├── DevicePage.qml                    # 设备分页：摘要、场景快捷、房间芯片、搜索与设备卡片
+    │   ├── ScenePage.qml                     # 场景分页：启停、执行、动作明细与新增动作
+    │   ├── LogPage.qml                       # 日志分页：统计、房间柱状对比与筛选
+    │   ├── SettingsPage.qml                  # 设置分页：空间管理、存储与系统等分区
+    │   ├── RoomPage.qml                      # 设置 → 空间管理子页（不是独立底部页签）
+    │   └── StoragePage.qml                   # 设置 → 存储与系统子页（不是独立底部页签）
     ├── house/
     │   └── MyHousesDialog.qml                # 「我的房屋」管理弹窗
     ├── editor/

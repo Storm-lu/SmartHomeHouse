@@ -2,14 +2,17 @@
 
 本节总结项目在“**自定义房屋布局编辑器与 2D→3D 数字孪生联动**”模块中运用的面向对象设计原则与设计模式，可直接作为课程设计报告的架构设计章节使用。
 
+> 相关文档：[README](../README.md) · [项目结构说明](project_structure.md) · [架构说明](architecture.md) · [API 说明](api.md) · [用户手册](user_manual.md)
+
 ## 1. 严格的分层架构与依赖倒置
 
 项目静态核心库 `smarthome_core` **仅链接 `Qt6::Core`**，完全不依赖 `Qt6::Gui`、`Qt6::Widgets`、`Qt6::Quick` 或 `Qt6::Multimedia`。因此布局模型不使用 `QColor`、`QVector3D`、`QPolygonF` 或 `QUndoStack`：
+
 - 颜色使用 `#RRGGBB` 字符串并配合正则校验；
 - 空间坐标使用纯 `double` 值对象 `LayoutPoint` / `LayoutRect`；
 - 撤销/重做通过自定义命令模式（`LayoutCommand` + `CommandHistory`）实现。
 
-这一约束确保业务规则、几何计算与持久化既能驱动 Qt Quick 3D 图形界面，也可在无 GUI 环境下独立执行单元测试（`tst_smarthome`、`tst_layout`）或接入命令行工具。表现层相关的 `tst_sky` 与 `tst_audio` 分别位于天空效果与音频模块旁，链接 `Qt6::Quick` / `Qt6::Multimedia` 等模块，不改变 `smarthome_core` 仅依赖 `Qt6::Core` 的边界。
+这一约束确保业务规则、几何计算与持久化既能驱动 Qt Quick 3D 图形界面，也可在无 GUI 环境下独立执行单元测试（`tst_smarthome`、`tst_layout`）或接入命令行工具。测试可执行文件均位于 `tests/`：`tst_sky` 覆盖 `app/sky/`，`tst_audio` 覆盖 `app/audio/`，二者分别链接 `Qt6::Quick` / `Qt6::Multimedia` 等模块，不改变 `smarthome_core` 仅依赖 `Qt6::Core` 的边界。
 
 ## 2. 封装、继承与多态
 

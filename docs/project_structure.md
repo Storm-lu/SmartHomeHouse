@@ -1,133 +1,86 @@
 # 项目结构说明
 
-本文档描述 SmartHomeHouse 开发完成后的目录布局、依赖方向与维护约定。功能概览见 [README](../README.md)，分层设计见 [架构说明](architecture.md)，接口见 [API 说明](api.md)。
+本文说明仓库的目录职责、依赖边界、构建产物与维护约定。带注释的完整目录树见 [README 的项目结构](../README.md#项目结构)，分层设计见 [架构说明](architecture.md)，QML / C++ 接口见 [API 说明](api.md)。
 
-## 1. 源码目录总览
+## 1. 顶层目录速查
 
-```text
-SmartHomeHouse/
-├── app/                          # 应用入口、启动引导、字体/动效适配、音效与天空效果
-│   ├── main.cpp
-│   ├── AppBootstrap.{h,cpp}
-│   ├── StartupFlow.{h,cpp}       # Splash/主窗口生命周期、真实启动阶段、交接、跳过与重播
-│   ├── UiFonts.{h,cpp}           # 安装内置 Google Sans Flex / Noto Sans SC 并设置应用回退字体
-│   ├── SystemMotion.h            # 读取 Windows“动画效果”偏好，供 QML 选择减弱过渡
-│   ├── audio/                    # SoundManager（WAV 预加载、冷却/并发、循环淡入淡出、音量与静音）
-│   └── sky/                      # SkySettings、SkyEffectItem、MeteorShowerItem、SnowfallItem
-├── controllers/                  # QML 外观层（仅依赖 Qt6::Core）
-│   ├── SmartHomeController.{h,cpp}
-│   ├── HouseLibraryController.{h,cpp}
-│   └── HouseEditorController.{h,cpp}
-├── core/                         # 领域模型（静态库 smarthome_core）
-│   ├── devices/                  # base/ lighting/ climate/ curtains/ security/ sensors/ + DeviceFactory
-│   ├── home/  rooms/  scenes/  logging/
-│   └── layout/                   # 布局元素、校验、序列化；commands/ 为撤销/重做命令
-├── infrastructure/
-│   └── persistence/              # ConfigStorage、HouseStorage
-├── qml/                          # Qt Quick 界面
-│   ├── Main.qml  Splash.qml  house.js
-│   ├── theme/                    # Theme（角色色/状态层/字体与动效令牌）、Icons、SvgIcon、GlassSurface
-│   └── components/
-│       ├── common/               # CockpitButton / Switch / Field / Combo / Slider
-│       ├── devices/              # 设备卡片基类、工厂与 5 类设备卡
-│       ├── controlpanel/         # 440 px 抽屉与设备/房间/场景/日志/存储/设置分页
-│       ├── house/                # MyHousesDialog 房屋管理弹窗
-│       ├── editor/               # 2D 平面图编辑器
-│       └── customhouse/          # 自定义房屋 2D/3D 视图
-├── resources/                    # 内置界面资产、图标与 Windows 版本资源
-│   ├── icons/                    # app.ico（9 个尺寸）、app.png（512 px 预览）；material/ 为 110 个 SVG 图标与许可
-│   ├── fonts/                    # Google Sans Flex、Noto Sans SC 常规/中等/粗体及两份 SIL OFL 1.1 许可
-│   ├── sounds/                   # 28 个内嵌 WAV（UI/设备/场景）与 CREDITS.md
-│   ├── splash/                   # blueprint.png（蓝图线稿）与 hero-house.png（真实 3D 场景封面）
-│   └── windows/                  # SmartHomeHouse.rc：EXE 图标与版本信息
-├── packaging/windows/            # 发布打包：Inno Setup 脚本、中文语言文件、图标生成器
-├── tests/                        # tst_smarthome.cpp、tst_layout.cpp、tst_sky.cpp、tst_audio.cpp
-├── docs/                         # 本目录
-├── CMakeLists.txt                # 唯一构建入口（版本号、图标资源、smarthome_core、SmartHomeHouse、tst_*）
-├── CMakePresets.json             # x64 / x86 的 Debug / Release 预设
-├── README.md
-└── .gitignore
-```
+| 路径 | 职责 | 关键内容 |
+| --- | --- | --- |
+| `app/` | 应用装配与系统服务 | `main.cpp` → `AppBootstrap` → `StartupFlow`；`UiFonts`、`SystemMotion`、`audio/SoundManager`、`sky/` 天空效果 |
+| `controllers/` | C++ ↔ QML 外观层 | `SmartHomeController`、`HouseLibraryController`、`HouseEditorController` |
+| `core/` | 领域模型与业务规则 | `devices/`、`home/`、`rooms/`、`scenes/`、`logging/`、`layout/`（布局元素、校验、文档与命令） |
+| `infrastructure/persistence/` | 数据持久化 | `ConfigStorage`：传统全屋 JSON 配置（`Home` + `Scene`，兼容 `smarthome.txt`）；`HouseStorage`：自定义房屋 JSON、草稿、导入导出与只读保护 |
+| `qml/` | Qt Quick 表现层 | `Main.qml`、`Splash.qml`、`house.js`（默认 2D/3D 示范户型几何）；`theme/`；`components/{common,window,devices,controlpanel,house,editor,customhouse}/` |
+| `resources/` | 随程序分发的静态资产 | `icons/`、`fonts/`、`sounds/`、`splash/`、`windows/SmartHomeHouse.rc` |
+| `packaging/windows/` | Windows 发布打包 | Inno Setup 脚本、简体中文语言文件、图标生成脚本 |
+| `tests/` | Qt Test 回归测试 | `tst_smarthome`、`tst_layout`、`tst_sky`、`tst_audio`，共 38 项测试 |
+| `docs/` | 开发与使用文档 | 用户手册、架构、API、项目结构、OOP 设计说明 |
+| 仓库根目录 | 构建入口与约定 | `CMakeLists.txt`、`CMakePresets.json`、`README.md`、`.gitignore` |
+
+### 控制面板的分页归属
+
+`qml/components/controlpanel/` 包含 7 个 QML 文件，但底部只有 **4 个分页**：
+
+- `ControlPanel.qml`：抽屉外壳、页签栏与公共状态。
+- `DevicePage.qml`、`ScenePage.qml`、`LogPage.qml`、`SettingsPage.qml`：四个分页内容。
+- `RoomPage.qml`、`StoragePage.qml`：设置页内的“空间管理”和“存储与系统”子页，不是独立底部页签。
 
 ## 2. 分层与依赖方向
 
-| 层 | 目录 | 职责 | 依赖 |
-| --- | --- | --- | --- |
-| 领域层 | `core/`、`infrastructure/persistence/` | 设备/房间/场景/布局规则、几何计算、校验与持久化 | 仅 `Qt6::Core` |
-| 应用外观层 | `controllers/` | 把领域能力包装为 QML 可直接使用的属性与方法 | `smarthome_core`、`Qt6::Core` |
-| 启动、音频与天空效果 | `app/` | 创建并注入控制器、加载界面、安装字体、播放音效、渲染天空效果 | 控制器、`smarthome_core`、`Qt6::Quick` / `Quick3D` / `QuickControls2` / `Multimedia` 等 |
-| 表现层 | `qml/` | 2D/3D 视图、控制面板、编辑器、Material 3 主题与图标 | Qt Quick / Quick 3D / Controls |
-| 测试 | `tests/` | 领域规则、控制器、持久化、天空效果与音频回归测试 | `tst_smarthome` / `tst_layout` 使用 `smarthome_core` + `Qt6::Test`；`tst_sky` 使用 `Qt6::Quick` + `Qt6::Test`；`tst_audio` 使用 `Qt6::Multimedia` / `Qt6::Qml` / `Qt6::Test` |
+```text
+qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普通 C++ 调用──▶ core/ + infrastructure/persistence/
+ ▲                                                                         ▲
+ └──────────────── app/：创建对象、注入上下文、加载并启动界面 ─────────────┘
+```
 
-约束：`core/` 与 `controllers/` 不引入 GUI、Widgets、Quick 或 Multimedia 类型；只有 `app/` 与 `qml/` 接触图形界面。
+| 层 | 组成 | 依赖约束 |
+| --- | --- | --- |
+| 静态核心库 `smarthome_core` | `core/`、`infrastructure/persistence/`、`controllers/` | **只链接 `Qt6::Core`**；不使用 GUI、Quick、Widgets、Multimedia 类型或 `QUndoStack` |
+| 应用装配 `app/` | 应用入口、启动交接、字体/动效适配、音频与天空效果 | 链接 `smarthome_core`、`Qt6::Quick`、`Qt6::Quick3D`、`Qt6::QuickControls2`、`Qt6::Multimedia` |
+| 表现层 `qml/` | 主视图、弹窗、控制面板、编辑器、主题与通用控件 | 通过上下文属性、初始属性、信号和 `Q_INVOKABLE` 方法访问后端；不直接包含 C++ 头文件 |
+| 测试 `tests/` | 4 个 Qt Test 可执行文件 | `tst_smarthome`、`tst_layout` 链接 `smarthome_core` + `Qt6::Test`；`tst_sky` 链接 `Qt6::Quick` + `Qt6::Test`；`tst_audio` 链接 `Qt6::Multimedia` / `Qt6::Qml` / `Qt6::Test` |
 
-## 3. 目录清理记录（2026-12-25）
+`StartupFlow` 是装配中心，负责创建并注入控制器与服务；`core/` 与 `infrastructure/` 不反向依赖 `app/`、`qml/` 或任何界面类型。
 
-项目开发完成后做了一次结构整理。以下内容既不含有效实现，也未被 `CMakeLists.txt`、源码、QML 或文档引用，已删除：
+## 3. 关键数据流
 
-- 17 个空占位目录：
-  - `core/automation/`、`core/events/`
-  - `infrastructure/communication/`、`infrastructure/config/`、`infrastructure/logging/`、`infrastructure/network/`、`infrastructure/storage/`
-  - `qml/3d/`、`qml/dialogs/`、`qml/pages/`、`qml/styles/`
-  - `resources/fonts/`、`resources/icons/`、`resources/images/`、`resources/textures/`
-  - `tests/integration/`、`tests/unit/`
-- 空目录 `resources/`（上述 4 个子目录删除后为空）。制作 1.0.0 发布包时重新建立了 `resources/icons/` 与 `resources/windows/`；后续界面与音效分支又实际引入了 `resources/icons/material/`、`resources/fonts/` 与 `resources/sounds/`，这些目录现在都包含有效资源，见第 6、7 节。
-- 早期“拟议架构”留下的空壳占位源文件：`controllers/DeviceController.{h,cpp}`、`controllers/SceneController.{h,cpp}`，以及 `models/` 目录（`DeviceListModel`、`RoomListModel`、`SceneListModel` 各一对，共 6 个文件，仅含 `#pragma once` 或一行 `#include`）。这些文件从未参与编译，也没有任何调用方。
+- **启动**：`AppBootstrap::run()` 创建 `StartupFlow`；`StartupFlow` 先加载独立启动页并注入 `startupState`、`windowChromeBridge`、`systemAnimationsEnabled`，再按真实阶段创建控制器、`SoundManager` 和 `SkySettings`，最后注入上下文与主窗口初始属性并完成首帧交接。
+- **默认全屋控制**：`Main.qml` → `SmartHomeController` → `Home` / `Room` / `Scene` / `LogBook`；传统保存/加载由 `ConfigStorage` 读写单个 JSON 文件。
+- **自定义户型**：`HouseEditorController` 将编辑操作包装为 `LayoutCommand` 并交给 `CommandHistory`；`HouseDocument` 负责共享墙、门窗分段、校验与运行时 `Home` 转换；`HouseStorage` 以 `QSaveFile` 原子写入用户目录的 `houses/*.json` 和 `.drafts/`。`HouseLibraryController` 管理列表、切换与启用前校验，`Main.qml` 使用 `houseLibrary.activeLayout` 驱动 2D/3D 自定义房屋视图。
+- **音频与天空效果**：`SoundManager` 只由用户操作反馈驱动，不参与数据加载；`SkySettings` 只持久化流星雨/飘雪偏好，渲染由 `SkyEffectItem` 及两个派生场景图项负责。
 
-未改动：所有含有效内容的源码、`qml/` 界面、`docs/`、`CMakeLists.txt`、`CMakePresets.json`、`.gitignore`，以及下面列出的本机构建与 IDE 目录。清理没有改变项目功能。
+## 4. 常见改动的落点
 
-## 4. 构建产物与 IDE 目录
+| 要改什么 | 建议从哪里开始 |
+| --- | --- |
+| 新增设备类型 | `core/devices/` 与 `DeviceFactory`；`qml/components/devices/` 增加卡片并登记到 `DeviceCardFactory`；补充 `tests/tst_smarthome.cpp` 与 README 的设备说明 |
+| 新增布局元素或编辑能力 | `core/layout/` 的 `LayoutItemFactory`、`LayoutValidator`、`HouseDocument`、命令类；`controllers/HouseEditorController`；`qml/components/editor/`；补充 `tests/tst_layout.cpp` |
+| 新增 QML 组件/页面 | 放到 `qml/components/<类别>/`，并在 `CMakeLists.txt` 对应的 `SMART_HOME_*_QML_SOURCES` 分组（如 `SMART_HOME_PANEL_QML_SOURCES`）登记，再由 `qt_add_qml_module` 统一纳入 `QML_FILES`；新文件不会被自动发现 |
+| 调整主题、图标、字体或音效 | `qml/theme/`、`resources/`、`app/UiFonts.cpp`、`app/audio/SoundManager`；同步更新素材 `CREDITS.md` / 许可文件与 README |
+| 修改接口或分层 | 先改对应 `.h/.cpp`，再同步 [API 说明](api.md)、[架构说明](architecture.md) 与本页的依赖描述 |
+| 升级版本或发布安装包 | `CMakeLists.txt`、`resources/windows/SmartHomeHouse.rc`、`packaging/windows/SmartHomeHouse.iss` 的版本号，以及 README 的下载与校验信息 |
 
-以下目录由本机工具生成，不属于交付源码；本次整理按要求原样保留：
+## 5. 构建产物与 Git 边界
+
+以下目录均由本机工具生成，不属于源码；**不要提交到 Git**：
 
 | 目录 | 说明 | Git 状态 |
 | --- | --- | --- |
-| `out/` | `CMakePresets.json` 约定的构建输出根目录（`out/build/x64-debug/` 等）；`out/package/` 为安装包部署与编译输出 | 已忽略 |
-| `.dsh-build/` | 本机用于编译与运行测试的临时构建目录 | 已忽略 |
-| `.vs/` | Visual Studio / Copilot 的缓存与索引 | 已忽略 |
-| `.qtcreator/` | Qt Creator 的本机套件设置（`CMakeLists.txt.user`） | 被 `*.user` 规则忽略 |
-| `build/` | Qt Creator 构建目录及其本地输出 | 部分历史文件仍被 Git 跟踪 |
+| `out/` | `CMakePresets.json` 的构建输出根目录；`out/package/` 是发布部署与安装包暂存位置 | 已忽略 |
+| `build/` | Qt Creator 的本地构建目录与产物 | 已由根目录 `.gitignore` 的 `/build/` 忽略，当前跟踪文件数为 0 |
+| `.dsh-build/` | 本机临时构建与测试目录 | 已忽略 |
+| `.vs/` | Visual Studio / Copilot 缓存与索引 | 已忽略 |
+| `.qtcreator/` | Qt Creator 本机套件设置（`CMakeLists.txt.user`） | 已由 `.qtcreator/` 与 `*.user` 规则忽略 |
 
-> 这些目录可以随时删除，并由 CMake / Qt Creator 重新生成；删除前请确认没有正在运行的构建或尚未导出的文件。仓库的版本管理只应包含上表之外的源码与文档；`build/` 中的已跟踪构建产物属于历史遗留，本次未改动。
+- 这些目录可以随时删除，并由 CMake / Qt Creator 重新生成；删除前请确认没有正在运行的构建或尚未导出的文件。`build/` 中已有的本地产物未被删除。
+- 提交前请用 `git status --short` 和 `git ls-files` 核对；可执行文件、库、PDB、对象文件、日志、数据库及 IDE 缓存不应出现在跟踪列表中。
+- `resources/` 中的图标、字体、音效和启动图是程序运行所需的**源码资产**，应当保留在仓库；安装包与部署副本则只作为 GitHub Release 资产上传。
+- 将 `build/` 移出 Git 跟踪只改变当前及后续提交，不会改写已有历史提交中的对象。
 
-## 5. 维护约定
+## 6. 维护约定
 
-- 新增源码目录时，必须同时被 `CMakeLists.txt` 引用，避免留下未参与编译的“占位文件”。
-- 仓库不保留空目录占位；需要声明模块归属时，在 [README](../README.md) 或本文档中说明。
-- `qml/` 下的文件需加入 `qt_add_qml_module` 的 `QML_FILES`（或对应的 alias 设置）；`tests/` 下的新测试需在 `SMART_HOME_BUILD_TESTS` 分支注册。
-- 内置字体在 `CMakeLists.txt` 的 `smarthome_fonts` 资源列表中显式维护；Material SVG 与 WAV 分别通过 `CONFIGURE_DEPENDS` 的 glob 自动纳入资源。新增或替换第三方素材时，同步更新对应的 README、`CREDITS.md` 与 OFL/Apache 许可文件。
-- 提交前可按 [README](../README.md#构建与运行) 重新配置并运行 `ctest`，确认清理没有影响构建。
-
-## 6. 发布与图标资源（当前 1.1.0）
-
-1.0.0 发布版本开始引入应用图标、EXE 版本信息与 Windows 安装包，当前 1.1.0 沿用同一套发布链路并同步更新了版本号，相关文件均已纳入版本管理，**不会改变任何领域模型、控制器或界面业务逻辑**：
-
-| 路径 | 用途 |
-| --- | --- |
-| `resources/icons/app.ico` | 9 个尺寸（16–256 px）的多分辨率图标；既通过 Qt 资源设置窗口/任务栏图标，也通过 `.rc` 写入 EXE，并用于安装向导与快捷方式 |
-| `resources/icons/app.png` | 512 px 透明背景预览图，用于 README 与发布说明 |
-| `resources/windows/SmartHomeHouse.rc` | 以资源 ID `101` 嵌入 `app.ico`，并提供 CompanyName、FileDescription、FileVersion、ProductName、ProductVersion 等 Windows 版本元数据 |
-| `packaging/windows/generate_icon.py` | 使用 Pillow 程序化绘制图标的脚本；在仓库根目录运行 `python packaging\windows\generate_icon.py` 可重新生成 `app.ico` / `app.png` |
-| `packaging/windows/SmartHomeHouse.iss` | Inno Setup 6.5+ 安装包脚本：简体中文、按当前用户安装（`PrivilegesRequired=lowest`）、x64、Windows 10+、AppId 固定、可选桌面快捷方式、开始菜单快捷方式、卸载与可选启动程序 |
-| `packaging/windows/ChineseSimplified.isl` | Inno Setup 简体中文消息翻译文件（来自 Inno Setup 官方翻译仓库的 Unofficial 语言文件） |
-
-- **图标集成**：`CMakeLists.txt` 在 WIN32 下启用 RC 语言并把 ICO 加入 Qt 资源；`app/AppBootstrap.cpp` 在创建窗口前调用 `QGuiApplication::setWindowIcon(QIcon(":/icons/app.ico"))`。不要尝试给 Qt Quick 的 `Window` 设置不存在的 `icon` 属性，否则运行时会报 `Cannot assign to non-existent property "icon"`。
-- **版本同步**：当前版本为 `1.1.0`。升级版本时需同步修改 `CMakeLists.txt` 的 `project(... VERSION ...)`、`resources/windows/SmartHomeHouse.rc` 的 `FILEVERSION` / `PRODUCTVERSION` / 字符串版本，以及 `SmartHomeHouse.iss` 的 `MyAppVersion`、`MyAppSetupName`、`VersionInfoVersion`、`VersionInfoProductVersion`。CMake 会把版本作为 `SMART_HOME_VERSION` 编译宏注入，并在运行时通过 `QCoreApplication::applicationVersion()` 暴露给 QML。
-- **安装包内容**：`windeployqt --release` 部署 Qt 运行库、QML 模块与必要插件；随后复制 `Microsoft.VC145.CRT` 目录下的 10 个 MSVC C++ 运行时 DLL 到安装目录（应用本地部署），并移除仅用于调试的 `qmltooling/`。目标电脑不需要单独安装 Qt 或 VC 可再发行包。
-- **输出与发布**：`out/package/SmartHomeHouse/` 是部署暂存目录，`out/package/SmartHomeHouse-Setup-1.1.0-x64.exe` 是最终安装包；二者都被 `.gitignore` 忽略，不提交二进制产物，而是作为 GitHub Release 的资产上传。完整打包命令、校验值和发布地址见 [README](../README.md#windows-发布包制作)。
-
-## 7. 界面资产与主题资源（Material 3 更新）
-
-以下资源与主题定义由界面视觉、音效分支补充或更新，并由 CMake 编入 Qt 资源，运行时无需从安装目录外的位置加载：
-
-| 路径 | 内容与接入方式 |
-| --- | --- |
-| `resources/fonts/` | `GoogleSansFlex.ttf`、`NotoSansSC-{Regular,Medium,Bold}.otf` 以及 `GoogleSansFlex-OFL.txt`、`NotoSansSC-OFL.txt`（SIL OFL 1.1）；`app/UiFonts.cpp` 通过 `QFontDatabase::addApplicationFont` 安装 `:/fonts/...`，由 `AppBootstrap` 在创建窗口前调用 |
-| `resources/icons/material/` | 55 个 Material Symbols Rounded 图标名称的描边与填充（`_fill1`）两套 SVG，共 110 个；24 px、Apache License 2.0，来源与许可见 `README.md` 与 `LICENSE.txt`；`qml/theme/Icons.qml`、`SvgIcon.qml` 通过 `:/icons/material` 引用 |
-| `resources/sounds/` | 28 个 CC0 录音 WAV，由 `SoundManager` 从 `:/sounds/` 预加载；来源、处理与许可见 `CREDITS.md` |
-| `qml/theme/Theme.qml` 与 `qml/theme/GlassSurface.qml` | Material 3 角色色、交互状态层、字号/行高、动效时长与衰减曲线，以及共享毛玻璃材质；字体和动效变量由各 QML 控件统一引用 |
-
-- **字体与排版**：应用字体回退链由 `UiFonts::install()` 设置；QML 文本统一使用 `Theme` 的字号与行高令牌并锁定文本基线，避免不同 Windows 字体环境造成布局漂移。
-- **图标**：新增功能图标应优先在 `resources/icons/material/` 中补充同名描边/填充 SVG，并在 `Icons.qml` 中登记路径；不要改回依赖系统字体图标。
-- **减弱动效**：`SystemMotion.h` 读取 Windows 的 `SPI_GETCLIENTAREAANIMATION` 偏好，`StartupFlow` 将结果注入 `systemAnimationsEnabled`；`Theme.motionReduced` 为真时主要状态、进出场与镜头过渡使用 100 ms 时长，非 Windows 或查询失败时保持正常动效。
-- **相关校验**：`tst_sky` 直接编译 `app/sky/` 源文件验证渲染与持久化；`tst_audio` 以独立 Qt 资源嵌入 WAV 并验证目录、PCM16/44.1 kHz 格式、峰值电平、设置持久化与无音频设备降级。完整测试方法与当前结果见 [README](../README.md#验证)。
+- `CMakeLists.txt` 是唯一构建入口。新增 C++ 源文件需加入相应目标源码列表；新增 QML 文件需加入对应的 `SMART_HOME_*_QML_SOURCES` 分组；新增测试需在 `SMART_HOME_BUILD_TESTS` 分支注册。
+- 仓库不保留空目录占位；模块归属在 [README](../README.md) 或本页说明。
+- 内置字体在 `CMakeLists.txt` 的 `smarthome_fonts` 资源列表中显式维护；Material SVG 与 WAV 分别通过 `CONFIGURE_DEPENDS` 的 glob 自动纳入资源。替换第三方素材时同步更新 `CREDITS.md` 与 OFL/Apache 许可文本。
+- 提交前按 [README](../README.md#构建与运行) 配置并构建，运行 `ctest --test-dir out/build/x64-debug --output-on-failure`；如有 QML 变更，同时检查 `qmllint` 目标。
+- 发布流程、安装包校验值、素材清单与测试结果统一维护在 [README](../README.md)，本页不再复制会随版本变化的数值，避免多处不同步。
