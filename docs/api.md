@@ -1,9 +1,20 @@
 # API 说明
 
-界面通过 `app/AppBootstrap.cpp` 注入的 3 个 QML 上下文属性与 C++ 后端交互：
+界面通过 `StartupFlow` 注入的 QML 上下文属性、主窗口初始属性与 C++ 后端交互。
+
+启动阶段（加载 `Splash` 前）注入的上下文属性：
+
+- `startupState`（`StartupFlow`）：当前启动阶段、进度、跳过与重播状态，供启动页绑定。
+- `windowChromeBridge`（`WindowChromeBridge`）：无边框窗口与自定义标题栏的交互桥。
+- `systemAnimationsEnabled`（`bool`）：系统是否启用界面动画；`Theme.motionReduced` 据此选择常规或减弱过渡。
+
+主界面阶段（加载 `Main.qml` 前）注入的上下文属性：
+
 - `homeBackend`（`SmartHomeController`）：当前活动房屋的设备、房间、场景与日志控制。
 - `houseLibrary`（`HouseLibraryController`）：「我的房屋」列表、增删改查、导入/导出与房屋切换。
 - `houseEditor`（`HouseEditorController`）：2D 平面图编辑器会话、命令栈、吸附校验与草稿恢复。
+
+同时，`Main.qml` 根对象带有两个由 `StartupFlow` 创建的初始属性：`soundManager`（`SoundManager`）与 `skySettings`（`SkySettings`）。
 
 ---
 
@@ -74,3 +85,76 @@
 - **绘制与编辑（全部经 `CommandHistory` 支持撤销/重做）**：`addRoomRect(x, y, w, d, name, type)`、`addWallSegment(x1, y1, x2, y2)`、`addOpeningAt(kind, x, y)`、`addDeviceAt(deviceType, x, y)`、`moveItemTo(id, x, y, merge)`、`moveWallEndpoint(wallId, isEnd, x, y, merge)`、`slideOpeningTo(openingId, x, y, merge)`、`nudgeSelected(dx, dy)`、`updateProperty(id, key, value)`、`duplicateSelected()`、`deleteSelected()`、`deleteItem(id)`。
 - **历史与辅助**：`undo()`、`redo()`、`snapPoint(x, y, radius)`、`previewOpeningAt(...)`、`previewDeviceAt(...)`、`hitTest(x, y)`、`canActivateCurrentHouse()`。
 - **信号**：`statusMessage(message, isError)`、`activeChanged()`、`documentChanged()`、`stateChanged()`、`toolChanged()`、`selectionChanged()`、`draftChanged()`。
+
+---
+
+## 4. `SoundManager`（`soundManager`）
+
+`SoundManager` 通过 `QML_NAMED_ELEMENT(SoundManager)` 暴露给 QML，但不能在 QML 中直接实例化；实例由 `StartupFlow` 创建并作为主窗口初始属性注入。音效枚举以 `SoundManager.Click`、`SoundManager.AcFan` 等形式访问。
+
+### 属性
+
+| 属性 | 类型 | 通知 | 说明 |
+| --- | --- | --- | --- |
+| `volume` | `qreal` | `volumeChanged` | 主音量，写入值会钳制在 `0.0`–`1.0` 并持久化，默认约 `0.80`。 |
+| `muted` | `bool` | `mutedChanged` | 静音开关，默认 `false`；开启后立即停止正在播放的单次音与循环音并持久化。 |
+| `available` | `bool` | 常量 | 是否存在可用的音频输出；不可用时所有播放调用安全地忽略。 |
+
+### 音效 ID
+
+`SoundId` 共 27 个，对应 28 个内嵌 WAV（部分录音在多个场景复用）：
+
+- 界面：`Click`、`TabSwitch`、`SliderTick`、`BrightnessTick`、`EditorPlace`、`EditorUndo`、`DrawerOpen`、`DrawerClose`、`ViewSwitch`、`SceneOn`、`SceneOff`、`Success`、`Error`。
+- 设备：`LightOn`、`LightOff`、`AcBeep`、`AcFan`、`CurtainMotor`、`DoorLock`、`DoorUnlock`、`KeypadArm`、`KeypadDisarm`、`Relay`。
+- 场景：`SceneHome`、`SceneAway`、`SceneSleep`、`SceneMovie`。
+
+### 操作接口
+
+| 方法 | 说明 |
+| --- | --- |
+| `play(SoundId id)` | 按分类增益播放单次音。同一音效 ID 默认限制 `60 ms` 冷却（滑块刻度为 `80 ms`），最多同时 `4` 个有效声部；静音、音量为 `0` 或无音频输出时忽略。 |
+| `stop(SoundId id)` | 停止对应单次音；若传入循环音 ID，则立即终止循环并取消延迟启动。 |
+| `startLoop(SoundId id, int durationMs = 0, int delayMs = 0)` | 仅 `AcFan` 与 `CurtainMotor` 为循环音，其他 ID 会退化为 `play(id)`。`delayMs > 0` 时延迟开始；`durationMs == 0` 表示持续循环，正值会在该时长后淡出结束。静音、音量为 `0` 或不可用时不会开始。 |
+| `stopLoop(SoundId id)` | 对循环音取消延迟启动并淡出停止；对非循环音无效果。 |
+| `syncLoopState(SoundId id, bool shouldPlay)` | 用于设备状态同步：`shouldPlay` 为 `false` 时淡出停止该循环；为 `true` 时不主动启动，避免界面重绑或状态恢复时误响。 |
+| `setVolume(qreal volume)` | 设置并持久化主音量，自动钳制到 `0.0`–`1.0`；降至 `0` 会立即停止所有正在播放及待启动的循环音，之后调高音量不会恢复旧循环。 |
+| `setMuted(bool muted)` | 设置并持久化静音状态；开启时立即停止所有循环与单次音。 |
+
+播放时会优先尝试从可执行文件同目录的 `sounds/<相对路径>` 读取同名 WAV 覆盖内嵌资源，若文件不存在或不可读则回退到 `qrc:/sounds/`。音量与静音通过 `QSettings` 复用应用设置保存。
+
+---
+
+## 5. `SkySettings`（`skySettings`）
+
+`SkySettings` 同样由 `StartupFlow` 创建并作为 `Main.qml` 初始属性注入，不能在 QML 中直接创建。它只持久化天空效果偏好，不负责渲染。
+
+| 属性 | 类型 | 通知 | 说明 |
+| --- | --- | --- | --- |
+| `meteorShowerEnabled` | `bool` | `meteorShowerEnabledChanged` | 夜间流星雨开关，默认开启，写入后立即持久化。 |
+| `snowfallEnabled` | `bool` | `snowfallEnabledChanged` | 冬季飘雪开关；首次运行且尚无保存值时，仅在 12 月至次年 2 月默认开启，其余月份默认关闭；用户手动修改后始终以保存值为准。 |
+
+---
+
+## 6. 天空效果 QML 类型
+
+以下类型由 `app/sky/` 注册，供 `Main.qml` 与 3D 场景使用；它们只操作场景图节点，不依赖控制器。
+
+### `SkyEffectItem`
+
+`SkyEffectItem` 是天空效果项的公共基类（`QML_ANONYMOUS`），封装活跃状态、暂停状态、淡入淡出时长与效果透明度。
+
+| 属性/方法 | 类型 | 说明 |
+| --- | --- | --- |
+| `active` | `bool` | 效果是否加入渲染；改变后会启动淡入或淡出。 |
+| `paused` | `bool` | 为 `true` 时停止粒子/流星更新并保留当前场景图状态。 |
+| `fadeDuration` | `int` | 淡入淡出时长（毫秒），默认 `600 ms`。 |
+| `effectOpacity` | `qreal`（只读） | 当前淡入淡出透明度，范围 `0.0`–`1.0`。 |
+| `advance(qreal seconds)` | 函数 | 手动推进淡入淡出计时，主要用于确定性测试。 |
+
+### `MeteorShowerItem`
+
+夜间流星雨渲染项。`meteorCount` 为只读属性，表示当前活跃流星数；同时活跃的流星最多 `3` 颗，通常每 `2`–`6 s` 随机出现一颗，并会周期性触发约 `60 s` 的流星雨爆发。随机种子可注入，便于测试。
+
+### `SnowfallItem`
+
+冬季飘雪渲染项。`flakeCount` 为只读属性，表示当前雪花数，最多约 `300` 片（1920×1080 下约 `200` 片）。`pointerMoved(qreal x, qreal y)` 让靠近指针的雪花产生扰动，`clearPointer()` 清除该扰动；随机种子可注入，便于测试。

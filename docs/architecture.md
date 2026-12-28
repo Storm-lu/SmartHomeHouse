@@ -4,10 +4,12 @@
 
 ## 目录分工
 
-- `app/`：应用入口、启动引导与 GUI 音效层。
-  - `AppBootstrap` 创建 `StartupFlow`；`StartupFlow` 先加载独立的 `Splash` 窗口，再按真实启动阶段创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController`、`SkySettings` 与 `SoundManager`，注入 QML 上下文与初始属性；等主窗口画出首帧后，以约 320 ms 交叉淡入并发出交接信号。
+- `app/`：应用入口、启动引导、字体与系统动效适配、GUI 音效层及天空效果层。
+  - `AppBootstrap` 创建 `StartupFlow`；`StartupFlow` 在启动早期注入启动状态、窗口交互桥与系统动效偏好并加载独立的 `Splash` 窗口，再按真实启动阶段创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController`、`SkySettings` 与 `SoundManager`，随后注入控制器上下文和主窗口初始属性；等主窗口画出首帧后，以约 320 ms 交叉淡入并发出交接信号。
   - `app/StartupFlow.*`：两个 QQuickWindow 的生命周期、`QQmlApplicationEngine`、真实启动阶段（读取配置 / 注册设备类型 / 载入户型 / 初始化音频 / 构建三维场景 / 就绪）、跳过等待、跨淡交接、焦点保护与设置页重播。
-  - `app/audio/`：基于 `Qt6::Multimedia` 的 `SoundManager`，预加载内嵌在 `:/sounds/` 的真实录音 WAV；UI、设备与场景共 27 个音效 ID（对应 28 个 WAV 文件，亮度刻度复用滑块刻度素材），提供三套轮换轻触音、每声源冷却与 80 ms 滑块节流、并发声部上限、空调风机与窗帘电机的循环渐入/渐出、静音或音量归零立即终止、后端关机时的循环清理、音量记忆及无音频设备时的静默降级。节目类声音仅在用户操作成功后触发，数据载入、界面刷新和动画不发声。素材来源与许可见 `resources/sounds/CREDITS.md`。
+  - `app/UiFonts.*` 与 `app/SystemMotion.h`：启动时通过 `QFontDatabase` 安装 Google Sans Flex 与 Noto Sans SC 并设置应用回退字体；读取 Windows 的“动画效果”辅助功能偏好，向 QML 暴露 `systemAnimationsEnabled`，供 `Theme` 在常规过渡与 100 ms 减弱过渡之间切换。
+  - `app/audio/`：基于 `Qt6::Multimedia` 的 `SoundManager`，预加载内嵌在 `:/sounds/` 的真实录音 WAV；UI、设备与场景共 27 个音效 ID（对应 28 个 WAV 文件，亮度刻度复用滑块刻度素材），提供三套轮换轻触音、每声源冷却与 80 ms 滑块节流、并发声部上限、空调风机与窗帘电机的循环渐入/渐出、静音或音量归零立即终止、后端关机时的循环清理、音量记忆及无音频设备时的静默降级。提示与反馈类声音仅在用户操作成功后触发，数据载入、界面刷新和动画不发声。素材来源与许可见 `resources/sounds/CREDITS.md`。
+  - `app/sky/`：`SkySettings` 持久化流星雨与冬季飘雪偏好（默认值、测试隔离 INI）；`SkyEffectItem` 统一管理时间步、淡入淡出、暂停以及窗口隐藏/最小化时停表；`MeteorShowerItem` 与 `SnowfallItem` 在场景图中用 `QSGGeometry` 批量绘制粒子，不为每个流星或雪花创建 QML 对象。
 - `core/`：领域模型与业务规则（`smarthome_core`，**仅依赖 `Qt6::Core`**，不使用 `QColor` / `QVector3D` / `QPolygonF` / `QUndoStack`）。
   - `core/devices/`：抽象基类 `Device`、5 种派生设备（`Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor`）及 `DeviceFactory`。
   - `core/rooms/Room.*`：房间运行时设备集合、添加/移除设备、整间供电与状态描述。
@@ -29,10 +31,12 @@
   - `SmartHomeController.*`：主控制面板外观层，支持内置默认房屋与自定义房屋双槽无损切换。
   - `HouseLibraryController.*`：管理「我的房屋」列表、增删改查、导入/导出、启用前校验及设备状态防抖回写。
   - `HouseEditorController.*`：2D 编辑器控制器，驱动命令栈、草稿定时自动保存、吸附与实时校验。
-- `qml/`：工业 CAD 风格“蓝图 → 实景”启动画面、默认与自定义 2D/3D 视图、设计令牌、图标库、基础控件、设备卡片、控制面板与编辑器 UI。
+- `qml/`：工业 CAD 风格“蓝图 → 实景”启动画面、默认与自定义 2D/3D 视图、Material 3 风格主题（角色色、状态层、字号行高、动效令牌）、Material Symbols Rounded SVG 图标库、共享毛玻璃、基础控件、设备卡片、控制面板与编辑器 UI。
 - `tests/`：
   - `tst_smarthome.cpp`：控制器、5 类设备、删除设备、房间、场景、存储与信号测试（10 项通过）。
   - `tst_layout.cpp`：布局模型、工厂、共享墙、墙体分段、校验、命令模式、原子存储与端到端切换测试（10 项通过）。
+  - `tst_sky.cpp`：流星雨与冬季飘雪的确定性仿真、数量适配、分层、鼠标微风及设置持久化测试（12 项通过）。
+  - `tst_audio.cpp`：28 个内嵌 WAV 的目录、格式与电平检查，音量/静音持久化、写入去抖及无音频设备时的安全降级测试（6 项通过）。
 
 ## QML 模块结构
 
@@ -41,9 +45,9 @@ qml/
 ├── Main.qml                                  # 默认 3D/2D 视图 + 自定义房屋条件切换 + 窗口未保存拦截
 ├── Splash.qml                                # 独立无边框 Splash：淡入、蓝图→实景擦除、状态与进度、点击/按键跳过
 ├── house.js                                  # 内置默认示范户型几何数据（只读，保持原样）
-├── theme/                                    # 单例 Theme / Icons 与矢量 SvgIcon
+├── theme/                                    # Theme（角色色、状态层、字体/动效令牌）、单例 Icons、矢量 SvgIcon 与 GlassSurface
 └── components/
-    ├── common/                               # 驾驶舱通用控件（≥40×40 热区、统一焦点环与 Tooltip）
+    ├── common/                               # 驾驶舱通用控件（Material 3 状态、≥40×40 热区、统一焦点环与 Tooltip）
     ├── devices/                              # DeviceCardBase + DeviceCardFactory + 5 类专属设备卡
     ├── controlpanel/                         # 440 px 右侧抽屉（左缘附随 `+` 自定义房屋按钮）与 4 个分页
     ├── house/
@@ -64,4 +68,8 @@ qml/
 - **双槽状态隔离**：`SmartHomeController` 在切去自定义房屋时暂存 `m_defaultHome` / `m_defaultScenes`，切回后无损还原默认房屋状态。
 - **无 CSG 墙体门窗切口**：由 `HouseDocument::splitWallSegments` 在 C++ 层将含门窗的墙切分为实墙、窗台下段、过梁上段与门窗扇，QML 仅用 `Repeater3D` 绘制。
 - **实时光源数量上限控制**：`CustomHouseScene3D` 将实时 `PointLight` 限制为最多 8 个（优先分配给当前亮灯房间），其余状态标记采用自发光材质，确保跨 GPU 驱动稳定流畅。
-- **安全与防呆**：`DoorLock` 与电源开关解耦（解锁需长按 `0.9 s`）；删除房间/设备/房屋均需二次确认；批量关灯/全屋关提供 `5 s` 撤销条；编辑器退出有未保存变更时提示 `保存并退出 / 不保存 / 取消`。
+- **内置字体与统一排版**：Google Sans Flex（拉丁字母/数字）与 Noto Sans SC（中文，常规/中等/粗体）随应用打包，启动时安装并设置回退链；主题统一字号、行高与垂直居中，避免依赖目标机器的系统字体。
+- **Material 3 状态层与动效令牌**：按钮、页签、开关、芯片等控件复用角色色和悬停/焦点/按下/禁用状态层；页面、抽屉、面板、设备卡与镜头过渡使用统一时长和缓动。`systemAnimationsEnabled` 为假时，主要过渡缩短到 100 ms，以减少位移动效。
+- **天空效果的渲染边界**：流星雨和飘雪是纯场景图项，粒子状态由 C++ 固定池管理并在 `QSGGeometry` 中批量提交；窗口不可见、最小化、暂停或效果关闭时停止计时。飘雪在编辑器内暂停，并只对鼠标附近的雪花施加局部速度扰动。
+- **音频是可选增强**：28 个 WAV 通过 Qt 资源内嵌，全部 API 在无音频设备时安全降级；状态同步只负责停止空调风机/窗帘电机的循环声，静音或音量归零立即停声，避免控制台刷新、场景载入或动画误触发提示音。
+- **安全与防呆**：`DoorLock` 与电源开关解耦（解锁需按住 `0.9 s` 后松开确认，提前松开或长按被打断会取消，并过滤 QPA 重复按下事件）；删除房间/设备/房屋均需二次确认；批量关灯/全屋关提供 `5 s` 撤销条；编辑器退出有未保存变更时提示 `保存并退出 / 不保存 / 取消`。

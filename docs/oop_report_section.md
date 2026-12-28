@@ -9,7 +9,7 @@
 - 空间坐标使用纯 `double` 值对象 `LayoutPoint` / `LayoutRect`；
 - 撤销/重做通过自定义命令模式（`LayoutCommand` + `CommandHistory`）实现。
 
-这一约束确保业务规则、几何计算与持久化既能驱动 Qt Quick 3D 图形界面，也可在无 GUI 环境下独立执行单元测试（`tst_smarthome`、`tst_layout`）或接入命令行工具。
+这一约束确保业务规则、几何计算与持久化既能驱动 Qt Quick 3D 图形界面，也可在无 GUI 环境下独立执行单元测试（`tst_smarthome`、`tst_layout`）或接入命令行工具。表现层相关的 `tst_sky` 与 `tst_audio` 分别位于天空效果与音频模块旁，链接 `Qt6::Quick` / `Qt6::Multimedia` 等模块，不改变 `smarthome_core` 仅依赖 `Qt6::Core` 的边界。
 
 ## 2. 封装、继承与多态
 
@@ -24,6 +24,10 @@
   - `WallItem`：直线墙段、长度/角度、点到线段投影（`projectPoint`）、共线检测。
   - `OpeningItem`：宿主墙体 ID、沿墙偏移、宽度/高度/窗台高（门强制窗台为 0）。
   - `DevicePlacementItem`：复用 `DeviceFactory` 的设备类型校验与显示名，记录房间归属、门窗附着及持久化状态。
+
+### 2.3 天空效果层次（表现层扩展）
+- 抽象基类 `SkyEffectItem` 继承 `QQuickItem`，以模板方法统一管理 `active` / `paused` 状态、`600 ms` 淡入淡出、窗口可见性调度与可注入的确定性步进，并定义纯虚接口 `updateEffect(dtSeconds)`、`drawEffect(geometry, opacity)`、`vertexCapacity()` 与 `resetEffect()`。
+- `MeteorShowerItem` 与 `SnowfallItem` 分别实现流星轨迹与雪花粒子模拟及场景图几何写入；`SkySettings` 只负责偏好持久化，与渲染对象职责分离。随机种子可注入，使两类效果都能脱离定时器做确定性测试。
 
 ## 3. 设计模式应用
 
