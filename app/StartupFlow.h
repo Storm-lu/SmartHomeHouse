@@ -45,6 +45,7 @@ public:
 
 	Q_INVOKABLE void requestSkip();
 	Q_INVOKABLE void requestReplay();
+	Q_INVOKABLE void playSplashCue(const QString& cue);
 
 signals:
 	void stateChanged();

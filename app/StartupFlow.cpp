@@ -589,6 +589,16 @@ void StartupFlow::requestReplay()
 	beginSequence();
 }
 
+void StartupFlow::playSplashCue(const QString& cue)
+{
+	if (!m_running || m_skipRequested || !m_soundManager)
+		return;
+	if (cue == QLatin1String("connect"))
+		m_soundManager->play(SoundManager::SoundId::TabSwitch);
+	else if (cue == QLatin1String("ready"))
+		m_soundManager->play(SoundManager::SoundId::SceneHome);
+}
+
 void StartupFlow::setStatus(const QString& status, qreal progress)
 {
 	m_status = status;

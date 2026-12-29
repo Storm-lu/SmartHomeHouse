@@ -242,13 +242,6 @@ qt_add_resources(SmartHomeHouse "smarthome_icons"
 	PREFIX "/icons"
 	BASE ${SMART_HOME_ICON_DIR}
 	FILES ${SMART_HOME_ICON_DIR}/app.ico)
-set(SMART_HOME_SPLASH_DIR ${SMART_HOME_ROOT}/resources/splash)
-qt_add_resources(SmartHomeHouse "smarthome_splash"
-	PREFIX "/splash"
-	BASE ${SMART_HOME_SPLASH_DIR}
-	FILES
-		${SMART_HOME_SPLASH_DIR}/blueprint.png
-		${SMART_HOME_SPLASH_DIR}/hero-house.png)
 set(SMART_HOME_FONT_DIR ${SMART_HOME_ROOT}/resources/fonts)
 qt_add_resources(SmartHomeHouse "smarthome_fonts"
 	PREFIX "/fonts"
