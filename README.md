@@ -52,6 +52,9 @@ SmartHomeHouse/
 │   │   ├── base/Device.{h,cpp}       # 设备抽象基类
 │   │   ├── lighting/Light.{h,cpp}    # 灯
 │   │   ├── climate/AirConditioner.{h,cpp} # 空调
+│   │   ├── climate/CeilingFan.{h,cpp} # 吊扇
+│   │   ├── climate/AirPurifier.{h,cpp} # 空气净化器
+│   │   ├── media/SmartTV.{h,cpp}     # 电视
 │   │   ├── curtains/Curtain.{h,cpp}  # 窗帘
 │   │   ├── security/DoorLock.{h,cpp} # 门锁（含长按解锁安全逻辑）
 │   │   └── sensors/Sensor.{h,cpp}    # 温度传感器
@@ -84,7 +87,7 @@ SmartHomeHouse/
 │       ├── common/                   # CockpitButton / Switch / Field / Combo / Slider
 │       ├── window/                   # 自绘标题栏、窗口按钮、拖动区
 │       ├── controlpanel/             # 440 px 抽屉、4 个底部页签（设备/场景/日志/设置）及其子页组件
-│       ├── devices/                  # DeviceCardBase、DeviceCardFactory 与 5 类设备卡
+│       ├── devices/                  # DeviceCardBase、DeviceCardFactory 与 8 类设备卡
 │       ├── house/                    # MyHousesDialog（我的房屋）
 │       ├── editor/                   # 2D 平面图编辑器：画布、工具面板、属性检查器
 │       └── customhouse/              # 自定义房屋的 2D 平面与 3D 实时视图
@@ -160,7 +163,7 @@ qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普�
 - **冬季飘雪**：3D 立体与 2D 平面视图上方均可飘落柔和雪花，位于抽屉、工具条与弹窗之下，编辑房屋时暂停。雪花数量按窗口面积约每 `1920×1080` 200 片适配（上限 300 片），分远、中、近三层在大小、亮度与下落速度上区分，自然缓摆并在顶部重生；鼠标靠近时带起局部微风，停止或移出窗口后约 1 秒恢复。可在 **设置 → 存储与系统 → 天空效果 → 冬季飘雪** 关闭；12 月至次年 2 月默认开启，其他月份默认关闭，选择自动保存并在重启后保持。
 - **纯矢量通用品牌启动画面**：启动时先显示独立的 720×450 无边框圆角 Splash 窗口（主窗口尚未可见）。使用 `QtQuick.Shapes` 原创绘制现代双层坡屋顶等轴线稿智能住宅（零位图、零视频，不读取任何示范或保存户型数据），分六幕完成工程网格淡入 → 墙体逐笔绘制 → 屋顶/阳台/门窗绘制 → 暖光窗户与 5 类设备脉冲连线至中央中枢 → 品牌标题显现 → 轻微推进并约 320 ms 交叉淡入主窗口，随后播放墙体升起与镜头推进。进度与状态跟随真实启动阶段，支持点击/任意键跳过、音效提示、Windows “减弱动效”适配以及在 **设置 → 存储与系统 → 重播启动动画** 重播。
 - **统一的玻璃质感浮层**：`qml/theme/GlassSurface.qml` 提供一套共享的毛玻璃材质（16 px 圆角、深色半透明渐变底、1 px 浅色描边与顶部高光、柔和投影、背景模糊）。右侧控制面板、悬浮的“+ / 控制面板”按钮、左上工具条、底部房间栏、编辑器工具条与属性检查器、对话框及撤销提示条均复用该组件。每个浮层只截取自身屏幕矩形后的场景层、降采样到 1/4 线性分辨率再交给 `MultiEffect` 模糊，因此日间亮色场景下仍能保持足够对比度，也不会按面板数量对全分辨率整个场景重复采样；没有场景背景时则平稳回退为纯深色玻璃底。
-- **无边框窗口与原生窗口交互**：通过 Qt 6.9+ 的 `ExpandedClientAreaHint` 实现自绘标题栏，同时保留 Windows 窗口阴影与 Snap 行为。右上角的最小化 / 最大化·还原 / 关闭按钮由 `qml/components/window/` 自绘：采用内置的 Material Symbols Rounded 矢量图标（按钮 28×22 px、字形约 10×10 px，悬停底色与可点击区域随字形收拢，无独立玻璃底），颜色随背景明暗切换，带中文提示与关闭按钮的红色悬停态；抽屉展开时仍位于最上层并可点击。顶部约 36 px 空白条可拖动窗口、双击最大化或还原，拖动已最大化的窗口会先还原并跟随鼠标；四边与四角可拉伸窗口，最小尺寸 840×520，最大化时不会遮住任务栏。仍恢复 `WS_MINIMIZEBOX` / `WS_MAXIMIZEBOX`，因此任务栏最小化/还原、Win+方向键与 Alt+F4 等系统行为可用；自绘关闭按钮同样调用 `window.close()`，保留编辑器的未保存确认与配置保存流程。控制面板展开时“+”按钮变暗禁用，打开「我的房屋」或进入编辑器时控制面板入口变暗禁用，避免两个浮层互相遮挡，关闭当前浮层后自动恢复。
+- **无边框窗口与原生窗口交互**：通过 Qt 6.9+ 的 `ExpandedClientAreaHint` 实现自绘标题栏，同时保留 Windows 窗口阴影与 Snap 行为。右上角的最小化 / 最大化·还原 / 关闭按钮由 `qml/components/window/` 自绘：采用内置的 Material Symbols Rounded 矢量图标（按钮命中区域 36×32 px、字形约 10×10 px，悬停底色覆盖按钮区域，无独立玻璃底），颜色随背景明暗切换，带中文提示与关闭按钮的红色悬停态；抽屉展开时仍位于最上层并可点击。顶部约 36 px 空白条可拖动窗口、双击最大化或还原，拖动已最大化的窗口会先还原并跟随鼠标；四边与四角可拉伸窗口，最小尺寸 840×520，最大化时不会遮住任务栏。仍恢复 `WS_MINIMIZEBOX` / `WS_MAXIMIZEBOX`，因此任务栏最小化/还原、Win+方向键与 Alt+F4 等系统行为可用；自绘关闭按钮同样调用 `window.close()`，保留编辑器的未保存确认与配置保存流程。控制面板展开时“+”按钮变暗禁用，打开「我的房屋」或进入编辑器时控制面板入口变暗禁用，避免两个浮层互相遮挡，关闭当前浮层后自动恢复。
 
 ## 构建与运行
 
@@ -229,16 +232,18 @@ python packaging\windows\generate_icon.py
 - [Material Symbols Rounded 图标说明与 Apache 2.0 许可](resources/icons/material/README.md)
 - [内置字体许可：Google Sans Flex（SIL OFL 1.1）](resources/fonts/GoogleSansFlex-OFL.txt) / [Noto Sans SC（SIL OFL 1.1）](resources/fonts/NotoSansSC-OFL.txt)
 - [OOP 设计说明（课程报告素材）](docs/oop_report_section.md)
+- [最终报告汇总草稿（课程设计报告素材，待用户审阅）](docs/final_report.md)
 
 ## 验证
 
-- **构建**（2026-12-28）：在 Windows + Qt 6.11.2 MSVC 2022 x64 环境下，使用 CMake 4.3.1 与 Visual Studio NMake 生成器完整构建 `SmartHomeHouse` 及四个测试目标成功（含 QML 缓存编译与字体 / 图标 / 音效资源打包）。
-- **单元测试**（`ui-polish` 分支验证，`ctest` 4/4 通过，四个套件合计 41 项通过、0 项失败）：
+- **构建**（2026-12-29）：在 Windows + Qt 6.11.2 MSVC 2022 x64 环境下，完成基线 `--clean-first` 完整构建；最终提交后再次构建 `SmartHomeHouse` 与 `SmartHomeHouse_qmllint` 目标成功（含 QML 缓存编译与字体 / 图标 / 音效资源打包）。
+- **单元测试**（2026-12-29，`ui-polish` 分支最终验证，`ctest` 4/4 通过；四个测试可执行文件最终复跑合计 **43 项通过、0 项失败**）：
   - `tst_smarthome.exe`：**13 项通过、0 项失败**（含 `DoorLock` 安全逻辑、`CeilingFan`、`SmartTV`、`AirPurifier`、JSON 存取往返与 `removeDevice` 校验）。
-  - `tst_layout.exe`：**10 项通过、0 项失败**（含 `LayoutItem` 多态与工厂、共享墙合并与门窗墙体分段、校验规则、命令模式撤销/重做与合并、原子保存与损坏/高版本文件保护、运行时 `Home` 桥接、端到端切换与状态恢复及未完成操作取消）。
+  - `tst_layout.exe`：**12 项通过、0 项失败**（含 `LayoutItem` 多态与工厂、共享墙合并与门窗墙体分段、校验规则、命令模式撤销/重做与合并、原子保存与损坏/高版本文件保护、运行时 `Home` 桥接、端到端切换与状态恢复、未完成操作取消，以及壁挂设备水平/垂直/斜墙朝向与共享墙选侧、墙体移动/复制/删除/撤销/保存重载、8 类设备点位完整流程与旧版 `schemaVersion: 1` 兼容）。
   - `tst_sky.exe`：**12 项通过、0 项失败**（流星雨与冬季飘雪的渲染、数量适配、分层摆动、鼠标微风及持久化）。
   - `tst_audio.exe`：**6 项通过、0 项失败**（28 个内嵌 WAV 的 UI/设备/场景目录完整性、RIFF PCM16/44.1 kHz 格式、时长与峰值电平，以及音量/静音设置持久化、重复写入去抖、无音频设备时公共 API 安全降级；测试使用独立临时 INI 配置，不读写真实用户设置）。
-- **QML 静态检查**（2026-12-28）：通过 CMake 的 `SmartHomeHouse_qmllint` 目标检查全部 QML，退出码 `0`、**0 条警告**。已移除 15 个面板 / 卡片 / 编辑器文件中 88 处布局管理项上冗余的 `height` 绑定（保留原有 `Layout.preferredHeight`）；对 `qml/theme/Theme.qml` 中由 `StartupFlow` 注入的 `systemAnimationsEnabled` 上下文属性访问，使用局部 `qmllint disable unqualified` 并注明原因，消除 1 条 `[unqualified]` 警告。
+- **QML 静态检查**（2026-12-29）：通过 CMake 的 `SmartHomeHouse_qmllint` 目标检查全部 QML，退出码 `0`、**0 条警告**。最终提交移除 `SettingsPage.qml` 中 3 处包裹文本的固定高度（`32` / `32` / `87`），改由布局按包裹后的内容计算高度；此前已移除 15 个面板 / 卡片 / 编辑器文件中 88 处布局管理项上冗余的 `height` 绑定，并对 `qml/theme/Theme.qml` 中由 `StartupFlow` 注入的 `systemAnimationsEnabled` 上下文属性访问使用局部 `qmllint disable unqualified` 并注明原因。
+- **图标按钮静态审查**（2026-12-29）：逐块检查全部 QML 中 16 个纯图标 `CockpitButton` / `WindowButton`，均设置了非空 `tooltipText`；`CockpitButton` 默认命中区域 40×40，`WindowButton` 为 36×32，唯一显式覆盖尺寸的“+”按钮为 40×40。
 - **无边框窗口交互**（合并前手工验收）：在 150% DPI 的 Windows 桌面上实测顶栏拖动、双击最大化/还原、四边与四角拉伸、最小尺寸限制（窗口最小 840×520，展开抽屉不裁切）、任务栏与 Win+方向键，以及关闭按钮与 Alt+F4 正常退出。另验证了抽屉展开时“+”按钮变暗且无法打开「我的房屋」，以及「我的房屋」/编辑器打开时控制面板入口保持禁用；标题栏图标在日间/夜间与抽屉展开时自动切换墨色。全部通过。
-- **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于命令行程序与单元测试。
+- **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于无 GUI 工具与单元测试；经用户确认，本项目不提供独立命令行可执行文件。
 - **Windows 发布包（2026-12-28，v1.1.0）**：x64 Release 构建（103/103 目标）、`windeployqt` 部署与 Inno Setup 编译均成功；安装包 `SmartHomeHouse-Setup-1.1.0-x64.exe` 为 62,242,751 字节（约 59.36 MiB），SHA-256 为 `0635885B1383A2DA526A4F055FA1F977C3DD9C592A654709ADB83F47E03D17CF`。在临时目录完成静默安装 → 启动 → 静默卸载验证：安装版可独立启动并渲染 3D 驾驶舱，进程加载安装目录内的 Qt6Core / Qt6Quick / Qt6Gui 与 MSVCP140 / VCRUNTIME140；测试安装已卸载，未在目标机器遗留程序、注册表卸载项或快捷方式。`qmltooling` 未随包分发。

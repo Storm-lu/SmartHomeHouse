@@ -13,7 +13,7 @@
 | `qml/` | Qt Quick 表现层 | `Main.qml`、`Splash.qml`、`house.js`（默认 2D/3D 示范户型几何）；`theme/`；`components/{common,window,devices,controlpanel,house,editor,customhouse}/` |
 | `resources/` | 随程序分发的静态资产 | `icons/`、`fonts/`、`sounds/`、`splash/`、`windows/SmartHomeHouse.rc` |
 | `packaging/windows/` | Windows 发布打包 | Inno Setup 脚本、简体中文语言文件、图标生成脚本 |
-| `tests/` | Qt Test 回归测试 | `tst_smarthome`、`tst_layout`、`tst_sky`、`tst_audio`，共 38 项测试 |
+| `tests/` | Qt Test 回归测试 | `tst_smarthome`、`tst_layout`、`tst_sky`、`tst_audio`，共 43 项测试 |
 | `docs/` | 开发与使用文档 | 用户手册、架构、API、项目结构、OOP 设计说明 |
 | 仓库根目录 | 构建入口与约定 | `CMakeLists.txt`、`CMakePresets.json`、`README.md`、`.gitignore` |
 
@@ -46,7 +46,7 @@ qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普�
 
 - **启动**：`AppBootstrap::run()` 创建 `StartupFlow`；`StartupFlow` 先加载独立启动页并注入 `startupState`、`windowChromeBridge`、`systemAnimationsEnabled`，再按真实阶段创建控制器、`SoundManager` 和 `SkySettings`，最后注入上下文与主窗口初始属性并完成首帧交接。
 - **默认全屋控制**：`Main.qml` → `SmartHomeController` → `Home` / `Room` / `Scene` / `LogBook`；传统保存/加载由 `ConfigStorage` 读写单个 JSON 文件。
-- **自定义户型**：`HouseEditorController` 将编辑操作包装为 `LayoutCommand` 并交给 `CommandHistory`；`HouseDocument` 负责共享墙、门窗分段、校验与运行时 `Home` 转换；`HouseStorage` 以 `QSaveFile` 原子写入用户目录的 `houses/*.json` 和 `.drafts/`。`HouseLibraryController` 管理列表、切换与启用前校验，`Main.qml` 使用 `houseLibrary.activeLayout` 驱动 2D/3D 自定义房屋视图。
+- **自定义户型**：`HouseEditorController` 将编辑操作包装为 `LayoutCommand` 并交给 `CommandHistory`；`HouseDocument` 负责共享墙、门窗分段、壁挂设备贴墙位置与朝向（`resolveWallDevicePlacement` / `refreshDerivedGeometry`）、校验与运行时 `Home` 转换；`HouseStorage` 以 `QSaveFile` 原子写入用户目录的 `houses/*.json` 和 `.drafts/`。`HouseLibraryController` 管理列表、切换与启用前校验，`Main.qml` 使用 `houseLibrary.activeLayout` 驱动 2D/3D 自定义房屋视图。
 - **音频与天空效果**：`SoundManager` 只由用户操作反馈驱动，不参与数据加载；`SkySettings` 只持久化流星雨/飘雪偏好，渲染由 `SkyEffectItem` 及两个派生场景图项负责。
 
 ## 4. 常见改动的落点

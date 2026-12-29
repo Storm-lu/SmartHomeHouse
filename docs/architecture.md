@@ -21,7 +21,7 @@
     - `LayoutItem.*`：抽象空间元素基类，封装 ID/名称/坐标/旋转并声明多态契约。
     - `RoomItem.*` / `WallItem.*` / `OpeningItem.*` / `DevicePlacementItem.*`：具体布局元素子类（`RoomItem` 避免与 `core/rooms/Room.h` 重名）。
     - `LayoutItemFactory.*`：按类型键创建或从 JSON 反序列化具体 `LayoutItem`。
-    - `HouseDocument.*`：聚合根，负责共享墙计算、门窗墙体自动分段（`splitWallSegments`）、`schemaVersion` 校验以及与运行时 `Home`/`Scene` 互转。
+    - `HouseDocument.*`：聚合根，负责共享墙计算、门窗墙体自动分段（`splitWallSegments`）、壁挂设备贴墙位置/朝向解析（`resolveWallDevicePlacement`、`refreshDerivedGeometry`）、`schemaVersion` 校验以及与运行时 `Home`/`Scene` 互转。
     - `LayoutValidator.*`：启用前完整校验与编辑时实时放置校验。
     - `commands/LayoutCommand.*` 与 `commands/CommandHistory.*`：经典命令模式实现撤销/重做栈、相邻拖拽合并与脏状态跟踪。
 - `infrastructure/persistence/`：
@@ -34,7 +34,7 @@
 - `qml/`：纯矢量通用双层坡屋顶智能住宅启动画面、默认与自定义 2D/3D 视图、Material 3 风格主题（角色色、状态层、字号行高、动效令牌）、Material Symbols Rounded SVG 图标库（按 DPR 栅格化、固定正方形双向居中）、共享毛玻璃、基础控件、设备卡片与编辑器 UI。
 - `tests/`：
   - `tst_smarthome.cpp`：控制器、8 类设备、删除设备、房间、场景、存储与信号测试（13 项通过）。
-  - `tst_layout.cpp`：布局模型、工厂、共享墙、墙体分段、校验、命令模式、原子存储与端到端切换测试（10 项通过）。
+  - `tst_layout.cpp`：布局模型、工厂、共享墙、墙体分段、校验、命令模式、原子存储、端到端切换，以及壁挂设备朝向/编辑恢复、8 类设备持久化与旧版兼容测试（12 项通过）。
   - `tst_sky.cpp`：流星雨与冬季飘雪的确定性仿真、数量适配、分层、鼠标微风及设置持久化测试（12 项通过）。
   - `tst_audio.cpp`：28 个内嵌 WAV 的目录、格式与电平检查，音量/静音持久化、写入去抖及无音频设备时的安全降级测试（6 项通过）。
 
@@ -48,7 +48,7 @@ qml/
 ├── theme/                                    # Theme（角色色、状态层、字体/动效令牌）、单例 Icons、矢量 SvgIcon 与 GlassSurface
 └── components/
     ├── common/                               # 驾驶舱通用控件（Material 3 状态、≥40×40 热区、统一焦点环与 Tooltip）
-    ├── devices/                              # DeviceCardBase + DeviceCardFactory + 5 类专属设备卡
+    ├── devices/                              # DeviceCardBase + DeviceCardFactory + 8 类专属设备卡
     ├── controlpanel/                         # 440 px 右侧抽屉（左缘附随 `+` 自定义房屋按钮）
     │   ├── ControlPanel.qml                  # 抽屉外壳、页签栏与 4 个底部页签（设备/场景/日志/设置）
     │   ├── DevicePage.qml                    # 设备分页：摘要、场景快捷、房间芯片、搜索与设备卡片
@@ -74,6 +74,7 @@ qml/
 - **默认房屋绝对只读**：默认房屋几何（`house.js`）与初始设备（`seedDemo()`）原封不动保留；每次启动固定加载默认房屋；`HouseStorage` 在底层拒绝覆盖或删除 ID 为 `default` 的文件。
 - **双槽状态隔离**：`SmartHomeController` 在切去自定义房屋时暂存 `m_defaultHome` / `m_defaultScenes`，切回后无损还原默认房屋状态。
 - **无 CSG 墙体门窗切口**：由 `HouseDocument::splitWallSegments` 在 C++ 层将含门窗的墙切分为实墙、窗台下段、过梁上段与门窗扇，QML 仅用 `Repeater3D` 绘制。
+- **壁挂设备贴墙朝向**：壁挂设备（空调、温度传感器、电视）在放置与重载时由 `HouseDocument::resolveWallDevicePlacement` 统一解析：位置吸附到墙中线，旋转使设备局部 X 轴沿墙、正面（3D 局部 +Z）朝向房间；共享墙优先按指针所在侧选房间，位于墙中线及已保存布局则用偏好房间/旋转保持原侧。`refreshDerivedGeometry` 在墙体移动、复制、删除与撤销/重做后重新对齐设备并同步房间归属；编辑器在端点拖动预览中记录沿墙偏移，以保证撤销/取消后设备回到原位。
 - **实时光源数量上限控制**：`CustomHouseScene3D` 将实时 `PointLight` 限制为最多 8 个（优先分配给当前亮灯房间），其余状态标记采用自发光材质，确保跨 GPU 驱动稳定流畅。
 - **内置字体与统一排版**：Google Sans Flex（拉丁字母/数字）与 Noto Sans SC（中文，常规/中等/粗体）随应用打包，启动时安装并设置回退链；主题统一字号、行高与垂直居中，避免依赖目标机器的系统字体。
 - **Material 3 状态层与动效令牌**：按钮、页签、开关、芯片等控件复用角色色和悬停/焦点/按下/禁用状态层；页面、抽屉、面板、设备卡与镜头过渡使用统一时长和缓动。`systemAnimationsEnabled` 为假时，主要过渡缩短到 100 ms，以减少位移动效。

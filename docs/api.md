@@ -118,7 +118,8 @@
 | `commitItemDrag()` | `QString` | 将有效预览提交为移动/调整墙体的可撤销命令；未移动或拖动后还原时不产生历史记录。 |
 | `cancelPendingOperation()` | `bool` | 放弃当前未提交预览并恢复原元素，不影响已提交编辑；若没有预览但当前不是选择工具，则退出到 `select`。有处理时返回 `true`。 |
 
-- **历史与辅助**：`undo()` / `redo()` 返回 `bool`；`snapPoint(x, y, radius = 0.25)`、`previewOpeningAt(kind, x, y, ignoreId = "")`、`previewDeviceAt(deviceType, x, y)` 返回 `QVariantMap`；`hitTest(x, y)` 返回命中的元素 ID（无命中为空串）；`canActivateCurrentHouse()` 返回 `bool`。
+- **历史与辅助**：`undo()` / `redo()` 返回 `bool`；`snapPoint(x, y, radius = 0.25)`、`previewOpeningAt(kind, x, y, ignoreId = "")`、`previewDeviceAt(deviceType, x, y, preferredRoomId = "", preferredRotation = -1.0)` 返回 `QVariantMap`；`hitTest(x, y)` 返回命中的元素 ID（无命中为空串）；`canActivateCurrentHouse()` 返回 `bool`。
+- `previewDeviceAt(...)` 返回 `{ valid, reason, x, y, rotation, roomId, roomName, attachedToId, mounting }`。壁挂设备（空调、温度传感器、电视）吸附到 0.75 m 内最近墙体：`x` / `y` 为墙中线投影点，`rotation` 保证设备局部 X 轴沿墙、正面（3D 局部 +Z）朝向房间；共享墙优先按指针所在侧选择房间，指针位于墙中线或重新载入时通过 `preferredRoomId` / `preferredRotation` 保持原有房间侧。
 - **信号**：`statusMessage(message, isError)`、`activeChanged()`、`documentChanged()`、`stateChanged()`、`toolChanged()`、`selectionChanged()`、`draftChanged()`、`pendingChanged()`。
 
 `setStorageDirectory(dir)` 仅用于测试隔离；`cancelPendingOperation()` 在无未完成操作且已处于 `select` 时返回 `false`。
