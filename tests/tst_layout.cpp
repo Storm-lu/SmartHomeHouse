@@ -6,6 +6,7 @@
 #include "controllers/HouseLibraryController.h"
 #include "controllers/SmartHomeController.h"
 #include "core/devices/base/Device.h"
+#include "core/devices/DeviceFactory.h"
 #include "core/home/Home.h"
 #include "core/layout/DevicePlacementItem.h"
 #include "core/layout/HouseDocument.h"
@@ -88,6 +89,7 @@ private slots:
 	void libraryAndEditorSwitching();
 	void cancelPendingOperation();
 	void wallDeviceFacingAndEditing();
+	void allDeviceTypesPersistenceAndCompatibility();
 };
 
 void TestLayout::factoryAndPolymorphism()
@@ -933,6 +935,325 @@ void TestLayout::wallDeviceFacingAndEditing()
 	QVERIFY(angleClose(tvAfterDelete.value(QStringLiteral("rotation")).toDouble(), rotationBeforeDelete));
 	QCOMPARE(tvAfterDelete.value(QStringLiteral("x")).toDouble(), 2.5);
 	QCOMPARE(tvAfterDelete.value(QStringLiteral("y")).toDouble(), 0.0);
+}
+
+void TestLayout::allDeviceTypesPersistenceAndCompatibility()
+{
+	struct DeviceState
+	{
+		QString type;
+		bool powered = true;
+		QVariantMap properties;
+	};
+	struct Placement
+	{
+		QString type;
+		double x = 0.0;
+		double y = 0.0;
+	};
+
+	QTemporaryDir tempDir;
+	QVERIFY(tempDir.isValid());
+	const QString baseDir = tempDir.path();
+
+	SmartHomeController home;
+	HouseLibraryController library(&home);
+	library.setStorageDirectory(baseDir);
+	HouseEditorController editor(&library);
+	editor.setStorageDirectory(baseDir);
+
+	auto deviceById = [](const QVariantMap& layout, const QString& id) {
+		for (const QVariant& value : layout.value(QStringLiteral("devices")).toList())
+		{
+			const QVariantMap device = value.toMap();
+			if (device.value(QStringLiteral("id")).toString() == id)
+				return device;
+		}
+		return QVariantMap();
+	};
+	auto propertyValue = [](const Device* device, const QString& key) {
+		for (const QVariant& property : device->tunableProperties())
+		{
+			const QVariantMap map = property.toMap();
+			if (map.value(QStringLiteral("key")).toString() == key)
+				return map.value(QStringLiteral("value"));
+		}
+		return QVariant();
+	};
+	auto sameValue = [](const QVariant& actual, const QVariant& expected) {
+		if (expected.typeId() == QMetaType::QString)
+			return actual.toString() == expected.toString();
+		return qAbs(actual.toDouble() - expected.toDouble()) < 1e-9;
+	};
+
+	const QStringList expectedTypes{
+		QStringLiteral("Light"),
+		QStringLiteral("AirConditioner"),
+		QStringLiteral("Curtain"),
+		QStringLiteral("Sensor"),
+		QStringLiteral("DoorLock"),
+		QStringLiteral("CeilingFan"),
+		QStringLiteral("SmartTV"),
+		QStringLiteral("AirPurifier")
+	};
+	const QStringList supportedTypes = DeviceFactory::supportedTypes();
+	QCOMPARE(static_cast<int>(supportedTypes.size()), 8);
+	for (const QString& type : expectedTypes)
+		QVERIFY2(supportedTypes.contains(type), qPrintable(type));
+
+	QCOMPARE(editor.openNewHouse(QStringLiteral("全设备住宅")), QString());
+	const QString houseId = editor.houseId();
+	QVERIFY(!houseId.isEmpty());
+	QCOMPARE(editor.addRoomRect(0.0, 0.0, 8.0, 6.0, QStringLiteral("客厅"), QStringLiteral("living")), QString());
+	QCOMPARE(editor.addOpeningAt(QStringLiteral("window"), 2.5, 0.0), QString());
+	QCOMPARE(editor.addOpeningAt(QStringLiteral("door"), 5.5, 0.0), QString());
+
+	const QList<Placement> placements{
+		{ QStringLiteral("Light"), 2.0, 3.0 },
+		{ QStringLiteral("AirConditioner"), 2.0, 0.1 },
+		{ QStringLiteral("Curtain"), 2.5, 0.1 },
+		{ QStringLiteral("Sensor"), 4.0, 0.1 },
+		{ QStringLiteral("DoorLock"), 5.5, 0.1 },
+		{ QStringLiteral("CeilingFan"), 4.0, 3.0 },
+		{ QStringLiteral("SmartTV"), 6.5, 0.1 },
+		{ QStringLiteral("AirPurifier"), 6.5, 4.5 }
+	};
+	QHash<QString, QString> idByType;
+	for (const Placement& placement : placements)
+	{
+		QCOMPARE(editor.addDeviceAt(placement.type, placement.x, placement.y), QString());
+		const QString id = editor.selectedId();
+		QVERIFY2(!id.isEmpty(), qPrintable(placement.type));
+		idByType.insert(placement.type, id);
+		const QVariantMap placed = deviceById(editor.layout(), id);
+		QCOMPARE(placed.value(QStringLiteral("deviceType")).toString(), placement.type);
+		QVERIFY2(!placed.value(QStringLiteral("roomId")).toString().isEmpty(), qPrintable(placement.type));
+	}
+	QCOMPARE(static_cast<int>(editor.layout().value(QStringLiteral("devices")).toList().size()), 8);
+
+	// Every device can be copied and deleted without touching the original.
+	for (const QString& type : expectedTypes)
+	{
+		const QString originalId = idByType.value(type);
+		const QVariantMap before = deviceById(editor.layout(), originalId);
+		QVERIFY2(!before.isEmpty(), qPrintable(type));
+		editor.setSelectedId(originalId);
+		QCOMPARE(editor.duplicateSelected(), QString());
+		const QString copyId = editor.selectedId();
+		QVERIFY(copyId != originalId);
+		const QVariantMap copy = deviceById(editor.layout(), copyId);
+		QVERIFY2(!copy.isEmpty(), qPrintable(type));
+		QCOMPARE(copy.value(QStringLiteral("deviceType")).toString(), type);
+		QCOMPARE(editor.deleteItem(copyId), QString());
+		QVERIFY(deviceById(editor.layout(), copyId).isEmpty());
+		QCOMPARE(deviceById(editor.layout(), originalId), before);
+	}
+
+	const QList<DeviceState> states{
+		{ QStringLiteral("Light"), false, QVariantMap{
+			{ QStringLiteral("brightness"), QVariant(73) },
+			{ QStringLiteral("colorTemp"), QVariant(4200) } } },
+		{ QStringLiteral("AirConditioner"), true, QVariantMap{
+			{ QStringLiteral("temp"), QVariant(22) },
+			{ QStringLiteral("mode"), QVariant(QStringLiteral("制热")) } } },
+		{ QStringLiteral("Curtain"), true, QVariantMap{
+			{ QStringLiteral("open"), QVariant(64) } } },
+		{ QStringLiteral("Sensor"), true, QVariantMap() },
+		{ QStringLiteral("DoorLock"), false, QVariantMap{
+			{ QStringLiteral("locked"), QVariant(QStringLiteral("已解锁")) },
+			{ QStringLiteral("armed"), QVariant(QStringLiteral("布防")) } } },
+		{ QStringLiteral("CeilingFan"), true, QVariantMap{
+			{ QStringLiteral("speed"), QVariant(3) } } },
+		{ QStringLiteral("SmartTV"), true, QVariantMap{
+			{ QStringLiteral("volume"), QVariant(44) },
+			{ QStringLiteral("source"), QVariant(QStringLiteral("TV")) } } },
+		{ QStringLiteral("AirPurifier"), true, QVariantMap{
+			{ QStringLiteral("mode"), QVariant(QStringLiteral("睡眠")) } } }
+	};
+	QCOMPARE(static_cast<int>(states.size()), 8);
+
+	QCOMPARE(editor.save(), QString());
+	editor.closeEditor();
+	QCOMPARE(library.selectHouse(houseId), QString());
+	QCOMPARE(home.activeHouseId(), houseId);
+	QCOMPARE(static_cast<int>(home.devices().size()), 8);
+	QVERIFY(home.activeHome() != nullptr);
+	for (const DeviceState& state : states)
+	{
+		const QString id = idByType.value(state.type);
+		QVERIFY2(home.activeHome()->findDevice(id) != nullptr, qPrintable(state.type));
+		QCOMPARE(home.setValue(id, QStringLiteral("on"), state.powered), QString());
+		for (auto it = state.properties.constBegin(); it != state.properties.constEnd(); ++it)
+		{
+			const QString error = home.setValue(id, it.key(), it.value());
+			QVERIFY2(error.isEmpty(), qPrintable(state.type + QStringLiteral(".") + it.key() + QStringLiteral(": ") + error));
+		}
+	}
+	for (const DeviceState& state : states)
+	{
+		const Device* runtime = home.activeHome()->findDevice(idByType.value(state.type));
+		QVERIFY2(runtime != nullptr, qPrintable(state.type));
+		QCOMPARE(runtime->powered(), state.powered);
+		for (auto it = state.properties.constBegin(); it != state.properties.constEnd(); ++it)
+		{
+			QVERIFY2(
+				sameValue(propertyValue(runtime, it.key()), it.value()),
+				qPrintable(state.type + QStringLiteral(".") + it.key())
+			);
+		}
+	}
+
+	library.persistActiveCustomState();
+	QString error;
+	std::unique_ptr<HouseDocument> persisted;
+	QVERIFY2(HouseStorage::loadHouse(houseId, persisted, error, baseDir), qPrintable(error));
+	QCOMPARE(persisted->schemaVersion(), 1);
+	QCOMPARE(static_cast<int>(persisted->devices().size()), 8);
+	for (const DeviceState& state : states)
+	{
+		const QString id = idByType.value(state.type);
+		const auto* placed = dynamic_cast<const DevicePlacementItem*>(persisted->findItem(id));
+		QVERIFY2(placed != nullptr, qPrintable(state.type));
+		QCOMPARE(placed->deviceType(), state.type);
+		QCOMPARE(placed->powered(), state.powered);
+		for (auto it = state.properties.constBegin(); it != state.properties.constEnd(); ++it)
+		{
+			QVERIFY2(
+				sameValue(placed->properties().value(it.key()), it.value()),
+				qPrintable(state.type + QStringLiteral(".") + it.key())
+			);
+		}
+	}
+
+	// Switching to the demo house and back must restore the saved custom house.
+	QCOMPARE(library.selectHouse(QStringLiteral("default")), QString());
+	QCOMPARE(home.activeHouseId(), QStringLiteral("default"));
+	QCOMPARE(static_cast<int>(home.devices().size()), 14);
+	QCOMPARE(library.selectHouse(houseId), QString());
+	QCOMPARE(home.activeHouseId(), houseId);
+	QCOMPARE(static_cast<int>(home.devices().size()), 8);
+	QCOMPARE(
+		static_cast<int>(library.activeLayout().value(QStringLiteral("devices")).toList().size()),
+		8
+	);
+	for (const DeviceState& state : states)
+	{
+		const QString id = idByType.value(state.type);
+		const Device* runtime = home.activeHome() ? home.activeHome()->findDevice(id) : nullptr;
+		QVERIFY2(runtime != nullptr, qPrintable(state.type));
+		QCOMPARE(runtime->powered(), state.powered);
+		for (auto it = state.properties.constBegin(); it != state.properties.constEnd(); ++it)
+		{
+			QVERIFY2(
+				sameValue(propertyValue(runtime, it.key()), it.value()),
+				qPrintable(state.type + QStringLiteral(".") + it.key())
+			);
+		}
+	}
+
+	// A fresh controller pair simulates restarting the application.
+	SmartHomeController restartedHome;
+	HouseLibraryController restartedLibrary(&restartedHome);
+	restartedLibrary.setStorageDirectory(baseDir);
+	QCOMPARE(restartedLibrary.selectHouse(houseId), QString());
+	QCOMPARE(restartedHome.activeHouseId(), houseId);
+	QCOMPARE(static_cast<int>(restartedHome.devices().size()), 8);
+	for (const DeviceState& state : states)
+	{
+		const QString id = idByType.value(state.type);
+		const Device* runtime = restartedHome.activeHome()
+			? restartedHome.activeHome()->findDevice(id) : nullptr;
+		QVERIFY2(runtime != nullptr, qPrintable(state.type));
+		QCOMPARE(runtime->powered(), state.powered);
+		for (auto it = state.properties.constBegin(); it != state.properties.constEnd(); ++it)
+		{
+			QVERIFY2(
+				sameValue(propertyValue(runtime, it.key()), it.value()),
+				qPrintable(state.type + QStringLiteral(".") + it.key())
+			);
+		}
+	}
+
+	// A schemaVersion 1 house that only contains the original five device types
+	// must still load, validate and run.
+	const QByteArray legacyJson = QByteArray(R"JSON({
+		"schemaVersion": 1,
+		"id": "legacy-house",
+		"name": "旧版五类设备",
+		"createdAt": "2024-01-01T00:00:00",
+		"updatedAt": "2024-01-01T00:00:00",
+		"rooms": [
+			{ "id": "legacy-room", "name": "旧居", "type": "living", "x": 0, "y": 0, "width": 6, "depth": 5, "floor": "#d9c7a3" }
+		],
+		"walls": [
+			{ "id": "w1", "start": [0, 0], "end": [6, 0], "thickness": 0.2, "height": 2.8 },
+			{ "id": "w2", "start": [6, 0], "end": [6, 5], "thickness": 0.2, "height": 2.8 },
+			{ "id": "w3", "start": [6, 5], "end": [0, 5], "thickness": 0.2, "height": 2.8 },
+			{ "id": "w4", "start": [0, 5], "end": [0, 0], "thickness": 0.2, "height": 2.8 }
+		],
+		"openings": [
+			{ "id": "win1", "wallId": "w1", "type": "window", "offset": 2.4, "width": 1.2, "height": 1.2, "sill": 0.9, "name": "旧窗" },
+			{ "id": "door1", "wallId": "w1", "type": "door", "offset": 4.5, "width": 0.9, "height": 2.1, "sill": 0.0, "name": "旧门" }
+		],
+		"devices": [
+			{ "id": "legacy-light", "name": "旧灯", "type": "Light", "roomId": "legacy-room", "x": 2.0, "y": 2.0, "rotation": 0, "powered": false, "properties": { "brightness": 55, "colorTemp": 3000 } },
+			{ "id": "legacy-ac", "name": "旧空调", "type": "AirConditioner", "roomId": "legacy-room", "x": 2.0, "y": 0.0, "rotation": 0, "powered": true, "attachedToId": "w1", "properties": { "temp": 26, "mode": "制热" } },
+			{ "id": "legacy-curtain", "name": "旧窗帘", "type": "Curtain", "roomId": "legacy-room", "x": 3.0, "y": 0.0, "rotation": 0, "powered": true, "attachedToId": "win1", "properties": { "open": 35 } },
+			{ "id": "legacy-sensor", "name": "旧传感器", "type": "Sensor", "roomId": "legacy-room", "x": 4.0, "y": 0.0, "rotation": 0, "powered": true, "attachedToId": "w1", "properties": {} },
+			{ "id": "legacy-lock", "name": "旧门锁", "type": "DoorLock", "roomId": "legacy-room", "x": 4.95, "y": 0.0, "rotation": 0, "powered": true, "attachedToId": "door1", "properties": { "locked": "已解锁", "armed": "布防" } }
+		]
+	})JSON");
+	const QString legacyPath = HouseStorage::filePathForHouse(QStringLiteral("legacy-house"), baseDir);
+	QVERIFY(writeBytes(legacyPath, legacyJson));
+
+	std::unique_ptr<HouseDocument> legacy;
+	QVERIFY2(HouseStorage::loadFromFile(legacyPath, legacy, error), qPrintable(error));
+	QCOMPARE(legacy->schemaVersion(), 1);
+	QCOMPARE(static_cast<int>(legacy->rooms().size()), 1);
+	QCOMPARE(static_cast<int>(legacy->openings().size()), 2);
+	QCOMPARE(static_cast<int>(legacy->devices().size()), 5);
+
+	const auto* legacyLight = dynamic_cast<const DevicePlacementItem*>(legacy->findItem(QStringLiteral("legacy-light")));
+	QVERIFY(legacyLight != nullptr);
+	QCOMPARE(legacyLight->deviceType(), QStringLiteral("Light"));
+	QVERIFY(!legacyLight->powered());
+	QCOMPARE(legacyLight->properties().value(QStringLiteral("brightness")).toInt(), 55);
+	QCOMPARE(legacyLight->properties().value(QStringLiteral("colorTemp")).toInt(), 3000);
+	const auto* legacyAc = dynamic_cast<const DevicePlacementItem*>(legacy->findItem(QStringLiteral("legacy-ac")));
+	QVERIFY(legacyAc != nullptr);
+	QVERIFY(legacyAc->powered());
+	QCOMPARE(legacyAc->properties().value(QStringLiteral("temp")).toInt(), 26);
+	QCOMPARE(legacyAc->properties().value(QStringLiteral("mode")).toString(), QStringLiteral("制热"));
+	const auto* legacyCurtain = dynamic_cast<const DevicePlacementItem*>(legacy->findItem(QStringLiteral("legacy-curtain")));
+	QVERIFY(legacyCurtain != nullptr);
+	QVERIFY(legacyCurtain->powered());
+	QCOMPARE(legacyCurtain->attachedToId(), QStringLiteral("win1"));
+	QCOMPARE(legacyCurtain->properties().value(QStringLiteral("open")).toInt(), 35);
+	QVERIFY(qAbs(legacyCurtain->x() - 3.0) < 1e-9);
+	QVERIFY(qAbs(legacyCurtain->y()) < 1e-9);
+	const auto* legacySensor = dynamic_cast<const DevicePlacementItem*>(legacy->findItem(QStringLiteral("legacy-sensor")));
+	QVERIFY(legacySensor != nullptr);
+	QVERIFY(legacySensor->powered());
+	QCOMPARE(legacySensor->attachedToId(), QStringLiteral("w1"));
+	QVERIFY(qAbs(legacySensor->x() - 4.0) < 1e-9);
+	QVERIFY(qAbs(legacySensor->y()) < 1e-9);
+	const auto* legacyLock = dynamic_cast<const DevicePlacementItem*>(legacy->findItem(QStringLiteral("legacy-lock")));
+	QVERIFY(legacyLock != nullptr);
+	QVERIFY(legacyLock->powered());
+	QCOMPARE(legacyLock->attachedToId(), QStringLiteral("door1"));
+	QCOMPARE(legacyLock->properties().value(QStringLiteral("locked")).toString(), QStringLiteral("已解锁"));
+	QCOMPARE(legacyLock->properties().value(QStringLiteral("armed")).toString(), QStringLiteral("布防"));
+	QVERIFY(qAbs(legacyLock->x() - 4.95) < 1e-9);
+	QVERIFY(qAbs(legacyLock->y()) < 1e-9);
+
+	QCOMPARE(library.selectHouse(QStringLiteral("legacy-house")), QString());
+	QCOMPARE(home.activeHouseId(), QStringLiteral("legacy-house"));
+	QCOMPARE(static_cast<int>(home.devices().size()), 5);
+	const Device* legacyRuntime = home.activeHome()
+		? home.activeHome()->findDevice(QStringLiteral("legacy-light")) : nullptr;
+	QVERIFY(legacyRuntime != nullptr);
+	QVERIFY(!legacyRuntime->powered());
+	QCOMPARE(propertyValue(legacyRuntime, QStringLiteral("brightness")).toInt(), 55);
 }
 
 QTEST_GUILESS_MAIN(TestLayout)
