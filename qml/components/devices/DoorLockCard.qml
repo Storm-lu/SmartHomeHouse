@@ -125,8 +125,8 @@ DeviceCardBase {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
-                        height: 20
-                        Layout.preferredHeight: 20
+                        height: Theme.lineSection
+                        Layout.preferredHeight: Theme.lineSection
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
@@ -232,8 +232,8 @@ DeviceCardBase {
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
-                    height: 17
-                    Layout.preferredHeight: 17
+                    height: Theme.lineBody
+                    Layout.preferredHeight: Theme.lineBody
                     verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     font.weight: Font.Medium

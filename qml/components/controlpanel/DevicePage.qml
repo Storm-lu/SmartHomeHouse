@@ -189,11 +189,11 @@ ScrollView {
                     Layout.alignment: Qt.AlignHCenter
                     text: searchField.text.trim() !== ""
                         ? ("未找到匹配「" + searchField.text.trim() + "」的设备")
-                        : "当前房间暂无设备"
+                        : (page.allDevices.length === 0 ? "当前房屋暂无设备，可在下方添加" : "当前房间暂无设备")
                     font.pixelSize: Theme.fontBody
                     lineHeight: Theme.lineBody
                     lineHeightMode: Text.FixedHeight
-                    Layout.preferredHeight: 17
+                    Layout.preferredHeight: Theme.lineBody
                     verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     color: Theme.textSecondary
@@ -201,6 +201,7 @@ ScrollView {
                 }
 
                 CockpitButton {
+                    visible: searchField.text.trim() !== "" || page.selectedRoom !== ""
                     Layout.alignment: Qt.AlignHCenter
                     text: searchField.text.trim() !== "" ? "清空搜索" : "显示全部设备"
                     onClicked: {

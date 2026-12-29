@@ -361,7 +361,7 @@ Item {
             font.pixelSize: Theme.fontBody
             lineHeight: Theme.lineBody
             lineHeightMode: Text.FixedHeight
-            height: 17
+            height: Theme.lineBody
             verticalAlignment: Text.AlignVCenter
             font.features: ({ "tnum": 1 })
             color: Theme.textPrimary

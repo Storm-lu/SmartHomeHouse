@@ -111,7 +111,7 @@ ScrollView {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 20
+                        Layout.preferredHeight: Theme.lineSection
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
@@ -218,7 +218,7 @@ ScrollView {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 20
+                        Layout.preferredHeight: Theme.lineSection
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
@@ -239,7 +239,7 @@ ScrollView {
                                 font.pixelSize: Theme.fontBody
                                 lineHeight: Theme.lineBody
                                 lineHeightMode: Text.FixedHeight
-                                Layout.preferredHeight: 17
+                                Layout.preferredHeight: Theme.lineBody
                                 verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Medium
@@ -292,7 +292,7 @@ ScrollView {
                                 font.pixelSize: Theme.fontBody
                                 lineHeight: Theme.lineBody
                                 lineHeightMode: Text.FixedHeight
-                                Layout.preferredHeight: 17
+                                Layout.preferredHeight: Theme.lineBody
                                 verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Medium
@@ -356,7 +356,7 @@ ScrollView {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 20
+                        Layout.preferredHeight: Theme.lineSection
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium

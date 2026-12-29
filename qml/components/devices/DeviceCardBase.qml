@@ -134,7 +134,7 @@ Rectangle {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 20
+                        Layout.preferredHeight: Theme.lineSection
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
@@ -291,7 +291,6 @@ Rectangle {
                 font.pixelSize: Theme.fontCaption
                 lineHeight: Theme.lineCaption
                 lineHeightMode: Text.FixedHeight
-                Layout.preferredHeight: 16
                 verticalAlignment: Text.AlignVCenter
                 font.features: ({ "tnum": 1 })
                 color: Theme.textSecondary

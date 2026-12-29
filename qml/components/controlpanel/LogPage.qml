@@ -76,7 +76,7 @@ ScrollView {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 68
+                Layout.preferredHeight: 72
                 radius: Theme.radiusControl
                 color: Theme.cardBg
                 border.width: 1
@@ -92,7 +92,7 @@ ScrollView {
                         font.pixelSize: Theme.fontMetric
                         lineHeight: Theme.lineMetric
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 25
+                        Layout.preferredHeight: Theme.lineMetric
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Bold
@@ -116,7 +116,7 @@ ScrollView {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 68
+                Layout.preferredHeight: 72
                 radius: Theme.radiusControl
                 color: Theme.cardBg
                 border.width: 1
@@ -132,7 +132,7 @@ ScrollView {
                         font.pixelSize: Theme.fontMetric
                         lineHeight: Theme.lineMetric
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 25
+                        Layout.preferredHeight: Theme.lineMetric
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Bold
@@ -179,7 +179,7 @@ ScrollView {
                     font.pixelSize: Theme.fontSection
                     lineHeight: Theme.lineSection
                     lineHeightMode: Text.FixedHeight
-                    Layout.preferredHeight: 20
+                    Layout.preferredHeight: Theme.lineSection
                     verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     font.weight: Font.Medium
@@ -286,7 +286,7 @@ ScrollView {
                         font.pixelSize: Theme.fontSection
                         lineHeight: Theme.lineSection
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 20
+                        Layout.preferredHeight: Theme.lineSection
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
@@ -370,8 +370,6 @@ ScrollView {
                             font.pixelSize: Theme.fontCaption
                             lineHeight: Theme.lineCaption
                             lineHeightMode: Text.FixedHeight
-                            height: 16
-                            Layout.preferredHeight: 16
                             verticalAlignment: Text.AlignVCenter
                             font.features: ({ "tnum": 1 })
                             color: entryBox.isError ? Theme.alarmText : Theme.textPrimary

@@ -396,7 +396,7 @@ Item {
                         font.pixelSize: Theme.fontTitle
                         lineHeight: Theme.lineTitle
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 25
+                        Layout.preferredHeight: Theme.lineTitle
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium
@@ -441,7 +441,7 @@ Item {
                     // Active devices
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 60
+                        Layout.preferredHeight: 64
                         radius: Theme.radiusControl
                         color: Theme.cardBg
                         border.width: 1
@@ -458,7 +458,7 @@ Item {
                                 font.pixelSize: Theme.fontMetric
                                 lineHeight: Theme.lineMetric
                                 lineHeightMode: Text.FixedHeight
-                                Layout.preferredHeight: 25
+                                Layout.preferredHeight: Theme.lineMetric
                                 verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Bold
@@ -482,7 +482,7 @@ Item {
                     // Indoor temperature from real sensor
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 60
+                        Layout.preferredHeight: 64
                         radius: Theme.radiusControl
                         color: Theme.cardBg
                         border.width: 1
@@ -498,7 +498,7 @@ Item {
                                 font.pixelSize: Theme.fontMetric
                                 lineHeight: Theme.lineMetric
                                 lineHeightMode: Text.FixedHeight
-                                Layout.preferredHeight: 25
+                                Layout.preferredHeight: Theme.lineMetric
                                 verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Bold
@@ -524,7 +524,7 @@ Item {
                     // Security / offline alert status
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 60
+                        Layout.preferredHeight: 64
                         radius: Theme.radiusControl
                         color: root.alertCount > 0 ? Theme.tintAlarm : Theme.cardBg
                         border.width: 1
@@ -541,7 +541,7 @@ Item {
                                 font.pixelSize: Theme.fontMetric
                                 lineHeight: Theme.lineMetric
                                 lineHeightMode: Text.FixedHeight
-                                Layout.preferredHeight: 25
+                                Layout.preferredHeight: Theme.lineMetric
                                 verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 font.weight: Font.Bold
@@ -795,7 +795,6 @@ Item {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 16
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         font.weight: Font.Medium

@@ -129,6 +129,43 @@ ScrollView {
 
         Item { Layout.preferredHeight: Theme.space1 }
 
+        // Friendly empty state for new custom houses with zero scenes
+        Rectangle {
+            visible: page.scenes.length === 0
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.space4
+            Layout.rightMargin: Theme.space4
+            implicitHeight: 120
+            radius: Theme.radiusCard
+            color: Theme.cardBg
+            border.width: 1
+            border.color: Theme.borderSubtle
+
+            ColumnLayout {
+                anchors.centerIn: parent
+                spacing: Theme.space2
+
+                SvgIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    pathData: Icons.tabScenes
+                    size: Theme.iconXl
+                    color: Theme.textSecondary
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "暂无场景，可在下方创建第一个智能场景"
+                    font.pixelSize: Theme.fontCaption
+                    lineHeight: Theme.lineCaption
+                    lineHeightMode: Text.FixedHeight
+                    Layout.preferredHeight: Theme.lineCaption
+                    verticalAlignment: Text.AlignVCenter
+                    color: Theme.textSecondary
+                    textFormat: Text.PlainText
+                }
+            }
+        }
+
         // Scene cards with expandable action preview list
         Repeater {
             model: page.scenes
@@ -200,7 +237,7 @@ ScrollView {
                                     font.pixelSize: Theme.fontSection
                                     lineHeight: Theme.lineSection
                                     lineHeightMode: Text.FixedHeight
-                                    Layout.preferredHeight: 20
+                                    Layout.preferredHeight: Theme.lineSection
                                     verticalAlignment: Text.AlignVCenter
                                     font.features: ({ "tnum": 1 })
                                     font.weight: Font.Medium
@@ -312,8 +349,6 @@ ScrollView {
                                     font.pixelSize: Theme.fontCaption
                                     lineHeight: Theme.lineCaption
                                     lineHeightMode: Text.FixedHeight
-                                    height: 16
-                                    Layout.preferredHeight: 16
                                     verticalAlignment: Text.AlignVCenter
                                     font.features: ({ "tnum": 1 })
                                     color: Theme.textPrimary
@@ -352,7 +387,7 @@ ScrollView {
                     font.pixelSize: Theme.fontSection
                     lineHeight: Theme.lineSection
                     lineHeightMode: Text.FixedHeight
-                    Layout.preferredHeight: 20
+                    Layout.preferredHeight: Theme.lineSection
                     verticalAlignment: Text.AlignVCenter
                     font.features: ({ "tnum": 1 })
                     font.weight: Font.Medium
@@ -508,7 +543,7 @@ ScrollView {
                             font.pixelSize: Theme.fontBody
                             lineHeight: Theme.lineBody
                             lineHeightMode: Text.FixedHeight
-                            Layout.preferredHeight: 17
+                            Layout.preferredHeight: Theme.lineBody
                             verticalAlignment: Text.AlignVCenter
                             font.features: ({ "tnum": 1 })
                             font.weight: Font.Medium
