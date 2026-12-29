@@ -93,6 +93,14 @@ function drawDeviceGlyph(ctx, deviceType, cx, cy, r, strokeColor) {
         ctx.moveTo(0, s * 0.40); ctx.lineTo(0, s * 0.68)
         ctx.moveTo(-s * 0.42, s * 0.68); ctx.lineTo(s * 0.42, s * 0.68)
         ctx.stroke()
+    } else if (deviceType === "AirPurifier") {
+        // Tower body + concentric intake ring
+        ctx.beginPath()
+        ctx.rect(-s * 0.56, -s * 0.72, s * 1.12, s * 1.44)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.arc(0, -s * 0.08, s * 0.28, 0, Math.PI * 2)
+        ctx.stroke()
     } else {
         // Default center dot
         ctx.beginPath()

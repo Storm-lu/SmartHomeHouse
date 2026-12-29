@@ -261,6 +261,11 @@ Item {
                 readonly property int openPct: rt
                     ? Number(root.findProp(rt, "open", 60))
                     : Number((modelData.properties && modelData.properties.open) || 60)
+                readonly property int pm25: rt
+                    ? Number(root.findProp(rt, "pm25", 42))
+                    : Number((modelData.properties && modelData.properties.pm25) || 42)
+                readonly property color airColor: pm25 <= 25 ? Theme.accentSafe
+                    : (pm25 <= 50 ? Theme.accentLight : Theme.accentAlarm)
                 readonly property int kelvin: rt
                     ? Number(root.findProp(rt, "colorTemp", 4000))
                     : Number((modelData.properties && modelData.properties.colorTemp) || 4000)
@@ -277,8 +282,9 @@ Item {
                         : (devType === "CeilingFan" ? Math.min(root.wallCap - 14, 240)
                         : (devType === "AirConditioner" ? Math.min(root.wallCap - 10, 200)
                         : (devType === "SmartTV" ? Math.min(root.wallCap - 24, 118)
+                        : (devType === "AirPurifier" ? 42
                         : (devType === "DoorLock" ? Math.min(root.wallCap, 125)
-                        : (devType === "Curtain" ? Math.min(root.wallCap * 0.55, 110) : 90))))),
+                        : (devType === "Curtain" ? Math.min(root.wallCap * 0.55, 110) : 90)))))),
                     root.mz(modelData.y)
                 )
                 eulerRotation.y: -Number(modelData.rotation || 0)
@@ -286,6 +292,7 @@ Item {
                 // Default marker for Light, AirConditioner, Curtain, Sensor, DoorLock
                 Model {
                     visible: devNode.devType !== "CeilingFan" && devNode.devType !== "SmartTV"
+                        && devNode.devType !== "AirPurifier"
                     pickable: visible
                     objectName: devNode.pickTag
                     source: devNode.devType === "Light" ? "#Sphere"
@@ -303,6 +310,40 @@ Item {
                         lighting: (devNode.isOn || devNode.devType === "DoorLock")
                             ? PrincipledMaterial.NoLighting : PrincipledMaterial.FragmentLighting
                         roughness: 0.4
+                    }
+                }
+
+                // AirPurifier: vertical tower + PM2.5 quality indicator ring
+                Node {
+                    visible: devNode.devType === "AirPurifier"
+
+                    Model {
+                        pickable: devNode.devType === "AirPurifier"
+                        objectName: devNode.pickTag
+                        source: "#Cube"
+                        scale: Qt.vector3d(0.36, 0.78, 0.36)
+                        materials: PrincipledMaterial {
+                            baseColor: devNode.isOn ? "#E8EEF5" : "#6D7A91"
+                            roughness: 0.48
+                        }
+                    }
+
+                    Model {
+                        pickable: devNode.devType === "AirPurifier"
+                        objectName: devNode.pickTag
+                        source: "#Cylinder"
+                        position: Qt.vector3d(0, 41, 0)
+                        scale: Qt.vector3d(0.30, 0.04, 0.30)
+                        materials: PrincipledMaterial {
+                            baseColor: devNode.isOn ? devNode.airColor : "#465066"
+                            emissiveFactor: devNode.isOn
+                                ? Qt.vector3d(devNode.airColor.r, devNode.airColor.g, devNode.airColor.b)
+                                : Qt.vector3d(0, 0, 0)
+                            lighting: devNode.isOn
+                                ? PrincipledMaterial.NoLighting
+                                : PrincipledMaterial.FragmentLighting
+                            roughness: 0.25
+                        }
                     }
                 }
 

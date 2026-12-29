@@ -48,6 +48,7 @@ QtObject {
     readonly property string unlock: "lock_open"
     readonly property string fan: "ceiling_fan"
     readonly property string tv: "tv"
+    readonly property string purifier: "air_purifier"
 
     readonly property string sceneHome: "home"
     readonly property string sceneAway: "logout"
@@ -89,6 +90,8 @@ QtObject {
             return fan
         if (deviceType === "SmartTV")
             return tv
+        if (deviceType === "AirPurifier")
+            return purifier
         return tabDevices
     }
 

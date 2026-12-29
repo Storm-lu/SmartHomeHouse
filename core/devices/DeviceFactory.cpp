@@ -1,6 +1,7 @@
 #include "DeviceFactory.h"
 
 #include "climate/AirConditioner.h"
+#include "climate/AirPurifier.h"
 #include "climate/CeilingFan.h"
 #include "curtains/Curtain.h"
 #include "lighting/Light.h"
@@ -83,6 +84,14 @@ namespace
 				Device::MountingType::Wall,
 				false,
 				[](const QString& id, const QString& name) -> Device* { return new SmartTV(id, name); }
+			},
+			{
+				QStringLiteral("AirPurifier"),
+				{ QStringLiteral("purifier"), QStringLiteral("airpurifier") },
+				QStringLiteral("空气净化器"),
+				Device::MountingType::Floor,
+				false,
+				[](const QString& id, const QString& name) -> Device* { return new AirPurifier(id, name); }
 			}
 		};
 		return specs;

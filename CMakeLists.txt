@@ -20,6 +20,8 @@ set(SMART_HOME_CORE_SOURCES
 	${SMART_HOME_ROOT}/core/devices/climate/AirConditioner.cpp
 	${SMART_HOME_ROOT}/core/devices/climate/CeilingFan.h
 	${SMART_HOME_ROOT}/core/devices/climate/CeilingFan.cpp
+	${SMART_HOME_ROOT}/core/devices/climate/AirPurifier.h
+	${SMART_HOME_ROOT}/core/devices/climate/AirPurifier.cpp
 	${SMART_HOME_ROOT}/core/devices/media/SmartTV.h
 	${SMART_HOME_ROOT}/core/devices/media/SmartTV.cpp
 	${SMART_HOME_ROOT}/core/devices/curtains/Curtain.h
@@ -140,7 +142,8 @@ set(SMART_HOME_DEVICES_QML_FILES
 	SensorCard.qml
 	DoorLockCard.qml
 	CeilingFanCard.qml
-	SmartTvCard.qml)
+	SmartTvCard.qml
+	AirPurifierCard.qml)
 set(SMART_HOME_DEVICES_QML_SOURCES)
 foreach(qml_file IN LISTS SMART_HOME_DEVICES_QML_FILES)
 	set(qml_path ${SMART_HOME_DEVICES_DIR}/${qml_file})

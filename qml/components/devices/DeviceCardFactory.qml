@@ -28,7 +28,8 @@ Loader {
         "Sensor": sensorComp,
         "DoorLock": lockComp,
         "CeilingFan": fanComp,
-        "SmartTV": tvComp
+        "SmartTV": tvComp,
+        "AirPurifier": purifierComp
     })
 
     sourceComponent: cardMap[deviceType] || fallbackComp
@@ -112,6 +113,16 @@ Loader {
     Component {
         id: tvComp
         SmartTvCard {
+            device: factory.device
+            backend: factory.backend
+            soundManager: factory.soundManager
+            expanded: factory.expanded
+        }
+    }
+
+    Component {
+        id: purifierComp
+        AirPurifierCard {
             device: factory.device
             backend: factory.backend
             soundManager: factory.soundManager

@@ -89,6 +89,7 @@ private slots:
 	void doorLockAndRemoveDevice();
 	void ceilingFanDevice();
 	void smartTvDevice();
+	void airPurifierDevice();
 };
 
 void TestSmartHomeController::initialState()
@@ -98,7 +99,7 @@ void TestSmartHomeController::initialState()
 	QCOMPARE(static_cast<int>(controller.rooms().size()), 8);
 	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
 	QCOMPARE(static_cast<int>(controller.scenes().size()), 4);
-	QCOMPARE(static_cast<int>(controller.types().size()), 7);
+	QCOMPARE(static_cast<int>(controller.types().size()), 8);
 	QVERIFY(controller.logs().isEmpty());
 
 	const QVariantMap livingRoom = findRoom(controller, QStringLiteral("客厅"));
@@ -541,6 +542,33 @@ void TestSmartHomeController::smartTvDevice()
 	QCOMPARE(controller.setValue(QStringLiteral("TV1"), QStringLiteral("source"), QStringLiteral("TV")), QString());
 	QCOMPARE(controller.load(cfgPath), QString());
 	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("TV1")), QStringLiteral("source")).value(QStringLiteral("value")).toString(), QStringLiteral("投屏"));
+}
+
+void TestSmartHomeController::airPurifierDevice()
+{
+	SmartHomeController controller;
+	QCOMPARE(controller.addDevice(QStringLiteral("客厅"), QStringLiteral("purifier"), QStringLiteral("AP1"), QStringLiteral("空气净化器")), QString());
+	QVariantMap ap = findDevice(controller, QStringLiteral("AP1"));
+	QVERIFY(!ap.isEmpty());
+	QCOMPARE(ap.value(QStringLiteral("type")).toString(), QStringLiteral("AirPurifier"));
+	QCOMPARE(ap.value(QStringLiteral("mounting")).toString(), QStringLiteral("floor"));
+	QCOMPARE(findProperty(ap, QStringLiteral("pm25")).value(QStringLiteral("value")).toInt(), 42);
+
+	QCOMPARE(controller.setPower(QStringLiteral("AP1"), true), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("AP1")), QStringLiteral("pm25")).value(QStringLiteral("value")).toInt(), 14);
+	QCOMPARE(controller.setValue(QStringLiteral("AP1"), QStringLiteral("mode"), QStringLiteral("强力")), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("AP1")), QStringLiteral("pm25")).value(QStringLiteral("value")).toInt(), 6);
+	QCOMPARE(controller.setValue(QStringLiteral("AP1"), QStringLiteral("mode"), QStringLiteral("狂暴")), QStringLiteral("可选值：自动/睡眠/强力"));
+	QCOMPARE(controller.setValue(QStringLiteral("AP1"), QStringLiteral("pm25"), 1), QStringLiteral("该属性不可设置"));
+	QVERIFY(controller.describe(QStringLiteral("AP1")).contains(QStringLiteral("强力")));
+
+	QTemporaryDir tempDir;
+	QVERIFY(tempDir.isValid());
+	const QString cfgPath = tempDir.filePath(QStringLiteral("ap.json"));
+	QCOMPARE(controller.save(cfgPath), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("AP1"), QStringLiteral("mode"), QStringLiteral("睡眠")), QString());
+	QCOMPARE(controller.load(cfgPath), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("AP1")), QStringLiteral("mode")).value(QStringLiteral("value")).toString(), QStringLiteral("强力"));
 }
 
 QTEST_GUILESS_MAIN(TestSmartHomeController)
