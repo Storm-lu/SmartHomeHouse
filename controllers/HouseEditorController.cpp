@@ -554,7 +554,8 @@ QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, do
 	double py = LayoutDefaults::snapToGrid(y);
 	QString attachedId;
 
-	if (deviceType == QStringLiteral("Curtain"))
+	const Device::MountingType mounting = DeviceFactory::mountingType(deviceType);
+	if (mounting == Device::MountingType::Window)
 	{
 		if (const OpeningItem* win = m_document->findNearestOpening(x, y, QStringLiteral("window"), 1.0))
 		{
@@ -563,13 +564,23 @@ QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, do
 			attachedId = win->id();
 		}
 	}
-	else if (deviceType == QStringLiteral("DoorLock"))
+	else if (mounting == Device::MountingType::Door)
 	{
 		if (const OpeningItem* door = m_document->findNearestOpening(x, y, QStringLiteral("door"), 1.0))
 		{
 			px = door->x();
 			py = door->y();
 			attachedId = door->id();
+		}
+	}
+	else if (mounting == Device::MountingType::Wall)
+	{
+		WallProjection proj;
+		if (const WallItem* wall = m_document->findNearestWall(x, y, 0.75, &proj))
+		{
+			px = proj.x;
+			py = proj.y;
+			attachedId = wall->id();
 		}
 	}
 
@@ -585,6 +596,7 @@ QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, do
 	res.insert(QStringLiteral("roomId"), room ? room->id() : QString());
 	res.insert(QStringLiteral("roomName"), room ? room->name() : QString());
 	res.insert(QStringLiteral("attachedToId"), attachedId);
+	res.insert(QStringLiteral("mounting"), Device::mountingTypeKey(mounting));
 	return res;
 }
 
@@ -613,7 +625,7 @@ QString HouseEditorController::addDeviceAt(const QString& deviceType, double x, 
 		preview.value(QStringLiteral("y")).toDouble()
 	);
 	dev->setAttachedToId(preview.value(QStringLiteral("attachedToId")).toString());
-	if (resolvedType == QStringLiteral("Light") || resolvedType == QStringLiteral("DoorLock"))
+	if (DeviceFactory::defaultPoweredOn(resolvedType))
 		dev->setPowered(true);
 
 	const QString err = executeCommand(
@@ -638,7 +650,19 @@ QString HouseEditorController::moveItemTo(const QString& id, double x, double y,
 	auto copy = item->clone();
 	const double nx = LayoutDefaults::snapToGrid(x);
 	const double ny = LayoutDefaults::snapToGrid(y);
-	copy->translate(nx - item->x(), ny - item->y());
+	if (auto* dev = dynamic_cast<DevicePlacementItem*>(copy.get()))
+	{
+		const QVariantMap preview = previewDeviceAt(dev->deviceType(), nx, ny);
+		dev->setPosition(preview.value(QStringLiteral("x")).toDouble(),
+			preview.value(QStringLiteral("y")).toDouble());
+		dev->setAttachedToId(preview.value(QStringLiteral("attachedToId")).toString());
+		if (!preview.value(QStringLiteral("roomId")).toString().isEmpty())
+			dev->setRoomId(preview.value(QStringLiteral("roomId")).toString());
+	}
+	else
+	{
+		copy->translate(nx - item->x(), ny - item->y());
+	}
 	return executeCommand(std::make_unique<ReplaceItemCommand>(std::move(copy), QStringLiteral("移动元素"), merge));
 }
 
@@ -754,6 +778,8 @@ QString HouseEditorController::duplicateSelected()
 	const QString newId = LayoutItemFactory::newId(copy->itemType());
 	copy->setId(newId);
 	copy->translate(0.5, 0.5);
+	if (auto* dev = dynamic_cast<DevicePlacementItem*>(copy.get()))
+		dev->setAttachedToId(QString());
 	if (auto* room = dynamic_cast<RoomItem*>(copy.get()))
 		room->setName(room->name() + QStringLiteral(" 副本"));
 
@@ -1027,7 +1053,19 @@ QString HouseEditorController::updateItemDrag(double x, double y)
 		// Keep the grab offset so the object does not jump under the pointer.
 		const double nx = LayoutDefaults::snapToGrid(x - m_pendingGrabOffsetX);
 		const double ny = LayoutDefaults::snapToGrid(y - m_pendingGrabOffsetY);
-		copy->translate(nx - copy->x(), ny - copy->y());
+		if (auto* dev = dynamic_cast<DevicePlacementItem*>(copy.get()))
+		{
+			dev->setPosition(nx, ny);
+			// Release opening attachment while dragging so refreshDerivedGeometry
+			// does not snap the device back onto its old door/window.
+			dev->setAttachedToId(QString());
+			if (const RoomItem* room = m_document->findRoomAt(nx, ny))
+				dev->setRoomId(room->id());
+		}
+		else
+		{
+			copy->translate(nx - copy->x(), ny - copy->y());
+		}
 		applyDragPreview(std::move(copy));
 		return {};
 	}

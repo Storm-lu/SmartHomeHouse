@@ -39,13 +39,16 @@ Item {
     readonly property int activeDeviceCount: devices.filter(d => d.on).length
     readonly property int totalDeviceCount: devices.length
     readonly property int offlineDeviceCount: devices.filter(d => !d.online).length
-    readonly property int unlockedDoorCount: devices.filter(d => {
-        if (d.type !== "DoorLock" || !d.props)
-            return false
-        const lockProp = d.props.find(p => p.key === "locked")
-        return lockProp && String(lockProp.value) === "已解锁"
-    }).length
-    readonly property int alertCount: offlineDeviceCount + unlockedDoorCount
+    readonly property var alertDevices: devices.filter(d => Boolean(d.alertActive))
+    readonly property int activeAlertCount: alertDevices.length
+    readonly property int alertCount: offlineDeviceCount + activeAlertCount
+    readonly property string primaryAlertText: {
+        if (offlineDeviceCount > 0)
+            return offlineDeviceCount + " 离线"
+        if (activeAlertCount > 0)
+            return String(alertDevices[0].alertMessage || "告警")
+        return "安全"
+    }
 
     readonly property string primaryTemperatureText: {
         let candidate = null
@@ -159,7 +162,7 @@ Item {
             run(backend.setAllPower(true), SoundManager.LightOn, "已开启全屋设备")
             return
         }
-        const snap = snapshotDevices(d => d.on)
+        const snap = snapshotDevices(d => d.on && d.participatesInAllOff !== false)
         const error = backend.setAllPower(false)
         if (error) {
             run(error)
@@ -534,9 +537,7 @@ Item {
                             spacing: 0
 
                             Text {
-                                text: root.offlineDeviceCount > 0
-                                    ? (root.offlineDeviceCount + " 离线")
-                                    : (root.unlockedDoorCount > 0 ? "门未锁" : "安全")
+                                text: root.primaryAlertText
                                 font.pixelSize: Theme.fontMetric
                                 lineHeight: Theme.lineMetric
                                 lineHeightMode: Text.FixedHeight

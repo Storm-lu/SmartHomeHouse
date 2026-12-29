@@ -39,6 +39,44 @@ bool Device::isLightSource() const
 	return false;
 }
 
+bool Device::participatesInAllOff() const
+{
+	return true;
+}
+
+bool Device::isAlertActive() const
+{
+	return false;
+}
+
+QString Device::alertMessage() const
+{
+	return {};
+}
+
+Device::MountingType Device::mountingType() const
+{
+	return MountingType::Floor;
+}
+
+bool Device::defaultPoweredOn() const
+{
+	return false;
+}
+
+QString Device::mountingTypeKey(MountingType mounting)
+{
+	switch (mounting)
+	{
+	case MountingType::Wall: return QStringLiteral("wall");
+	case MountingType::Ceiling: return QStringLiteral("ceiling");
+	case MountingType::Window: return QStringLiteral("window");
+	case MountingType::Door: return QStringLiteral("door");
+	case MountingType::Floor:
+	default: return QStringLiteral("floor");
+	}
+}
+
 bool Device::changePower(bool powered)
 {
 	if (!m_online)

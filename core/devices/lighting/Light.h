@@ -32,6 +32,8 @@ public:
     bool validateAction(const QString& key, const QVariant& value, QString& error) const override;
     bool applyAction(const QString& key, const QVariant& value, QString& error) override;
     bool isLightSource() const override;
+    MountingType mountingType() const override;
+    bool defaultPoweredOn() const override;
 
     int brightness() const;
     int colorTemp() const;

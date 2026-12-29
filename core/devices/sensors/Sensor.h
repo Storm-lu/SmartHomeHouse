@@ -21,6 +21,7 @@ public:
     QVariantList tunableProperties() const override;
     bool validateAction(const QString& key, const QVariant& value, QString& error) const override;
     bool applyAction(const QString& key, const QVariant& value, QString& error) override;
+    MountingType mountingType() const override;
 
     QString sensorType() const;
     double reading() const;

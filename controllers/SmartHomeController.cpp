@@ -58,6 +58,10 @@ namespace
 		map.insert(QStringLiteral("type"), device->deviceType());
 		map.insert(QStringLiteral("on"), device->powered());
 		map.insert(QStringLiteral("online"), device->online());
+		map.insert(QStringLiteral("alertActive"), device->isAlertActive());
+		map.insert(QStringLiteral("alertMessage"), device->alertMessage());
+		map.insert(QStringLiteral("participatesInAllOff"), device->participatesInAllOff());
+		map.insert(QStringLiteral("mounting"), Device::mountingTypeKey(device->mountingType()));
 		map.insert(QStringLiteral("props"), device->tunableProperties());
 		return map;
 	}

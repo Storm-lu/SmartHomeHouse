@@ -84,6 +84,8 @@ bool Room::setAllPower(bool powered, QString* error)
 {
 	for (Device* device : m_devices)
 	{
+		if (!powered && !device->participatesInAllOff())
+			continue;
 		if (!device->setPowered(powered))
 		{
 			if (error)

@@ -1,10 +1,10 @@
 #ifndef DEVICEFACTORY_H
 #define DEVICEFACTORY_H
 
+#include "base/Device.h"
+
 #include <QString>
 #include <QStringList>
-
-class Device;
 
 class DeviceFactory
 {
@@ -16,7 +16,10 @@ public:
         QString* error = nullptr
     );
     static QStringList supportedTypes();
+    static QString canonicalType(const QString& type);
     static QString displayName(const QString& type);
+    static Device::MountingType mountingType(const QString& type);
+    static bool defaultPoweredOn(const QString& type);
 };
 
 #endif // DEVICEFACTORY_H

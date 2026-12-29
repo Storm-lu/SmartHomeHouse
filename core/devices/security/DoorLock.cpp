@@ -59,6 +59,26 @@ bool DoorLock::setPowered(bool powered)
 	return changePower(powered);
 }
 
+bool DoorLock::isAlertActive() const
+{
+	return !m_locked;
+}
+
+QString DoorLock::alertMessage() const
+{
+	return m_locked ? QString() : QStringLiteral("门未锁");
+}
+
+Device::MountingType DoorLock::mountingType() const
+{
+	return MountingType::Door;
+}
+
+bool DoorLock::defaultPoweredOn() const
+{
+	return true;
+}
+
 void DoorLock::setLocked(bool locked)
 {
 	if (m_locked == locked)

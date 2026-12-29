@@ -32,6 +32,10 @@ public:
     QVariantList tunableProperties() const override;
     bool validateAction(const QString& key, const QVariant& value, QString& error) const override;
     bool applyAction(const QString& key, const QVariant& value, QString& error) override;
+    bool isAlertActive() const override;
+    QString alertMessage() const override;
+    MountingType mountingType() const override;
+    bool defaultPoweredOn() const override;
 
     bool locked() const;
     bool armed() const;

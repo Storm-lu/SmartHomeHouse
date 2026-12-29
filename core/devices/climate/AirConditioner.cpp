@@ -51,6 +51,11 @@ bool AirConditioner::setPowered(bool powered)
 	return changePower(powered);
 }
 
+Device::MountingType AirConditioner::mountingType() const
+{
+	return MountingType::Wall;
+}
+
 void AirConditioner::setTargetTemperature(int targetTemperature)
 {
 	targetTemperature = qBound(16, targetTemperature, 30);

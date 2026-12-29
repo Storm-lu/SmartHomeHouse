@@ -29,6 +29,11 @@ bool Sensor::setPowered(bool powered)
 	return changePower(powered);
 }
 
+Device::MountingType Sensor::mountingType() const
+{
+	return MountingType::Wall;
+}
+
 void Sensor::setReading(double reading)
 {
 	if (qFuzzyCompare(m_reading, reading))

@@ -20,6 +20,16 @@ bool Light::isLightSource() const
 	return true;
 }
 
+Device::MountingType Light::mountingType() const
+{
+	return MountingType::Ceiling;
+}
+
+bool Light::defaultPoweredOn() const
+{
+	return true;
+}
+
 int Light::brightness() const
 {
 	return m_brightness;

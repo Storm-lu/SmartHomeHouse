@@ -11,16 +11,7 @@ namespace
 {
 	QString canonicalDeviceType(const QString& type)
 	{
-		for (const QString& supported : DeviceFactory::supportedTypes())
-		{
-			if (type.compare(supported, Qt::CaseInsensitive) == 0)
-				return supported;
-		}
-		if (type.compare(QStringLiteral("ac"), Qt::CaseInsensitive) == 0)
-			return QStringLiteral("AirConditioner");
-		if (type.compare(QStringLiteral("lock"), Qt::CaseInsensitive) == 0)
-			return QStringLiteral("DoorLock");
-		return {};
+		return DeviceFactory::canonicalType(type);
 	}
 }
 
@@ -214,6 +205,7 @@ QVariantMap DevicePlacementItem::toVariantMap() const
 	QVariantMap map = LayoutItem::toVariantMap();
 	map.insert(QStringLiteral("deviceType"), m_deviceType);
 	map.insert(QStringLiteral("deviceTypeLabel"), DeviceFactory::displayName(m_deviceType));
+	map.insert(QStringLiteral("mounting"), Device::mountingTypeKey(DeviceFactory::mountingType(m_deviceType)));
 	map.insert(QStringLiteral("roomId"), m_roomId);
 	map.insert(QStringLiteral("attachedToId"), m_attachedToId);
 	map.insert(QStringLiteral("powered"), m_powered);

@@ -32,12 +32,29 @@ public:
 
 	// Every concrete device must provide its own status text, editable
 	// properties and action validation.  The UI never needs a type switch.
+	enum class MountingType
+	{
+		Floor,
+		Wall,
+		Ceiling,
+		Window,
+		Door
+	};
+	Q_ENUM(MountingType)
+
 	virtual QString deviceType() const = 0;
 	virtual QString describe() const = 0;
 	virtual QVariantList tunableProperties() const = 0;
 	virtual bool validateAction(const QString& key, const QVariant& value, QString& error) const = 0;
 	virtual bool applyAction(const QString& key, const QVariant& value, QString& error) = 0;
 	virtual bool isLightSource() const;
+	virtual bool participatesInAllOff() const;
+	virtual bool isAlertActive() const;
+	virtual QString alertMessage() const;
+	virtual MountingType mountingType() const;
+	virtual bool defaultPoweredOn() const;
+
+	static QString mountingTypeKey(MountingType mounting);
 
 public slots:
 	virtual bool setPowered(bool powered) = 0;

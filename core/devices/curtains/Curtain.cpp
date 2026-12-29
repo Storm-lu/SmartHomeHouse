@@ -24,6 +24,11 @@ bool Curtain::setPowered(bool powered)
 	return changePower(powered);
 }
 
+Device::MountingType Curtain::mountingType() const
+{
+	return MountingType::Window;
+}
+
 void Curtain::setOpening(int opening)
 {
 	opening = qBound(0, opening, 100);
