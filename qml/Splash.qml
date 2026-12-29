@@ -544,48 +544,53 @@ Window {
                     }
 
                     // Windows (front-left & right gable + attic)
-                    ShapePath {
-                        strokeColor: "#8CEBFF"
-                        strokeWidth: 1.2
-                        capStyle: ShapePath.RoundCap
-                        joinStyle: ShapePath.RoundJoin
-                        fillColor: "transparent"
+                    Shape {
+                        anchors.fill: parent
                         opacity: Math.max(0, Math.min(1, (splashRoot.roofProgress - 0.25) / 0.55))
-                        startX: 138; startY: 164.8
-                        PathLine { x: 138; y: 143.9 }
-                        PathLine { x: 162; y: 155.4 }
-                        PathLine { x: 162; y: 176.3 }
-                        PathLine { x: 138; y: 164.8 }
-                        PathMove { x: 219.6; y: 203.9 }
-                        PathLine { x: 219.6; y: 183.0 }
-                        PathLine { x: 244.8; y: 195.1 }
-                        PathLine { x: 244.8; y: 216.0 }
-                        PathLine { x: 219.6; y: 203.9 }
-                        PathMove { x: 138; y: 118.6 }
-                        PathLine { x: 138; y: 97.7 }
-                        PathLine { x: 166.8; y: 111.5 }
-                        PathLine { x: 166.8; y: 132.4 }
-                        PathLine { x: 138; y: 118.6 }
-                        PathMove { x: 207.6; y: 152.0 }
-                        PathLine { x: 207.6; y: 131.1 }
-                        PathLine { x: 244.8; y: 148.9 }
-                        PathLine { x: 244.8; y: 169.8 }
-                        PathLine { x: 207.6; y: 152.0 }
-                        PathMove { x: 282; y: 216.6 }
-                        PathLine { x: 282; y: 195.7 }
-                        PathLine { x: 332.4; y: 171.5 }
-                        PathLine { x: 332.4; y: 192.4 }
-                        PathLine { x: 282; y: 216.6 }
-                        PathMove { x: 282; y: 170.4 }
-                        PathLine { x: 282; y: 149.5 }
-                        PathLine { x: 332.4; y: 125.3 }
-                        PathLine { x: 332.4; y: 146.2 }
-                        PathLine { x: 282; y: 170.4 }
-                        PathMove { x: 301.2; y: 121.6 }
-                        PathLine { x: 301.2; y: 108.4 }
-                        PathLine { x: 322.8; y: 98.0 }
-                        PathLine { x: 322.8; y: 111.2 }
-                        PathLine { x: 301.2; y: 121.6 }
+                        preferredRendererType: Shape.CurveRenderer
+
+                        ShapePath {
+                            strokeColor: "#8CEBFF"
+                            strokeWidth: 1.2
+                            capStyle: ShapePath.RoundCap
+                            joinStyle: ShapePath.RoundJoin
+                            fillColor: "transparent"
+                            startX: 138; startY: 164.8
+                            PathLine { x: 138; y: 143.9 }
+                            PathLine { x: 162; y: 155.4 }
+                            PathLine { x: 162; y: 176.3 }
+                            PathLine { x: 138; y: 164.8 }
+                            PathMove { x: 219.6; y: 203.9 }
+                            PathLine { x: 219.6; y: 183.0 }
+                            PathLine { x: 244.8; y: 195.1 }
+                            PathLine { x: 244.8; y: 216.0 }
+                            PathLine { x: 219.6; y: 203.9 }
+                            PathMove { x: 138; y: 118.6 }
+                            PathLine { x: 138; y: 97.7 }
+                            PathLine { x: 166.8; y: 111.5 }
+                            PathLine { x: 166.8; y: 132.4 }
+                            PathLine { x: 138; y: 118.6 }
+                            PathMove { x: 207.6; y: 152.0 }
+                            PathLine { x: 207.6; y: 131.1 }
+                            PathLine { x: 244.8; y: 148.9 }
+                            PathLine { x: 244.8; y: 169.8 }
+                            PathLine { x: 207.6; y: 152.0 }
+                            PathMove { x: 282; y: 216.6 }
+                            PathLine { x: 282; y: 195.7 }
+                            PathLine { x: 332.4; y: 171.5 }
+                            PathLine { x: 332.4; y: 192.4 }
+                            PathLine { x: 282; y: 216.6 }
+                            PathMove { x: 282; y: 170.4 }
+                            PathLine { x: 282; y: 149.5 }
+                            PathLine { x: 332.4; y: 125.3 }
+                            PathLine { x: 332.4; y: 146.2 }
+                            PathLine { x: 282; y: 170.4 }
+                            PathMove { x: 301.2; y: 121.6 }
+                            PathLine { x: 301.2; y: 108.4 }
+                            PathLine { x: 322.8; y: 98.0 }
+                            PathLine { x: 322.8; y: 111.2 }
+                            PathLine { x: 301.2; y: 121.6 }
+                        }
                     }
                 }
 
