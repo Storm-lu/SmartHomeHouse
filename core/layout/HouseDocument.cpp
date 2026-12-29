@@ -5,6 +5,7 @@
 #include "OpeningItem.h"
 #include "RoomItem.h"
 #include "WallItem.h"
+#include "../devices/DeviceFactory.h"
 #include "../devices/base/Device.h"
 #include "../home/Home.h"
 #include "../rooms/Room.h"
@@ -31,6 +32,20 @@ namespace
 	QString currentIsoTimestamp()
 	{
 		return QDateTime::currentDateTime().toString(Qt::ISODate);
+	}
+
+	double normalizedDegrees(double degrees)
+	{
+		double result = std::fmod(degrees, 360.0);
+		if (result < 0.0)
+			result += 360.0;
+		return result;
+	}
+
+	double angularDistance(double a, double b)
+	{
+		const double diff = std::fmod(std::abs(a - b), 360.0);
+		return diff > 180.0 ? 360.0 - diff : diff;
 	}
 
 	QList<Interval> subtractIntervals(double totalStart, double totalEnd, QList<Interval> cuts)
@@ -421,6 +436,114 @@ QList<Scene>& HouseDocument::scenes() { return m_scenes; }
 const QList<Scene>& HouseDocument::scenes() const { return m_scenes; }
 void HouseDocument::setScenes(const QList<Scene>& scenes) { m_scenes = scenes; }
 
+WallDevicePlacement HouseDocument::resolveWallDevicePlacement(
+	const WallItem& wall,
+	double pointerX,
+	double pointerY,
+	const QString& preferredRoomId,
+	double preferredRotation,
+	bool hasPreferredRotation
+) const
+{
+	WallDevicePlacement out;
+	if (wall.length() <= 1e-9)
+		return out;
+
+	constexpr double kPi = 3.14159265358979323846;
+	constexpr double kSideEpsilon = 1e-4;
+	const double angle = wall.angleDegrees();
+	const double radians = angle * (kPi / 180.0);
+	// Front normal for rotation == wall angle; matches CustomHouseScene3D
+	// (local +Z maps to (-sin(rotation), cos(rotation)) in plan coordinates).
+	const double nx = -std::sin(radians);
+	const double ny = std::cos(radians);
+	const WallProjection proj = wall.projectPoint(pointerX, pointerY);
+	out.x = proj.x;
+	out.y = proj.y;
+	out.rotation = normalizedDegrees(angle);
+	const double side = (pointerX - proj.x) * nx + (pointerY - proj.y) * ny;
+	const bool onCenterline = std::abs(side) <= kSideEpsilon;
+	const double probe = wall.thickness() * 0.5 + 0.01;
+
+	const RoomItem* target = nullptr;
+	if (!onCenterline)
+	{
+		const double sign = side > 0.0 ? 1.0 : -1.0;
+		target = findRoomAt(proj.x + nx * probe * sign, proj.y + ny * probe * sign);
+		if (!target)
+			target = findRoomAt(pointerX, pointerY);
+		if (!target)
+			return out;
+	}
+	else
+	{
+		if (!preferredRoomId.isEmpty())
+		{
+			// Only honor a preferred room while it is still adjacent to this
+			// wall (e.g. dragging a device along a shared wall must keep its
+			// side, but dragging it onto a different wall must not keep an
+			// unrelated room id).
+			const auto* preferred = dynamic_cast<const RoomItem*>(findItem(preferredRoomId));
+			if (preferred)
+			{
+				const RoomItem* plusRoom = findRoomAt(proj.x + nx * probe, proj.y + ny * probe);
+				const RoomItem* minusRoom = findRoomAt(proj.x - nx * probe, proj.y - ny * probe);
+				const bool adjacent = (plusRoom && plusRoom->id() == preferred->id())
+					|| (minusRoom && minusRoom->id() == preferred->id())
+					|| preferred->containsPoint(proj.x, proj.y, 0.001);
+				if (adjacent)
+					target = preferred;
+			}
+		}
+		if (!target)
+			target = findRoomAt(proj.x, proj.y);
+		if (!target)
+			target = findRoomAt(pointerX, pointerY);
+		if (!target)
+			return out;
+	}
+
+	const bool plusInside = target->containsPoint(
+		proj.x + nx * probe, proj.y + ny * probe, 0.001
+	);
+	const bool minusInside = target->containsPoint(
+		proj.x - nx * probe, proj.y - ny * probe, 0.001
+	);
+
+	double rotation = angle;
+	if (plusInside != minusInside)
+	{
+		rotation = plusInside ? angle : angle + 180.0;
+	}
+	else if (!onCenterline)
+	{
+		rotation = side > 0.0 ? angle : angle + 180.0;
+	}
+	else if (hasPreferredRotation)
+	{
+		const double preferred = normalizedDegrees(preferredRotation);
+		const double first = normalizedDegrees(angle);
+		const double second = normalizedDegrees(angle + 180.0);
+		rotation = angularDistance(first, preferred) <= angularDistance(second, preferred)
+			? first : second;
+	}
+	else
+	{
+		const LayoutRect roomRect = target->rect();
+		const double centerSide = (roomRect.centerX() - proj.x) * nx
+			+ (roomRect.centerY() - proj.y) * ny;
+		rotation = centerSide < -1e-9 ? angle + 180.0 : angle;
+	}
+
+	out.valid = true;
+	out.x = proj.x;
+	out.y = proj.y;
+	out.rotation = normalizedDegrees(rotation);
+	out.roomId = target->id();
+	out.roomName = target->name();
+	return out;
+}
+
 void HouseDocument::refreshDerivedGeometry()
 {
 	// Recompute world center & angle of every opening from its host wall.
@@ -438,6 +561,7 @@ void HouseDocument::refreshDerivedGeometry()
 	// Keep attached devices aligned to openings if they still exist.
 	for (DevicePlacementItem* dev : devices())
 	{
+		bool resolvedWallRoom = false;
 		if (!dev->attachedToId().isEmpty())
 		{
 			if (const auto* op = dynamic_cast<const OpeningItem*>(findItem(dev->attachedToId())))
@@ -445,9 +569,35 @@ void HouseDocument::refreshDerivedGeometry()
 				dev->setPosition(op->x(), op->y());
 				dev->setRotation(op->rotation());
 			}
+			else if (const auto* wall = dynamic_cast<const WallItem*>(findItem(dev->attachedToId())))
+			{
+				if (DeviceFactory::mountingType(dev->deviceType()) == Device::MountingType::Wall)
+				{
+					const WallDevicePlacement placement = resolveWallDevicePlacement(
+						*wall,
+						dev->x(),
+						dev->y(),
+						dev->roomId(),
+						dev->rotation(),
+						true
+					);
+					if (placement.valid)
+					{
+						dev->setPosition(placement.x, placement.y);
+						dev->setRotation(placement.rotation);
+						dev->setRoomId(placement.roomId);
+						resolvedWallRoom = true;
+					}
+				}
+			}
 		}
-		if (const RoomItem* room = findRoomAt(dev->x(), dev->y()))
-			dev->setRoomId(room->id());
+		// A wall-mounted device on a shared wall keeps the room chosen by its
+		// facing side; findRoomAt() would always return the first drawn room.
+		if (!resolvedWallRoom)
+		{
+			if (const RoomItem* room = findRoomAt(dev->x(), dev->y()))
+				dev->setRoomId(room->id());
+		}
 	}
 }
 

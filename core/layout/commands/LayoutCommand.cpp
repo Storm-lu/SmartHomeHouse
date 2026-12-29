@@ -1,7 +1,10 @@
 #include "LayoutCommand.h"
 
+#include "../../devices/DeviceFactory.h"
+#include "../DevicePlacementItem.h"
 #include "../HouseDocument.h"
 #include "../LayoutItem.h"
+#include "../WallItem.h"
 
 AddItemCommand::AddItemCommand(std::unique_ptr<LayoutItem> item, const QString& description)
 	: m_snapshot(item ? item->clone() : nullptr)
@@ -110,8 +113,39 @@ bool ReplaceItemCommand::execute(HouseDocument& doc, QString& error)
 	if (!m_before)
 		m_before = existing->clone();
 
+	const bool replacingWall = dynamic_cast<const WallItem*>(existing) != nullptr
+		&& dynamic_cast<const WallItem*>(m_after.get()) != nullptr;
+	if (replacingWall && m_wallDeviceIds.empty())
+	{
+		const auto* oldWall = static_cast<const WallItem*>(existing);
+		for (const DevicePlacementItem* dev : doc.devices())
+		{
+			if (dev->attachedToId() != m_itemId
+				|| DeviceFactory::mountingType(dev->deviceType()) != Device::MountingType::Wall)
+			{
+				continue;
+			}
+			m_wallDeviceIds.push_back(dev->id());
+			m_wallDeviceOffsets.push_back(oldWall->projectPoint(dev->x(), dev->y()).offset);
+		}
+	}
+
 	doc.removeItem(m_itemId);
 	doc.addItem(m_after->clone());
+	if (replacingWall)
+	{
+		if (const auto* newWall = dynamic_cast<const WallItem*>(doc.findItem(m_itemId)))
+		{
+			for (size_t i = 0; i < m_wallDeviceIds.size() && i < m_wallDeviceOffsets.size(); ++i)
+			{
+				auto* dev = dynamic_cast<DevicePlacementItem*>(doc.findItem(m_wallDeviceIds[i]));
+				if (!dev)
+					continue;
+				const LayoutPoint pos = newWall->pointAtOffset(m_wallDeviceOffsets[i]);
+				dev->setPosition(pos.x, pos.y);
+			}
+		}
+	}
 	doc.refreshDerivedGeometry();
 	doc.touchUpdatedAt();
 	return true;
@@ -126,6 +160,17 @@ bool ReplaceItemCommand::undo(HouseDocument& doc, QString& error)
 	}
 	doc.removeItem(m_itemId);
 	doc.addItem(m_before->clone());
+	if (const auto* oldWall = dynamic_cast<const WallItem*>(doc.findItem(m_itemId)))
+	{
+		for (size_t i = 0; i < m_wallDeviceIds.size() && i < m_wallDeviceOffsets.size(); ++i)
+		{
+			auto* dev = dynamic_cast<DevicePlacementItem*>(doc.findItem(m_wallDeviceIds[i]));
+			if (!dev)
+				continue;
+			const LayoutPoint pos = oldWall->pointAtOffset(m_wallDeviceOffsets[i]);
+			dev->setPosition(pos.x, pos.y);
+		}
+	}
 	doc.refreshDerivedGeometry();
 	doc.touchUpdatedAt();
 	return true;

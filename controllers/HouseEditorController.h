@@ -126,7 +126,13 @@ public:
 	// Live snapping & validation helpers for EditorCanvas2D
 	Q_INVOKABLE QVariantMap snapPoint(double x, double y, double snapRadius = 0.25) const;
 	Q_INVOKABLE QVariantMap previewOpeningAt(const QString& kind, double x, double y, const QString& ignoreId = QString()) const;
-	Q_INVOKABLE QVariantMap previewDeviceAt(const QString& deviceType, double x, double y) const;
+	Q_INVOKABLE QVariantMap previewDeviceAt(
+		const QString& deviceType,
+		double x,
+		double y,
+		const QString& preferredRoomId = QString(),
+		double preferredRotation = -1.0
+	) const;
 	Q_INVOKABLE QString hitTest(double x, double y) const;
 	Q_INVOKABLE bool canActivateCurrentHouse() const;
 
@@ -154,6 +160,7 @@ private:
 	void scheduleDraft();
 	bool isDragPending() const;
 	void applyDragPreview(std::unique_ptr<LayoutItem> preview);
+	void placePendingWallDevicesOnWall(const WallItem& wall);
 	void discardPendingOperation();
 	void clearPendingState();
 
@@ -179,6 +186,10 @@ private:
 	std::unique_ptr<LayoutItem> m_pendingPreview; // last preview applied to the document
 	double m_pendingGrabOffsetX = 0.0;
 	double m_pendingGrabOffsetY = 0.0;
+	// Along-wall offsets of devices attached to the wall being endpoint-dragged.
+	// Keeps them moving with the wall and restores their exact spot on undo/cancel.
+	std::vector<QString> m_pendingWallDeviceIds;
+	std::vector<double> m_pendingWallDeviceOffsets;
 	double m_roomDraftStartX = 0.0;
 	double m_roomDraftStartY = 0.0;
 	double m_roomDraftCurrentX = 0.0;

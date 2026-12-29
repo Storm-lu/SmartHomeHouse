@@ -13,6 +13,7 @@
 #include <QSet>
 #include <QtGlobal>
 
+#include <algorithm>
 #include <cmath>
 
 HouseEditorController::HouseEditorController(
@@ -543,7 +544,13 @@ QString HouseEditorController::addOpeningAt(const QString& kind, double x, doubl
 	return err;
 }
 
-QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, double x, double y) const
+QVariantMap HouseEditorController::previewDeviceAt(
+	const QString& deviceType,
+	double x,
+	double y,
+	const QString& preferredRoomId,
+	double preferredRotation
+) const
 {
 	QVariantMap res;
 	res.insert(QStringLiteral("valid"), false);
@@ -552,15 +559,19 @@ QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, do
 
 	double px = LayoutDefaults::snapToGrid(x);
 	double py = LayoutDefaults::snapToGrid(y);
+	double rotation = 0.0;
 	QString attachedId;
 
 	const Device::MountingType mounting = DeviceFactory::mountingType(deviceType);
+	const RoomItem* room = nullptr;
+	bool resolvedByWall = false;
 	if (mounting == Device::MountingType::Window)
 	{
 		if (const OpeningItem* win = m_document->findNearestOpening(x, y, QStringLiteral("window"), 1.0))
 		{
 			px = win->x();
 			py = win->y();
+			rotation = win->rotation();
 			attachedId = win->id();
 		}
 	}
@@ -570,6 +581,7 @@ QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, do
 		{
 			px = door->x();
 			py = door->y();
+			rotation = door->rotation();
 			attachedId = door->id();
 		}
 	}
@@ -578,13 +590,26 @@ QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, do
 		WallProjection proj;
 		if (const WallItem* wall = m_document->findNearestWall(x, y, 0.75, &proj))
 		{
-			px = proj.x;
-			py = proj.y;
+			const WallDevicePlacement placement = m_document->resolveWallDevicePlacement(
+				*wall,
+				x,
+				y,
+				preferredRoomId,
+				preferredRotation,
+				preferredRotation >= 0.0
+			);
+			px = placement.x;
+			py = placement.y;
+			rotation = placement.rotation;
 			attachedId = wall->id();
+			resolvedByWall = true;
+			if (placement.valid)
+				room = dynamic_cast<const RoomItem*>(m_document->findItem(placement.roomId));
 		}
 	}
 
-	const RoomItem* room = m_document->findRoomAt(px, py);
+	if (!resolvedByWall)
+		room = m_document->findRoomAt(px, py);
 	QString reason;
 	if (!room)
 		reason = QStringLiteral("请将设备放置在房间内");
@@ -593,6 +618,7 @@ QVariantMap HouseEditorController::previewDeviceAt(const QString& deviceType, do
 	res.insert(QStringLiteral("reason"), reason);
 	res.insert(QStringLiteral("x"), px);
 	res.insert(QStringLiteral("y"), py);
+	res.insert(QStringLiteral("rotation"), rotation);
 	res.insert(QStringLiteral("roomId"), room ? room->id() : QString());
 	res.insert(QStringLiteral("roomName"), room ? room->name() : QString());
 	res.insert(QStringLiteral("attachedToId"), attachedId);
@@ -625,6 +651,7 @@ QString HouseEditorController::addDeviceAt(const QString& deviceType, double x, 
 		preview.value(QStringLiteral("y")).toDouble()
 	);
 	dev->setAttachedToId(preview.value(QStringLiteral("attachedToId")).toString());
+	dev->setRotation(preview.value(QStringLiteral("rotation")).toDouble());
 	if (DeviceFactory::defaultPoweredOn(resolvedType))
 		dev->setPowered(true);
 
@@ -652,12 +679,23 @@ QString HouseEditorController::moveItemTo(const QString& id, double x, double y,
 	const double ny = LayoutDefaults::snapToGrid(y);
 	if (auto* dev = dynamic_cast<DevicePlacementItem*>(copy.get()))
 	{
-		const QVariantMap preview = previewDeviceAt(dev->deviceType(), nx, ny);
+		const QVariantMap preview = previewDeviceAt(
+			dev->deviceType(), nx, ny, dev->roomId(), dev->rotation()
+		);
 		dev->setPosition(preview.value(QStringLiteral("x")).toDouble(),
 			preview.value(QStringLiteral("y")).toDouble());
 		dev->setAttachedToId(preview.value(QStringLiteral("attachedToId")).toString());
 		if (!preview.value(QStringLiteral("roomId")).toString().isEmpty())
 			dev->setRoomId(preview.value(QStringLiteral("roomId")).toString());
+		const Device::MountingType mounting = DeviceFactory::mountingType(dev->deviceType());
+		const bool alignsToHost = mounting == Device::MountingType::Wall
+			|| mounting == Device::MountingType::Window
+			|| mounting == Device::MountingType::Door;
+		if (alignsToHost && preview.value(QStringLiteral("valid")).toBool()
+			&& !preview.value(QStringLiteral("attachedToId")).toString().isEmpty())
+		{
+			dev->setRotation(preview.value(QStringLiteral("rotation")).toDouble());
+		}
 	}
 	else
 	{
@@ -777,9 +815,36 @@ QString HouseEditorController::duplicateSelected()
 	auto copy = item->clone();
 	const QString newId = LayoutItemFactory::newId(copy->itemType());
 	copy->setId(newId);
-	copy->translate(0.5, 0.5);
 	if (auto* dev = dynamic_cast<DevicePlacementItem*>(copy.get()))
-		dev->setAttachedToId(QString());
+	{
+		// Wall-mounted copies slide 0.5 m along their wall so they stay on the
+		// centerline and keep the same room/facing; other devices keep the
+		// original diagonal offset and release their opening attachment.
+		if (DeviceFactory::mountingType(dev->deviceType()) == Device::MountingType::Wall)
+		{
+			const auto* wall = dynamic_cast<const WallItem*>(m_document->findItem(dev->attachedToId()));
+			if (wall && wall->length() > 1e-9)
+			{
+				constexpr double kPi = 3.14159265358979323846;
+				const double radians = wall->angleDegrees() * (kPi / 180.0);
+				copy->translate(std::cos(radians) * 0.5, std::sin(radians) * 0.5);
+			}
+			else
+			{
+				copy->translate(0.5, 0.5);
+				dev->setAttachedToId(QString());
+			}
+		}
+		else
+		{
+			copy->translate(0.5, 0.5);
+			dev->setAttachedToId(QString());
+		}
+	}
+	else
+	{
+		copy->translate(0.5, 0.5);
+	}
 	if (auto* room = dynamic_cast<RoomItem*>(copy.get()))
 		room->setName(room->name() + QStringLiteral(" 副本"));
 
@@ -865,6 +930,8 @@ void HouseEditorController::clearPendingState()
 	m_pendingPreview.reset();
 	m_pendingGrabOffsetX = 0.0;
 	m_pendingGrabOffsetY = 0.0;
+	m_pendingWallDeviceIds.clear();
+	m_pendingWallDeviceOffsets.clear();
 	m_roomDraftStartX = 0.0;
 	m_roomDraftStartY = 0.0;
 	m_roomDraftCurrentX = 0.0;
@@ -887,6 +954,11 @@ void HouseEditorController::discardPendingOperation()
 	{
 		m_document->removeItem(m_pendingItemId);
 		m_document->addItem(m_pendingOriginal->clone());
+		if (m_pendingOperation == QLatin1String("endpoint"))
+		{
+			if (const auto* wall = dynamic_cast<const WallItem*>(m_document->findItem(m_pendingItemId)))
+				placePendingWallDevicesOnWall(*wall);
+		}
 		rebuildCaches();
 		emit documentChanged();
 		emit selectionChanged();
@@ -905,6 +977,21 @@ void HouseEditorController::applyDragPreview(std::unique_ptr<LayoutItem> preview
 	rebuildCaches();
 	emit documentChanged();
 	emit selectionChanged();
+}
+
+void HouseEditorController::placePendingWallDevicesOnWall(const WallItem& wall)
+{
+	if (!m_document)
+		return;
+	const size_t count = std::min(m_pendingWallDeviceIds.size(), m_pendingWallDeviceOffsets.size());
+	for (size_t i = 0; i < count; ++i)
+	{
+		auto* dev = dynamic_cast<DevicePlacementItem*>(m_document->findItem(m_pendingWallDeviceIds[i]));
+		if (!dev)
+			continue;
+		const LayoutPoint pos = wall.pointAtOffset(m_pendingWallDeviceOffsets[i]);
+		dev->setPosition(pos.x, pos.y);
+	}
 }
 
 bool HouseEditorController::beginRoomDraft(double x, double y)
@@ -1038,6 +1125,18 @@ QString HouseEditorController::beginWallEndpointDrag(const QString& wallId, bool
 	m_pendingPreview.reset();
 	m_pendingGrabOffsetX = 0.0;
 	m_pendingGrabOffsetY = 0.0;
+	m_pendingWallDeviceIds.clear();
+	m_pendingWallDeviceOffsets.clear();
+	for (const DevicePlacementItem* dev : m_document->devices())
+	{
+		if (dev->attachedToId() != wallId
+			|| DeviceFactory::mountingType(dev->deviceType()) != Device::MountingType::Wall)
+		{
+			continue;
+		}
+		m_pendingWallDeviceIds.push_back(dev->id());
+		m_pendingWallDeviceOffsets.push_back(wall->projectPoint(dev->x(), dev->y()).offset);
+	}
 	emit pendingChanged();
 	return {};
 }
@@ -1055,12 +1154,39 @@ QString HouseEditorController::updateItemDrag(double x, double y)
 		const double ny = LayoutDefaults::snapToGrid(y - m_pendingGrabOffsetY);
 		if (auto* dev = dynamic_cast<DevicePlacementItem*>(copy.get()))
 		{
-			dev->setPosition(nx, ny);
-			// Release opening attachment while dragging so refreshDerivedGeometry
-			// does not snap the device back onto its old door/window.
-			dev->setAttachedToId(QString());
-			if (const RoomItem* room = m_document->findRoomAt(nx, ny))
-				dev->setRoomId(room->id());
+			if (DeviceFactory::mountingType(dev->deviceType()) == Device::MountingType::Wall)
+			{
+				const QVariantMap preview = previewDeviceAt(
+					dev->deviceType(), nx, ny, dev->roomId(), dev->rotation()
+				);
+				const QString previewAttached = preview.value(QStringLiteral("attachedToId")).toString();
+				if (preview.value(QStringLiteral("valid")).toBool() && !previewAttached.isEmpty())
+				{
+					// Stay snapped to the wall while dragging along (or onto)
+					// it; refreshDerivedGeometry then keeps the device aligned.
+					dev->setPosition(preview.value(QStringLiteral("x")).toDouble(),
+						preview.value(QStringLiteral("y")).toDouble());
+					dev->setAttachedToId(previewAttached);
+					dev->setRoomId(preview.value(QStringLiteral("roomId")).toString());
+					dev->setRotation(preview.value(QStringLiteral("rotation")).toDouble());
+				}
+				else
+				{
+					dev->setPosition(nx, ny);
+					dev->setAttachedToId(QString());
+					if (const RoomItem* room = m_document->findRoomAt(nx, ny))
+						dev->setRoomId(room->id());
+				}
+			}
+			else
+			{
+				dev->setPosition(nx, ny);
+				// Release opening attachment while dragging so refreshDerivedGeometry
+				// does not snap the device back onto its old door/window.
+				dev->setAttachedToId(QString());
+				if (const RoomItem* room = m_document->findRoomAt(nx, ny))
+					dev->setRoomId(room->id());
+			}
 		}
 		else
 		{
@@ -1085,6 +1211,7 @@ QString HouseEditorController::updateItemDrag(double x, double y)
 			wall->setPosition(nx, ny);
 		if (wall->length() < 0.2)
 			return QStringLiteral("墙体长度不能小于 0.2 m");
+		placePendingWallDevicesOnWall(*wall);
 		applyDragPreview(std::move(copy));
 		return {};
 	}
@@ -1153,6 +1280,11 @@ QString HouseEditorController::commitItemDrag()
 	// the command so ReplaceItemCommand captures the pre-drag state for undo.
 	m_document->removeItem(m_pendingItemId);
 	m_document->addItem(m_pendingOriginal->clone());
+	if (m_pendingOperation == QLatin1String("endpoint"))
+	{
+		if (const auto* wall = dynamic_cast<const WallItem*>(m_document->findItem(m_pendingItemId)))
+			placePendingWallDevicesOnWall(*wall);
+	}
 	clearPendingState();
 	const QString err = executeCommand(std::make_unique<ReplaceItemCommand>(std::move(after), description, true));
 	if (!err.isEmpty())

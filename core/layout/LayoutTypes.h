@@ -74,6 +74,19 @@ struct WallProjection
 	double y = 0.0;
 };
 
+// Resolved world placement for a wall-mounted device. The position lies on the
+// wall centerline, while the rotation keeps the device's local X axis parallel
+// to the wall and its front (local +Z in the 3D view) facing into the room.
+struct WallDevicePlacement
+{
+	bool valid = false;
+	double x = 0.0;
+	double y = 0.0;
+	double rotation = 0.0;
+	QString roomId;
+	QString roomName;
+};
+
 struct WallSegment3D
 {
 	double startX = 0.0;

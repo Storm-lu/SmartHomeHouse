@@ -73,6 +73,10 @@ private:
 	std::unique_ptr<LayoutItem> m_after;
 	QString m_description;
 	bool m_allowMerge = false;
+	// Wall edits preserve each hosted wall-mounted device's along-wall offset
+	// (and therefore restore its exact spot when the wall edit is undone).
+	std::vector<QString> m_wallDeviceIds;
+	std::vector<double> m_wallDeviceOffsets;
 };
 
 class RenameHouseCommand : public LayoutCommand

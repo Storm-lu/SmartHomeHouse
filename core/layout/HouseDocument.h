@@ -71,6 +71,17 @@ public:
 	const RoomItem* findRoomByName(const QString& name) const;
 	const WallItem* findNearestWall(double px, double py, double maxDistance, WallProjection* outProj = nullptr) const;
 	const OpeningItem* findNearestOpening(double px, double py, const QString& kindFilter, double maxDistance) const;
+	// Computes a wall-mounted device placement for the room on the pointer's
+	// side of the wall. Centerline pointers and persisted geometry use the
+	// supplied room/rotation preferences to keep their side stable.
+	WallDevicePlacement resolveWallDevicePlacement(
+		const WallItem& wall,
+		double pointerX,
+		double pointerY,
+		const QString& preferredRoomId = QString(),
+		double preferredRotation = 0.0,
+		bool hasPreferredRotation = false
+	) const;
 
 	QList<Scene>& scenes();
 	const QList<Scene>& scenes() const;
