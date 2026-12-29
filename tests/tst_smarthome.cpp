@@ -88,6 +88,7 @@ private slots:
 	void logsAndSignals();
 	void doorLockAndRemoveDevice();
 	void ceilingFanDevice();
+	void smartTvDevice();
 };
 
 void TestSmartHomeController::initialState()
@@ -97,7 +98,7 @@ void TestSmartHomeController::initialState()
 	QCOMPARE(static_cast<int>(controller.rooms().size()), 8);
 	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
 	QCOMPARE(static_cast<int>(controller.scenes().size()), 4);
-	QCOMPARE(static_cast<int>(controller.types().size()), 6);
+	QCOMPARE(static_cast<int>(controller.types().size()), 7);
 	QVERIFY(controller.logs().isEmpty());
 
 	const QVariantMap livingRoom = findRoom(controller, QStringLiteral("客厅"));
@@ -513,6 +514,33 @@ void TestSmartHomeController::ceilingFanDevice()
 	QCOMPARE(controller.setValue(QStringLiteral("F1"), QStringLiteral("speed"), 1), QString());
 	QCOMPARE(controller.load(cfgPath), QString());
 	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("F1")), QStringLiteral("speed")).value(QStringLiteral("value")).toInt(), 3);
+}
+
+void TestSmartHomeController::smartTvDevice()
+{
+	SmartHomeController controller;
+	QCOMPARE(controller.addDevice(QStringLiteral("客厅"), QStringLiteral("tv"), QStringLiteral("TV1"), QStringLiteral("客厅电视")), QString());
+	QVariantMap tv = findDevice(controller, QStringLiteral("TV1"));
+	QVERIFY(!tv.isEmpty());
+	QCOMPARE(tv.value(QStringLiteral("type")).toString(), QStringLiteral("SmartTV"));
+	QCOMPARE(tv.value(QStringLiteral("mounting")).toString(), QStringLiteral("wall"));
+	QCOMPARE(findProperty(tv, QStringLiteral("volume")).value(QStringLiteral("value")).toInt(), 40);
+	QCOMPARE(findProperty(tv, QStringLiteral("source")).value(QStringLiteral("value")).toString(), QStringLiteral("HDMI1"));
+
+	QCOMPARE(controller.setPower(QStringLiteral("TV1"), true), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("TV1"), QStringLiteral("volume"), 75), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("TV1"), QStringLiteral("volume"), 101), QStringLiteral("音量 应在 0 到 100"));
+	QCOMPARE(controller.setValue(QStringLiteral("TV1"), QStringLiteral("source"), QStringLiteral("投屏")), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("TV1"), QStringLiteral("source"), QStringLiteral("VGA")), QStringLiteral("可选值：HDMI1/HDMI2/TV/投屏"));
+	QVERIFY(controller.describe(QStringLiteral("TV1")).contains(QStringLiteral("投屏")));
+
+	QTemporaryDir tempDir;
+	QVERIFY(tempDir.isValid());
+	const QString cfgPath = tempDir.filePath(QStringLiteral("tv.json"));
+	QCOMPARE(controller.save(cfgPath), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("TV1"), QStringLiteral("source"), QStringLiteral("TV")), QString());
+	QCOMPARE(controller.load(cfgPath), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("TV1")), QStringLiteral("source")).value(QStringLiteral("value")).toString(), QStringLiteral("投屏"));
 }
 
 QTEST_GUILESS_MAIN(TestSmartHomeController)

@@ -276,15 +276,16 @@ Item {
                     devType === "Light" ? Math.min(root.wallCap - 8, 225)
                         : (devType === "CeilingFan" ? Math.min(root.wallCap - 14, 240)
                         : (devType === "AirConditioner" ? Math.min(root.wallCap - 10, 200)
+                        : (devType === "SmartTV" ? Math.min(root.wallCap - 24, 118)
                         : (devType === "DoorLock" ? Math.min(root.wallCap, 125)
-                        : (devType === "Curtain" ? Math.min(root.wallCap * 0.55, 110) : 90)))),
+                        : (devType === "Curtain" ? Math.min(root.wallCap * 0.55, 110) : 90))))),
                     root.mz(modelData.y)
                 )
                 eulerRotation.y: -Number(modelData.rotation || 0)
 
                 // Default marker for Light, AirConditioner, Curtain, Sensor, DoorLock
                 Model {
-                    visible: devNode.devType !== "CeilingFan"
+                    visible: devNode.devType !== "CeilingFan" && devNode.devType !== "SmartTV"
                     pickable: visible
                     objectName: devNode.pickTag
                     source: devNode.devType === "Light" ? "#Sphere"
@@ -302,6 +303,52 @@ Item {
                         lighting: (devNode.isOn || devNode.devType === "DoorLock")
                             ? PrincipledMaterial.NoLighting : PrincipledMaterial.FragmentLighting
                         roughness: 0.4
+                    }
+                }
+
+                // SmartTV: flat-panel bezel + glowing screen + stand
+                Node {
+                    visible: devNode.devType === "SmartTV"
+
+                    Model {
+                        pickable: devNode.devType === "SmartTV"
+                        objectName: devNode.pickTag
+                        source: "#Cube"
+                        scale: Qt.vector3d(1.38, 0.80, 0.08)
+                        materials: PrincipledMaterial {
+                            baseColor: "#1B2230"
+                            roughness: 0.45
+                        }
+                    }
+
+                    Model {
+                        pickable: devNode.devType === "SmartTV"
+                        objectName: devNode.pickTag
+                        source: "#Cube"
+                        position: Qt.vector3d(0, 0, 4.5)
+                        scale: Qt.vector3d(1.28, 0.70, 0.02)
+                        materials: PrincipledMaterial {
+                            baseColor: devNode.isOn ? "#5CC8FF" : "#0D1320"
+                            emissiveFactor: devNode.isOn
+                                ? Qt.vector3d(0.24, 0.68, 0.96)
+                                : Qt.vector3d(0, 0, 0)
+                            lighting: devNode.isOn
+                                ? PrincipledMaterial.NoLighting
+                                : PrincipledMaterial.FragmentLighting
+                            roughness: 0.18
+                        }
+                    }
+
+                    Model {
+                        pickable: devNode.devType === "SmartTV"
+                        objectName: devNode.pickTag
+                        source: "#Cube"
+                        position: Qt.vector3d(0, -44, 0)
+                        scale: Qt.vector3d(0.55, 0.06, 0.24)
+                        materials: PrincipledMaterial {
+                            baseColor: "#2C3548"
+                            roughness: 0.5
+                        }
                     }
                 }
 

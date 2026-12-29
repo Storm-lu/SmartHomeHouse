@@ -4,6 +4,7 @@
 #include "climate/CeilingFan.h"
 #include "curtains/Curtain.h"
 #include "lighting/Light.h"
+#include "media/SmartTV.h"
 #include "security/DoorLock.h"
 #include "sensors/Sensor.h"
 
@@ -74,6 +75,14 @@ namespace
 				Device::MountingType::Ceiling,
 				false,
 				[](const QString& id, const QString& name) -> Device* { return new CeilingFan(id, name); }
+			},
+			{
+				QStringLiteral("SmartTV"),
+				{ QStringLiteral("tv"), QStringLiteral("smarttv") },
+				QStringLiteral("电视"),
+				Device::MountingType::Wall,
+				false,
+				[](const QString& id, const QString& name) -> Device* { return new SmartTV(id, name); }
 			}
 		};
 		return specs;

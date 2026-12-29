@@ -84,6 +84,15 @@ function drawDeviceGlyph(ctx, deviceType, cx, cy, r, strokeColor) {
         ctx.beginPath()
         ctx.arc(0, 0, s * 0.24, 0, Math.PI * 2)
         ctx.fill()
+    } else if (deviceType === "SmartTV") {
+        // Widescreen panel + base stand
+        ctx.beginPath()
+        ctx.rect(-s * 0.82, -s * 0.56, s * 1.64, s * 0.96)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(0, s * 0.40); ctx.lineTo(0, s * 0.68)
+        ctx.moveTo(-s * 0.42, s * 0.68); ctx.lineTo(s * 0.42, s * 0.68)
+        ctx.stroke()
     } else {
         // Default center dot
         ctx.beginPath()
