@@ -25,10 +25,10 @@
 | 属性 | 类型 | 通知 | 说明 |
 | --- | --- | --- | --- |
 | `rooms` | `QVariantList` | `stateChanged` | 每项 `{ name, devices: [...] }`。 |
-| `devices` | `QVariantList` | `stateChanged` | 每项 `{ id, name, room, type, on, online, props }`。 |
+| `devices` | `QVariantList` | `stateChanged` | 每项 `{ id, name, room, type, on, online, alertActive, alertMessage, participatesInAllOff, mounting, props }`。 |
 | `scenes` | `QVariantList` | `stateChanged` | 每项 `{ name, enabled, runs, actions: [{ device, key, value }] }`。 |
 | `logs` | `QVariantList` | `logsChanged` | 最新操作日志在前。 |
-| `types` | `QVariantList` | 常量 | 5 种可添加设备类型：`Light`、`AirConditioner`、`Curtain`、`Sensor`、`DoorLock`。 |
+| `types` | `QVariantList` | 常量 | 8 种可添加设备类型：`Light`、`AirConditioner`、`Curtain`、`Sensor`、`DoorLock`、`CeilingFan`、`SmartTV`、`AirPurifier`。 |
 | `logFilePath` | `QString` | 常量 | 实际使用的日志文件路径。 |
 | `activeHouseId` | `QString` | `activeHouseChanged` | 当前活动房屋 ID（默认为 `"default"`）。 |
 | `activeHouseName` | `QString` | `activeHouseChanged` | 当前活动房屋名称。 |

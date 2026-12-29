@@ -17,8 +17,9 @@
 ## 2. 封装、继承与多态
 
 ### 2.1 智能设备层次（运行时控制）
-- 抽象基类 `Device` 封装 `id`、`name`、`room`、`powered`、`online` 状态，定义纯虚接口 `deviceType()`、`describe()`、`tunableProperties()`、`validateAction()`、`applyAction()` 与 `setPowered()`。
-- `Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor` 五个派生类各自封装专属参数校验与行为规则（例如 `DoorLock::setPowered()` 仅切换安防模块供电，不会误解锁门锁）。
+- 抽象基类 `Device` 封装 `id`、`name`、`room`、`powered`、`online` 状态，定义纯虚接口 `deviceType()`、`describe()`、`tunableProperties()`、`validateAction()`、`applyAction()` 与 `setPowered()`，并提供多态虚属性 `isLightSource()`、`participatesInAllOff()`、`isAlertActive()`、`alertMessage()`、`mountingType()` 与 `defaultPoweredOn()`，使 `Room`、控制面板与编辑器无需对设备类型做 `if/else` 字符串分支。
+- `Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor`、`CeilingFan`、`SmartTV`、`AirPurifier` 八个派生类各自封装专属参数校验与行为规则（例如 `DoorLock::setPowered()` 仅切换安防模块电源不会解锁，且覆写 `isAlertActive()` 上报“门未锁”；`AirPurifier` 在开关或切换模式时动态模拟 PM2.5 读数）。
+- `DeviceFactory` 采用表驱动注册（规范类型名、别名、中文显示名、安装方式、默认供电与构造函数），便于扩展新设备类型。
 
 ### 2.2 布局元素层次（空间设计与持久化）
 - 抽象基类 `LayoutItem` 封装 `m_id`、`m_name`、`m_x`、`m_y`、`m_rotation`，并定义纯虚多态契约：`itemType()`、`clone()`（原型克隆）、`toJson()`、`fromJson()`、`boundingBox()`、`containsPoint()`。
@@ -43,6 +44,104 @@
 | **观察者模式（Observer）** | Qt 信号/槽机制（`stateChanged`、`documentChanged`、`activeHouseChanged` 等） | 保持 2D 编辑器、2D 平面图、3D 视图与控制面板状态实时同步，且核心模型零 UI 依赖。 |
 
 ## 4. 类图
+
+### 4.1 智能设备继承层次
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Device {
+        <<abstract>>
+        -QString m_id
+        -QString m_name
+        -QString m_room
+        -bool m_powered
+        -bool m_online
+        +deviceType()* QString
+        +describe()* QString
+        +tunableProperties()* QVariantList
+        +validateAction(key, value, error)* bool
+        +applyAction(key, value, error)* bool
+        +setPowered(powered)* bool
+        +isLightSource() bool
+        +participatesInAllOff() bool
+        +isAlertActive() bool
+        +alertMessage() QString
+        +mountingType() MountingType
+        +defaultPoweredOn() bool
+    }
+
+    class Light {
+        -int m_brightness
+        -int m_colorTemp
+        +isLightSource() bool
+        +mountingType() MountingType
+    }
+
+    class AirConditioner {
+        -int m_targetTemperature
+        -QString m_mode
+        +mountingType() MountingType
+    }
+
+    class Curtain {
+        -int m_opening
+        +mountingType() MountingType
+    }
+
+    class DoorLock {
+        -bool m_locked
+        -bool m_armed
+        +isAlertActive() bool
+        +alertMessage() QString
+        +mountingType() MountingType
+    }
+
+    class Sensor {
+        -QString m_sensorType
+        -double m_reading
+        +mountingType() MountingType
+    }
+
+    class CeilingFan {
+        -int m_speed
+        +mountingType() MountingType
+    }
+
+    class SmartTV {
+        -int m_volume
+        -QString m_source
+        +mountingType() MountingType
+    }
+
+    class AirPurifier {
+        -QString m_mode
+        -int m_pm25
+        +mountingType() MountingType
+    }
+
+    class DeviceFactory {
+        +create(type, id, name) Device*
+        +supportedTypes() QStringList
+        +canonicalType(type) QString
+        +displayName(type) QString
+        +mountingType(type) MountingType
+        +defaultPoweredOn(type) bool
+    }
+
+    Device <|-- Light
+    Device <|-- AirConditioner
+    Device <|-- Curtain
+    Device <|-- DoorLock
+    Device <|-- Sensor
+    Device <|-- CeilingFan
+    Device <|-- SmartTV
+    Device <|-- AirPurifier
+    DeviceFactory ..> Device : creates
+```
+
+### 4.2 自定义房屋布局与命令层次
 
 ```mermaid
 classDiagram

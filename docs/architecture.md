@@ -11,7 +11,7 @@
   - `app/audio/`：基于 `Qt6::Multimedia` 的 `SoundManager`，预加载内嵌在 `:/sounds/` 的真实录音 WAV；UI、设备与场景共 27 个音效 ID（对应 28 个 WAV 文件，亮度刻度复用滑块刻度素材），提供三套轮换轻触音、每声源冷却与 80 ms 滑块节流、并发声部上限、空调风机与窗帘电机的循环渐入/渐出、静音或音量归零立即终止、后端关机时的循环清理、音量记忆及无音频设备时的静默降级。提示与反馈类声音仅在用户操作成功后触发，数据载入、界面刷新和动画不发声。素材来源与许可见 `resources/sounds/CREDITS.md`。
   - `app/sky/`：`SkySettings` 持久化流星雨与冬季飘雪偏好（默认值、测试隔离 INI）；`SkyEffectItem` 统一管理时间步、淡入淡出、暂停以及窗口隐藏/最小化时停表；`MeteorShowerItem` 与 `SnowfallItem` 在场景图中用 `QSGGeometry` 批量绘制粒子，不为每个流星或雪花创建 QML 对象。
 - `core/`：领域模型与业务规则（`smarthome_core`，**仅依赖 `Qt6::Core`**，不使用 `QColor` / `QVector3D` / `QPolygonF` / `QUndoStack`）。
-  - `core/devices/`：抽象基类 `Device`、5 种派生设备（`Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor`）及 `DeviceFactory`。
+  - `core/devices/`：抽象基类 `Device`（含 `MountingType`、`participatesInAllOff()`、`isAlertActive()`、`alertMessage()`、`defaultPoweredOn()` 等多态契约）、8 种派生设备（`Light`、`AirConditioner`、`Curtain`、`DoorLock`、`Sensor`、`CeilingFan`、`SmartTV`、`AirPurifier`）及表驱动 `DeviceFactory`。
   - `core/rooms/Room.*`：房间运行时设备集合、添加/移除设备、整间供电与状态描述。
   - `core/home/Home.*`：全屋运行时设备/房间查找与增删、动作执行与状态描述。
   - `core/scenes/Scene.*`：场景动作、启用状态、执行次数与序列化。
@@ -31,9 +31,9 @@
   - `SmartHomeController.*`：主控制面板外观层，支持内置默认房屋与自定义房屋双槽无损切换。
   - `HouseLibraryController.*`：管理「我的房屋」列表、增删改查、导入/导出、启用前校验及设备状态防抖回写。
   - `HouseEditorController.*`：2D 编辑器控制器，驱动命令栈、草稿定时自动保存、吸附与实时校验。
-- `qml/`：工业 CAD 风格“蓝图 → 实景”启动画面、默认与自定义 2D/3D 视图、Material 3 风格主题（角色色、状态层、字号行高、动效令牌）、Material Symbols Rounded SVG 图标库、共享毛玻璃、基础控件、设备卡片、控制面板与编辑器 UI。
+- `qml/`：纯矢量通用双层坡屋顶智能住宅启动画面、默认与自定义 2D/3D 视图、Material 3 风格主题（角色色、状态层、字号行高、动效令牌）、Material Symbols Rounded SVG 图标库（按 DPR 栅格化、固定正方形双向居中）、共享毛玻璃、基础控件、设备卡片与编辑器 UI。
 - `tests/`：
-  - `tst_smarthome.cpp`：控制器、5 类设备、删除设备、房间、场景、存储与信号测试（10 项通过）。
+  - `tst_smarthome.cpp`：控制器、8 类设备、删除设备、房间、场景、存储与信号测试（13 项通过）。
   - `tst_layout.cpp`：布局模型、工厂、共享墙、墙体分段、校验、命令模式、原子存储与端到端切换测试（10 项通过）。
   - `tst_sky.cpp`：流星雨与冬季飘雪的确定性仿真、数量适配、分层、鼠标微风及设置持久化测试（12 项通过）。
   - `tst_audio.cpp`：28 个内嵌 WAV 的目录、格式与电平检查，音量/静音持久化、写入去抖及无音频设备时的安全降级测试（6 项通过）。
