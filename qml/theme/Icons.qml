@@ -46,6 +46,7 @@ QtObject {
     readonly property string sensor: "sensors"
     readonly property string lock: "lock"
     readonly property string unlock: "lock_open"
+    readonly property string fan: "ceiling_fan"
 
     readonly property string sceneHome: "home"
     readonly property string sceneAway: "logout"
@@ -83,6 +84,8 @@ QtObject {
             return sensor
         if (deviceType === "DoorLock")
             return lock
+        if (deviceType === "CeilingFan")
+            return fan
         return tabDevices
     }
 

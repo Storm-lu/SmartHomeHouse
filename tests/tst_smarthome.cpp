@@ -87,6 +87,7 @@ private slots:
 	void saveLoadAndValidation();
 	void logsAndSignals();
 	void doorLockAndRemoveDevice();
+	void ceilingFanDevice();
 };
 
 void TestSmartHomeController::initialState()
@@ -96,7 +97,7 @@ void TestSmartHomeController::initialState()
 	QCOMPARE(static_cast<int>(controller.rooms().size()), 8);
 	QCOMPARE(static_cast<int>(controller.devices().size()), 14);
 	QCOMPARE(static_cast<int>(controller.scenes().size()), 4);
-	QCOMPARE(static_cast<int>(controller.types().size()), 5);
+	QCOMPARE(static_cast<int>(controller.types().size()), 6);
 	QVERIFY(controller.logs().isEmpty());
 
 	const QVariantMap livingRoom = findRoom(controller, QStringLiteral("客厅"));
@@ -486,6 +487,32 @@ void TestSmartHomeController::doorLockAndRemoveDevice()
 	// Add a new DoorLock using lowercase alias.
 	QCOMPARE(controller.addDevice(QStringLiteral("客厅"), QStringLiteral("lock"), QStringLiteral("D2"), QStringLiteral("阳台门锁")), QString());
 	QCOMPARE(findDevice(controller, QStringLiteral("D2")).value(QStringLiteral("type")).toString(), QStringLiteral("DoorLock"));
+}
+
+void TestSmartHomeController::ceilingFanDevice()
+{
+	SmartHomeController controller;
+	QCOMPARE(controller.addDevice(QStringLiteral("客厅"), QStringLiteral("fan"), QStringLiteral("F1"), QStringLiteral("客厅吊扇")), QString());
+	QVariantMap fan = findDevice(controller, QStringLiteral("F1"));
+	QVERIFY(!fan.isEmpty());
+	QCOMPARE(fan.value(QStringLiteral("type")).toString(), QStringLiteral("CeilingFan"));
+	QCOMPARE(fan.value(QStringLiteral("mounting")).toString(), QStringLiteral("ceiling"));
+	QCOMPARE(findProperty(fan, QStringLiteral("speed")).value(QStringLiteral("value")).toInt(), 2);
+
+	QCOMPARE(controller.setPower(QStringLiteral("F1"), true), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("F1"), QStringLiteral("speed"), 3), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("F1")), QStringLiteral("speed")).value(QStringLiteral("value")).toInt(), 3);
+	QCOMPARE(controller.setValue(QStringLiteral("F1"), QStringLiteral("speed"), 4), QStringLiteral("风速档位 应在 1 到 3"));
+	QCOMPARE(controller.setValue(QStringLiteral("F1"), QStringLiteral("speed"), 0), QStringLiteral("风速档位 应在 1 到 3"));
+	QVERIFY(controller.describe(QStringLiteral("F1")).contains(QStringLiteral("3 档")));
+
+	QTemporaryDir tempDir;
+	QVERIFY(tempDir.isValid());
+	const QString cfgPath = tempDir.filePath(QStringLiteral("fan.json"));
+	QCOMPARE(controller.save(cfgPath), QString());
+	QCOMPARE(controller.setValue(QStringLiteral("F1"), QStringLiteral("speed"), 1), QString());
+	QCOMPARE(controller.load(cfgPath), QString());
+	QCOMPARE(findProperty(findDevice(controller, QStringLiteral("F1")), QStringLiteral("speed")).value(QStringLiteral("value")).toInt(), 3);
 }
 
 QTEST_GUILESS_MAIN(TestSmartHomeController)

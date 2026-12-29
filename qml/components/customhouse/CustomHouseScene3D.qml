@@ -241,7 +241,7 @@ Item {
             }
         }
 
-        // Device visual markers (pickable) — emissive materials keep GPU cost tiny
+        // Device visual models (pickable) — primitive assemblies keep GPU cost tiny
         Repeater3D {
             model: root.placedDevices
             delegate: Node {
@@ -251,6 +251,10 @@ Item {
                 readonly property string devType: String(modelData.deviceType || "Light")
                 readonly property bool isOn: rt ? Boolean(rt.on) : Boolean(modelData.powered)
                 readonly property string devMode: rt ? String(root.findProp(rt, "mode", "制冷")) : "制冷"
+                readonly property int fanSpeed: Math.max(1, Math.min(3, rt
+                    ? Number(root.findProp(rt, "speed", 2))
+                    : Number((modelData.properties && modelData.properties.speed) || 2)))
+                readonly property int fanPeriodMs: fanSpeed === 1 ? 1800 : (fanSpeed === 2 ? 1000 : 520)
                 readonly property bool isLocked: rt
                     ? String(root.findProp(rt, "locked", "已上锁")) === "已上锁"
                     : String((modelData.properties && modelData.properties.locked) || "已上锁") === "已上锁"
@@ -265,25 +269,31 @@ Item {
                     : (devType === "DoorLock"
                         ? (isLocked ? Theme.accentSafe : Theme.accentAlarm)
                         : (isOn ? Theme.accentForDeviceType(devType, devMode) : "#5A6782"))
+                readonly property string pickTag: "dev:" + String(devNode.modelData.roomName || "") + "|" + String(devNode.modelData.id || "")
 
                 position: Qt.vector3d(
                     root.mx(modelData.x),
-                    devType === "Light" ? Math.min(root.wallCap - 8, 195)
-                        : (devType === "DoorLock" ? Math.min(root.wallCap, 130)
-                        : (devType === "Curtain" ? Math.min(root.wallCap * 0.55, 110) : 90)),
+                    devType === "Light" ? Math.min(root.wallCap - 8, 225)
+                        : (devType === "CeilingFan" ? Math.min(root.wallCap - 14, 240)
+                        : (devType === "AirConditioner" ? Math.min(root.wallCap - 10, 200)
+                        : (devType === "DoorLock" ? Math.min(root.wallCap, 125)
+                        : (devType === "Curtain" ? Math.min(root.wallCap * 0.55, 110) : 90)))),
                     root.mz(modelData.y)
                 )
+                eulerRotation.y: -Number(modelData.rotation || 0)
 
+                // Default marker for Light, AirConditioner, Curtain, Sensor, DoorLock
                 Model {
-                    pickable: true
-                    objectName: "dev:" + String(devNode.modelData.roomName || "") + "|" + String(devNode.modelData.id || "")
+                    visible: devNode.devType !== "CeilingFan"
+                    pickable: visible
+                    objectName: devNode.pickTag
                     source: devNode.devType === "Light" ? "#Sphere"
-                        : (devNode.devType === "Curtain" ? "#Cube" : "#Cylinder")
-                    eulerRotation.y: -Number(devNode.modelData.rotation || 0)
+                        : (devNode.devType === "Curtain" || devNode.devType === "AirConditioner" ? "#Cube" : "#Cylinder")
                     scale: devNode.devType === "Light" ? Qt.vector3d(0.28, 0.14, 0.28)
+                        : (devNode.devType === "AirConditioner" ? Qt.vector3d(0.85, 0.26, 0.22)
                         : (devNode.devType === "Curtain"
                             ? Qt.vector3d(Math.max(0.25, 1.35 * (1.0 - devNode.openPct / 120.0)), 1.0, 0.12)
-                            : Qt.vector3d(0.26, 0.14, 0.26))
+                            : Qt.vector3d(0.26, 0.14, 0.26)))
                     materials: PrincipledMaterial {
                         baseColor: devNode.markerColor
                         emissiveFactor: (devNode.isOn || devNode.devType === "DoorLock")
@@ -292,6 +302,73 @@ Item {
                         lighting: (devNode.isOn || devNode.devType === "DoorLock")
                             ? PrincipledMaterial.NoLighting : PrincipledMaterial.FragmentLighting
                         roughness: 0.4
+                    }
+                }
+
+                // CeilingFan: stem + hub + 4 spinning blades
+                Node {
+                    visible: devNode.devType === "CeilingFan"
+
+                    // Downrod stem
+                    Model {
+                        pickable: devNode.devType === "CeilingFan"
+                        objectName: devNode.pickTag
+                        source: "#Cylinder"
+                        position: Qt.vector3d(0, 14, 0)
+                        scale: Qt.vector3d(0.06, 0.28, 0.06)
+                        materials: PrincipledMaterial {
+                            baseColor: "#8E9BB0"
+                            roughness: 0.5
+                        }
+                    }
+
+                    // Spinning rotor hub + 4 blades
+                    Node {
+                        id: fanRotor
+                        NumberAnimation on eulerRotation.y {
+                            from: 0
+                            to: 360
+                            duration: devNode.fanPeriodMs
+                            loops: Animation.Infinite
+                            running: devNode.devType === "CeilingFan" && devNode.isOn && root.visible
+                        }
+
+                        Model {
+                            pickable: devNode.devType === "CeilingFan"
+                            objectName: devNode.pickTag
+                            source: "#Cylinder"
+                            scale: Qt.vector3d(0.22, 0.10, 0.22)
+                            materials: PrincipledMaterial {
+                                baseColor: devNode.isOn ? Theme.accentCool : "#5A6782"
+                                emissiveFactor: devNode.isOn
+                                    ? Qt.vector3d(0.12, 0.48, 0.58)
+                                    : Qt.vector3d(0, 0, 0)
+                                roughness: 0.4
+                            }
+                        }
+
+                        Model {
+                            pickable: devNode.devType === "CeilingFan"
+                            objectName: devNode.pickTag
+                            source: "#Cube"
+                            scale: Qt.vector3d(1.25, 0.03, 0.14)
+                            materials: PrincipledMaterial {
+                                baseColor: devNode.isOn ? "#DCE9F7" : "#6D7A91"
+                                roughness: 0.6
+                            }
+                        }
+
+                        Model {
+                            pickable: devNode.devType === "CeilingFan"
+                            objectName: devNode.pickTag
+                            source: "#Cube"
+                            eulerRotation.y: 90
+                            scale: Qt.vector3d(1.25, 0.03, 0.14)
+                            materials: PrincipledMaterial {
+                                baseColor: devNode.isOn ? "#DCE9F7" : "#6D7A91"
+                                roughness: 0.6
+                            }
+                        }
                     }
                 }
             }

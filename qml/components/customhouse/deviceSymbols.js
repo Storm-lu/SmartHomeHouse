@@ -72,6 +72,18 @@ function drawDeviceGlyph(ctx, deviceType, cx, cy, r, strokeColor) {
         ctx.beginPath()
         ctx.arc(0, s * 0.22, s * 0.12, 0, Math.PI * 2)
         ctx.fill()
+    } else if (deviceType === "CeilingFan") {
+        // 3 spinning blades + center hub
+        for (let i = 0; i < 3; ++i) {
+            const a = i * Math.PI * 2 / 3 - Math.PI / 2
+            ctx.beginPath()
+            ctx.moveTo(0, 0)
+            ctx.lineTo(Math.cos(a) * s * 0.85, Math.sin(a) * s * 0.85)
+            ctx.stroke()
+        }
+        ctx.beginPath()
+        ctx.arc(0, 0, s * 0.24, 0, Math.PI * 2)
+        ctx.fill()
     } else {
         // Default center dot
         ctx.beginPath()

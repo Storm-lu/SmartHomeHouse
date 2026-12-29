@@ -21,19 +21,16 @@ Loader {
 
     readonly property string deviceType: device ? String(device.type) : ""
 
-    sourceComponent: {
-        if (deviceType === "Light")
-            return lightComp
-        if (deviceType === "AirConditioner")
-            return acComp
-        if (deviceType === "Curtain")
-            return curtainComp
-        if (deviceType === "Sensor")
-            return sensorComp
-        if (deviceType === "DoorLock")
-            return lockComp
-        return fallbackComp
-    }
+    readonly property var cardMap: ({
+        "Light": lightComp,
+        "AirConditioner": acComp,
+        "Curtain": curtainComp,
+        "Sensor": sensorComp,
+        "DoorLock": lockComp,
+        "CeilingFan": fanComp
+    })
+
+    sourceComponent: cardMap[deviceType] || fallbackComp
 
     Connections {
         target: factory.item
@@ -94,6 +91,16 @@ Loader {
     Component {
         id: lockComp
         DoorLockCard {
+            device: factory.device
+            backend: factory.backend
+            soundManager: factory.soundManager
+            expanded: factory.expanded
+        }
+    }
+
+    Component {
+        id: fanComp
+        CeilingFanCard {
             device: factory.device
             backend: factory.backend
             soundManager: factory.soundManager

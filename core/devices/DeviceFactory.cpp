@@ -1,6 +1,7 @@
 #include "DeviceFactory.h"
 
 #include "climate/AirConditioner.h"
+#include "climate/CeilingFan.h"
 #include "curtains/Curtain.h"
 #include "lighting/Light.h"
 #include "security/DoorLock.h"
@@ -65,6 +66,14 @@ namespace
 				Device::MountingType::Door,
 				true,
 				[](const QString& id, const QString& name) -> Device* { return new DoorLock(id, name); }
+			},
+			{
+				QStringLiteral("CeilingFan"),
+				{ QStringLiteral("fan"), QStringLiteral("ceilingfan") },
+				QStringLiteral("吊扇"),
+				Device::MountingType::Ceiling,
+				false,
+				[](const QString& id, const QString& name) -> Device* { return new CeilingFan(id, name); }
 			}
 		};
 		return specs;

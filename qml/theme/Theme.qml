@@ -203,6 +203,8 @@ QtObject {
             return accentSafe
         if (deviceType === "DoorLock")
             return accentAlarm
+        if (deviceType === "CeilingFan")
+            return accentCool
         return accentCool
     }
 
