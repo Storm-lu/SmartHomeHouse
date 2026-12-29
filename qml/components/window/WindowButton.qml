@@ -69,8 +69,8 @@ Button {
 
     background: Rectangle {
         anchors.fill: parent
-        anchors.margins: 1
-        radius: 4
+        anchors.margins: 2
+        radius: 6
         color: control.activeHover || control.down
             ? (control.danger ? Theme.windowCloseHover
                 : Theme.withAlpha(control.glyphColor,

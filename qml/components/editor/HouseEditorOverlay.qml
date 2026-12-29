@@ -159,7 +159,7 @@ Rectangle {
 
                 SvgIcon {
                     pathData: Icons.edit
-                    size: 18
+                    size: Theme.iconMd
                     color: Theme.accentCool
                 }
 

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import SmartHomeHouse
+import "deviceSymbols.js" as DeviceSymbols
 
 // Main-app interactive 2D floor plan view for user-defined houses.
 Canvas {
@@ -131,19 +132,22 @@ Canvas {
             c.stroke()
         }
 
-        // Placed devices
+        // Placed devices with distinct type symbols
         for (let di = 0; di < placedDevices.length; ++di) {
             const d = placedDevices[di]
             const rt = runtimeDevices.find(item => String(item.id) === String(d.id))
             const isOn = rt ? Boolean(rt.on) : Boolean(d.powered)
-            const devColor = isOn ? Theme.accentForDeviceType(String(d.deviceType), "制冷") : "#5A6782"
+            const devType = String(d.deviceType || "Light")
+            const devColor = isOn ? Theme.accentForDeviceType(devType, "制冷") : "#5A6782"
+            const radius = 14 / s
             c.beginPath()
-            c.arc(d.x, d.y, 11 / s, 0, Math.PI * 2)
-            c.fillStyle = isOn ? Qt.rgba(devColor.r, devColor.g, devColor.b, 1.0) : "#5A6782"
+            c.arc(d.x, d.y, radius, 0, Math.PI * 2)
+            c.fillStyle = isOn ? Qt.rgba(devColor.r, devColor.g, devColor.b, 0.95) : "#222C42"
             c.fill()
-            c.strokeStyle = "#121826"
-            c.lineWidth = 2.5 / s
+            c.strokeStyle = isOn ? "#121826" : "#5A6782"
+            c.lineWidth = 2.2 / s
             c.stroke()
+            DeviceSymbols.drawDeviceGlyph(c, devType, d.x, d.y, radius, isOn ? "#0D1320" : "#9AA6BF")
         }
 
         // Room labels

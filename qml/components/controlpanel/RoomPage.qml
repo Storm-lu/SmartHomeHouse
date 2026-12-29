@@ -82,7 +82,7 @@ ColumnLayout {
 
                     SvgIcon {
                         pathData: Icons.room
-                        size: 18
+                        size: Theme.iconMd
                         color: roomCard.activeCount > 0 ? Theme.accentCool : Theme.textSecondary
                     }
 

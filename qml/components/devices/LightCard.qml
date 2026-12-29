@@ -50,7 +50,7 @@ DeviceCardBase {
             id: bulbGlyph
             anchors.centerIn: parent
             pathData: !card.isOnline ? Icons.wifiOff : Icons.light
-            size: 22
+            size: Theme.iconLg
             color: !card.isOnline ? Theme.alarmText : card.bulbColor
 
             layer.enabled: card.visible && card.isOnline && card.isOn && card.brightness > 0

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import SmartHomeHouse
+import "../customhouse/deviceSymbols.js" as DeviceSymbols
 
 // Interactive top-down 2D CAD-like canvas for designing rooms, walls, doors,
 // windows and placing smart device markers in meters (0.1 m snap, 1 m major grid).
@@ -238,26 +239,29 @@ Item {
                 c.fillText(op.kind === "window" ? "窗" : "门", (x1 + x2) * 0.5, (y1 + y2) * 0.5)
             }
 
-            // Placed devices
+            // Placed devices with distinct type symbols
             for (let di = 0; di < root.devices.length; ++di) {
                 const d = root.devices[di]
                 const sx = root.worldToScreenX(d.x)
                 const sy = root.worldToScreenY(d.y)
                 const isSel = String(d.id) === root.selectedId
-                const col = Theme.accentForDeviceType(String(d.deviceType), "制冷")
+                const devType = String(d.deviceType || "Light")
+                const col = Theme.accentForDeviceType(devType, "制冷")
+                const radius = isSel ? 15 : 13
 
                 c.beginPath()
-                c.arc(sx, sy, isSel ? 13 : 10, 0, Math.PI * 2)
-                c.fillStyle = Qt.rgba(col.r, col.g, col.b, 1.0)
+                c.arc(sx, sy, radius, 0, Math.PI * 2)
+                c.fillStyle = Qt.rgba(col.r, col.g, col.b, 0.96)
                 c.fill()
                 c.strokeStyle = isSel ? "#FFFFFF" : "#121826"
                 c.lineWidth = isSel ? 3 : 2
                 c.stroke()
+                DeviceSymbols.drawDeviceGlyph(c, devType, sx, sy, radius, "#0D1320")
 
                 c.fillStyle = "#F2F5FA"
                 c.font = "bold 11px sans-serif"
                 c.textAlign = "center"
-                c.fillText(String(d.id), sx, sy + 20)
+                c.fillText(String(d.id), sx, sy + radius + 11)
             }
 
             // Active room drag preview (owned by the controller)

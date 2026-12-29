@@ -24,7 +24,7 @@ Button {
     property bool tipReady: false
 
     readonly property bool selected: (variant === "chip" || variant === "ghost") && active
-    readonly property real resolvedIconSize: text === "" ? 20 : 18
+    readonly property real resolvedIconSize: text === "" ? Theme.iconMd : Theme.iconSm
     readonly property color contentColor: {
         if (!enabled)
             return Theme.withAlpha(Theme.surfaceContent, Theme.disabledContentOpacity)
@@ -71,6 +71,7 @@ Button {
     bottomPadding: 0
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
+    Accessible.name: text !== "" ? text : tooltipText
     font.pixelSize: Theme.fontBody
     font.features: ({ "tnum": 1 })
     font.weight: Font.Medium
@@ -131,7 +132,7 @@ Button {
             font: control.font
             lineHeight: Theme.lineBody
             lineHeightMode: Text.FixedHeight
-            height: 17
+            height: Theme.lineBody
             color: control.contentColor
             Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
             verticalAlignment: Text.AlignVCenter

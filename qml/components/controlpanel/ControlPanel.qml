@@ -783,7 +783,7 @@ Item {
                     SvgIcon {
                         pathData: root.toastKind === "error" ? Icons.errorCircle
                             : (root.toastKind === "undo" ? Icons.undo : Icons.check)
-                        size: 18
+                        size: Theme.iconMd
                         color: root.toastKind === "error" ? Theme.alarmText
                             : (root.toastKind === "undo" ? Theme.accentLight : Theme.accentSafe)
                     }
@@ -923,77 +923,78 @@ Item {
                             implicitWidth: 56
                             implicitHeight: Theme.tabBarHeight
 
-                            Rectangle {
-                                id: tabPillSlot
-                                width: Math.min(56, tabContent.width)
-                                height: 28
-                                radius: height / 2
-                                y: 5
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                color: "transparent"
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 2
 
-                                // The selected pill grows from/returns to its centre.
-                                Rectangle {
-                                    id: activePill
-                                    anchors.centerIn: parent
-                                    width: tabBtn.checked ? parent.width : 0
+                                Item {
+                                    id: tabPillSlot
+                                    width: Math.min(56, tabContent.width - 4)
                                     height: 28
-                                    radius: height / 2
-                                    color: Theme.secondaryContainer
-                                    Behavior on width { NumberAnimation { duration: Theme.motionPillMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                    anchors.horizontalCenter: parent.horizontalCenter
+
+                                    // The selected pill grows from/returns to its centre.
+                                    Rectangle {
+                                        id: activePill
+                                        anchors.centerIn: parent
+                                        width: tabBtn.checked ? parent.width : 0
+                                        height: 28
+                                        radius: height / 2
+                                        color: Theme.secondaryContainer
+                                        Behavior on width { NumberAnimation { duration: Theme.motionPillMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                        Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                    }
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: height / 2
+                                        color: tabBtn.checked ? Theme.secondaryContainerContent : Theme.surfaceVariantContent
+                                        opacity: !tabBtn.enabled ? 0
+                                            : (tabBtn.down ? Theme.statePressedOpacity
+                                                : (tabBtn.visualFocus ? Theme.stateFocusOpacity
+                                                    : (tabBtn.hovered ? Theme.stateHoverOpacity : 0)))
+                                        visible: opacity > 0
+                                        Behavior on opacity { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                        Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                    }
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: -5
+                                        visible: tabBtn.enabled && tabBtn.visualFocus
+                                        color: "transparent"
+                                        radius: Math.min(width, height) / 2
+                                        border.width: 3
+                                        border.color: Theme.secondaryContainerContent
+                                        antialiasing: true
+                                    }
+
+                                    SvgIcon {
+                                        anchors.centerIn: parent
+                                        pathData: tabBtn.modelData.icon
+                                        size: Theme.iconMd
+                                        filled: tabBtn.checked
+                                        color: tabBtn.checked ? Theme.secondaryContainerContent : Theme.surfaceVariantContent
+                                        Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                    }
+                                }
+
+                                Text {
+                                    id: tabLabel
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: tabBtn.modelData.label
+                                    font.pixelSize: Theme.fontCaption
+                                    lineHeight: Theme.lineCaption
+                                    lineHeightMode: Text.FixedHeight
+                                    height: Theme.lineCaption
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignHCenter
+                                    font.features: ({ "tnum": 1 })
+                                    font.weight: Font.Medium
+                                    color: tabBtn.checked ? Theme.surfaceContent : Theme.surfaceVariantContent
                                     Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
+                                    textFormat: Text.PlainText
                                 }
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    color: tabBtn.checked ? Theme.secondaryContainerContent : Theme.surfaceVariantContent
-                                    opacity: !tabBtn.enabled ? 0
-                                        : (tabBtn.down ? Theme.statePressedOpacity
-                                            : (tabBtn.visualFocus ? Theme.stateFocusOpacity
-                                                : (tabBtn.hovered ? Theme.stateHoverOpacity : 0)))
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: Theme.motionStateMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
-                                    Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
-                                }
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    anchors.margins: -5
-                                    visible: tabBtn.enabled && tabBtn.visualFocus
-                                    color: "transparent"
-                                    radius: Math.min(width, height) / 2
-                                    border.width: 3
-                                    border.color: Theme.secondaryContainerContent
-                                    antialiasing: true
-                                }
-                            }
-
-                            SvgIcon {
-                                anchors.centerIn: tabPillSlot
-                                pathData: tabBtn.modelData.icon
-                                size: 20
-                                filled: tabBtn.checked
-                                color: tabBtn.checked ? Theme.secondaryContainerContent : Theme.surfaceVariantContent
-                                Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
-                            }
-
-                            Text {
-                                id: tabLabel
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                y: 31
-                                text: tabBtn.modelData.label
-                                font.pixelSize: Theme.fontCaption
-                                lineHeight: Theme.lineCaption
-                                lineHeightMode: Text.FixedHeight
-                                height: 16
-                                Layout.preferredHeight: 16
-                                verticalAlignment: Text.AlignVCenter
-                                font.features: ({ "tnum": 1 })
-                                font.weight: Font.Medium
-                                color: tabBtn.checked ? Theme.surfaceContent : Theme.surfaceVariantContent
-                                Behavior on color { ColorAnimation { duration: Theme.motionSelectionMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motionStateCurve } }
-                                textFormat: Text.PlainText
                             }
                         }
                     }

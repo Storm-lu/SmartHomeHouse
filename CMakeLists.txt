@@ -184,7 +184,8 @@ endforeach()
 set(SMART_HOME_CUSTOM3D_DIR ${SMART_HOME_QML_ROOT}/components/customhouse)
 set(SMART_HOME_CUSTOM3D_QML_FILES
 	CustomHouseScene3D.qml
-	CustomHousePlan2D.qml)
+	CustomHousePlan2D.qml
+	deviceSymbols.js)
 set(SMART_HOME_CUSTOM3D_QML_SOURCES)
 foreach(qml_file IN LISTS SMART_HOME_CUSTOM3D_QML_FILES)
 	set(qml_path ${SMART_HOME_CUSTOM3D_DIR}/${qml_file})

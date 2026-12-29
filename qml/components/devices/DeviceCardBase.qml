@@ -102,7 +102,7 @@ Rectangle {
                     visible: iconBadge.children.length === 1
                     anchors.centerIn: parent
                     pathData: !card.isOnline ? Icons.wifiOff : card.iconPath
-                    size: 22
+                    size: Theme.iconLg
                     color: !card.isOnline ? Theme.alarmText
                         : (card.isOn ? card.accentColor : Theme.inactive)
                 }

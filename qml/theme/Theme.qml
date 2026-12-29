@@ -124,6 +124,10 @@ QtObject {
     readonly property int radiusPill: 999
 
     // Sizing & touch target minimums
+    readonly property int iconSm: 16
+    readonly property int iconMd: 20
+    readonly property int iconLg: 24
+    readonly property int iconXl: 32
     readonly property int drawerWidth: 440
     readonly property int drawerMinWidth: 360
     readonly property int hitTarget: 40
@@ -131,14 +135,12 @@ QtObject {
     readonly property int tabBarHeight: 56
 
     // Custom window chrome (drawn inside the expanded client area).
-    // Caption buttons stay plain and compact like native Windows glyphs.
-    readonly property int windowControlWidth: 28
-    readonly property int windowControlHeight: 22
-    // The icons live in a 24-unit viewBox but only span 14–16 units. Keeping
-    // that canvas at 15 px yields the ~10 px Windows 11 caption glyph.
-    readonly property int windowGlyphSize: 15
+    // Hit areas meet the 32x32 minimum while the glyphs stay crisp and centered.
+    readonly property int windowControlWidth: 36
+    readonly property int windowControlHeight: 32
+    readonly property int windowGlyphSize: iconSm
     readonly property int windowControlsWidth: windowControlWidth * 3
-    readonly property int windowControlsMargin: 8
+    readonly property int windowControlsMargin: 4
     readonly property color windowCloseHover: "#C42B1C"
     // Horizontal space reserved so floating title-bar actions stay clear of
     // the caption buttons while the native title bar is hidden.

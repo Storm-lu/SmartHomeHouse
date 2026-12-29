@@ -128,7 +128,7 @@ Item {
 
                 SvgIcon {
                     pathData: Icons.room
-                    size: 22
+                    size: Theme.iconLg
                     color: Theme.accentCool
                 }
 
