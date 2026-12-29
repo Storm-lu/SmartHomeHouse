@@ -253,7 +253,6 @@ ScrollView {
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
-                                Layout.preferredHeight: 32
                                 verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
@@ -306,7 +305,6 @@ ScrollView {
                                 font.pixelSize: Theme.fontCaption
                                 lineHeight: Theme.lineCaption
                                 lineHeightMode: Text.FixedHeight
-                                Layout.preferredHeight: 32
                                 verticalAlignment: Text.AlignVCenter
                                 font.features: ({ "tnum": 1 })
                                 color: Theme.textSecondary
@@ -370,7 +368,6 @@ ScrollView {
                         font.pixelSize: Theme.fontCaption
                         lineHeight: Theme.lineCaption
                         lineHeightMode: Text.FixedHeight
-                        Layout.preferredHeight: 87
                         verticalAlignment: Text.AlignVCenter
                         font.features: ({ "tnum": 1 })
                         color: Theme.textSecondary
