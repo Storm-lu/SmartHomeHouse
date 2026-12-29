@@ -103,8 +103,7 @@ SmartHomeHouse/
 │   ├── user_manual.md                # 用户手册：安装启动、窗口操作、自定义户型、控制面板与音效
 │   ├── project_structure.md          # 目录职责、依赖边界、数据流与维护约定
 │   ├── architecture.md               # 分层实现、QML 模块树与关键设计决策
-│   ├── api.md                        # 启动上下文、控制器、音效与天空效果接口
-│   └── oop_report_section.md         # 面向对象设计、类图与课程报告参考
+│   └── api.md                        # 启动上下文、控制器、音效与天空效果接口
 ├── CMakeLists.txt                    # 唯一构建入口：版本号、smarthome_core、应用、资源与测试目标
 ├── CMakePresets.json                 # x64 Debug / Release 预设
 ├── README.md
@@ -231,8 +230,6 @@ python packaging\windows\generate_icon.py
 - [音效素材来源与 CC0 许可](resources/sounds/CREDITS.md)
 - [Material Symbols Rounded 图标说明与 Apache 2.0 许可](resources/icons/material/README.md)
 - [内置字体许可：Google Sans Flex（SIL OFL 1.1）](resources/fonts/GoogleSansFlex-OFL.txt) / [Noto Sans SC（SIL OFL 1.1）](resources/fonts/NotoSansSC-OFL.txt)
-- [OOP 设计说明（课程报告素材）](docs/oop_report_section.md)
-- [最终报告汇总草稿（课程设计报告素材，待用户审阅）](docs/final_report.md)
 
 ## 验证
 

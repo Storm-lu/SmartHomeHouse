@@ -365,3 +365,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# 本地课程报告材料（仅保存在本地，不纳入版本控制）
+/docs/oop_report_section.md
+/docs/final_report.md

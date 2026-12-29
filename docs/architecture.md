@@ -1,6 +1,6 @@
 # 架构说明
 
-相关文档：[项目结构说明](project_structure.md) · [API 说明](api.md) · [用户手册](user_manual.md) · [OOP 设计说明](oop_report_section.md)。完整的目录树、依赖方向与构建产物说明见项目结构说明。
+相关文档：[项目结构说明](project_structure.md) · [API 说明](api.md) · [用户手册](user_manual.md)。完整的目录树、依赖方向与构建产物说明见项目结构说明。
 
 ## 目录分工
 
