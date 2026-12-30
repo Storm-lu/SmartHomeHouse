@@ -40,7 +40,7 @@
 
 - **房间与设备**：`addRoom(name)`、`removeRoom(name)`、`addDevice(roomName, type, id, name)`、`removeDevice(id)`、`setPower(id, powered)`、`setValue(id, key, value)`、`setRoomPower(name, powered)`、`setAllPower(powered)`、`toggleRoomLight(name)`、`roomLit(name)`、`describe(id)`、`describeRoom(name)`、`describeHome()`。
 - **场景与统计**：`addScene(name)`、`setSceneEnabled(name, enabled)`、`addAction(sceneName, deviceId, key, value)`、`runScene(name)`、`statistics()`。
-- **原有配置持久化**：`save(path)`、`load(path)`（保留旧 `SmartHomeHouse` JSON 格式 100% 兼容）。
+- **原有配置持久化**：`save(path)`、`load(path)`（读写 `smarthome.txt` 所使用的 `SmartHomeHouse` JSON 格式；`ConfigStorage` 会校验 `format` 与 `version == 1`，不提供旧格式迁移）。
 
 信号：`stateChanged()`（设备、房间、场景、统计变化）、`logsChanged()`、`activeHouseChanged()`。
 
@@ -191,7 +191,7 @@
 
 ### `MeteorShowerItem`
 
-夜间流星雨渲染项。`meteorCount` 为只读属性，表示当前活跃流星数；同时活跃的流星最多 `3` 颗，通常每 `2`–`6 s` 随机出现一颗，并会周期性触发约 `60 s` 的流星雨爆发。随机种子可注入，便于测试。
+夜间流星雨渲染项。`meteorCount` 为只读属性，表示当前活跃流星数；同时活跃的流星最多 `3` 颗，通常每 `2`–`6 s` 随机出现一颗，并会每隔约 `48`–`72 s` 触发一次三颗连发的流星雨爆发。随机种子可注入，便于测试。
 
 ### `SnowfallItem`
 

@@ -9,12 +9,12 @@
 | `app/` | 应用装配与系统服务 | `main.cpp` → `AppBootstrap` → `StartupFlow`；`UiFonts`、`SystemMotion`、`audio/SoundManager`、`sky/` 天空效果 |
 | `controllers/` | C++ ↔ QML 外观层 | `SmartHomeController`、`HouseLibraryController`、`HouseEditorController` |
 | `core/` | 领域模型与业务规则 | `devices/`、`home/`、`rooms/`、`scenes/`、`logging/`、`layout/`（布局元素、校验、文档与命令） |
-| `infrastructure/persistence/` | 数据持久化 | `ConfigStorage`：传统全屋 JSON 配置（`Home` + `Scene`，兼容 `smarthome.txt`）；`HouseStorage`：自定义房屋 JSON、草稿、导入导出与只读保护 |
+| `infrastructure/persistence/` | 数据持久化 | `ConfigStorage`：传统全屋 JSON 配置（`Home` + `Scene`，沿用 `smarthome.txt` 的 `SmartHomeHouse` 格式并校验 `format` / `version == 1`）；`HouseStorage`：自定义房屋 JSON、草稿、导入导出与只读保护 |
 | `qml/` | Qt Quick 表现层 | `Main.qml`、`Splash.qml`、`house.js`（默认 2D/3D 示范户型几何）；`theme/`；`components/{common,window,devices,controlpanel,house,editor,customhouse}/` |
 | `resources/` | 随程序分发的静态资产 | `icons/`、`fonts/`、`sounds/`、`splash/`、`windows/SmartHomeHouse.rc` |
 | `packaging/windows/` | Windows 发布打包 | Inno Setup 脚本、简体中文语言文件、图标生成脚本 |
 | `tests/` | Qt Test 回归测试 | `tst_smarthome`、`tst_layout`、`tst_sky`、`tst_audio`，共 43 项测试 |
-| `docs/` | 开发与使用文档 | 用户手册、架构、API、项目结构、OOP 设计说明 |
+| `docs/` | 开发与使用文档 | 用户手册、架构说明、API 说明、项目结构说明（均已入库） |
 | 仓库根目录 | 构建入口与约定 | `CMakeLists.txt`、`CMakePresets.json`、`README.md`、`.gitignore` |
 
 ### 控制面板的分页归属
@@ -44,7 +44,7 @@ qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普�
 
 ## 3. 关键数据流
 
-- **启动**：`AppBootstrap::run()` 创建 `StartupFlow`；`StartupFlow` 先加载独立启动页并注入 `startupState`、`windowChromeBridge`、`systemAnimationsEnabled`，再按真实阶段创建控制器、`SoundManager` 和 `SkySettings`，最后注入上下文与主窗口初始属性并完成首帧交接。
+- **启动**：`AppBootstrap::run()` 创建 `StartupFlow`；`StartupFlow` 先加载独立启动页并注入 `startupState`、`windowChromeBridge`、`systemAnimationsEnabled`，再按真实阶段先创建 `SkySettings`，随后创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController` 与 `SoundManager`，最后注入上下文与主窗口初始属性并完成首帧交接。
 - **默认全屋控制**：`Main.qml` → `SmartHomeController` → `Home` / `Room` / `Scene` / `LogBook`；传统保存/加载由 `ConfigStorage` 读写单个 JSON 文件。
 - **自定义户型**：`HouseEditorController` 将编辑操作包装为 `LayoutCommand` 并交给 `CommandHistory`；`HouseDocument` 负责共享墙、门窗分段、壁挂设备贴墙位置与朝向（`resolveWallDevicePlacement` / `refreshDerivedGeometry`）、校验与运行时 `Home` 转换；`HouseStorage` 以 `QSaveFile` 原子写入用户目录的 `houses/*.json` 和 `.drafts/`。`HouseLibraryController` 管理列表、切换与启用前校验，`Main.qml` 使用 `houseLibrary.activeLayout` 驱动 2D/3D 自定义房屋视图。
 - **音频与天空效果**：`SoundManager` 只由用户操作反馈驱动，不参与数据加载；`SkySettings` 只持久化流星雨/飘雪偏好，渲染由 `SkyEffectItem` 及两个派生场景图项负责。
@@ -74,7 +74,8 @@ qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普�
 
 - 这些目录可以随时删除，并由 CMake / Qt Creator 重新生成；删除前请确认没有正在运行的构建或尚未导出的文件。`build/` 中已有的本地产物未被删除。
 - 提交前请用 `git status --short` 和 `git ls-files` 核对；可执行文件、库、PDB、对象文件、日志、数据库及 IDE 缓存不应出现在跟踪列表中。
-- `resources/` 中的图标、字体、音效和启动图是程序运行所需的**源码资产**，应当保留在仓库；安装包与部署副本则只作为 GitHub Release 资产上传。
+- `resources/` 中的图标、字体、音效和启动位图是随程序资源打包的**源码资产**，应当保留在仓库；其中 `splash/` 的旧版启动位图（`blueprint.png`、`hero-house.png`）仍随资源打包，但当前纯矢量启动画面不引用。安装包与部署副本则只作为 GitHub Release 资产上传。
+- `docs/final_report.md` 与 `docs/oop_report_section.md` 为本地报告草稿，已由 `.gitignore` 排除，不属于仓库发布文档；对外文档为 [README](../README.md) 与本页所列四份已入库文档。
 - 将 `build/` 移出 Git 跟踪只改变当前及后续提交，不会改写已有历史提交中的对象。
 
 ## 6. 维护约定

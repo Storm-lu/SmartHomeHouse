@@ -1,6 +1,6 @@
 # SmartHomeHouse
 
-基于 Qt 6 Quick / Qt Quick 3D 的全屋智能控制系统课程作业。采用统一的暗色“控制驾驶舱”设计系统、内置字体、Material 3 控件状态与动效，搭配工业 CAD 风格的“蓝图 → 实景”启动画面、2D/3D 双向联动数字孪生视图、右侧抽屉式控制面板，以及**支持用户设计 2D 平面图并自动生成 3D 房屋的自定义户型编辑器**。
+基于 Qt 6 Quick / Qt Quick 3D 的全屋智能控制系统课程作业。采用统一的暗色“控制驾驶舱”设计系统、内置字体、Material 3 控件状态与动效，搭配工业 CAD 风格的纯矢量六幕启动画面（由线稿住宅逐步点亮为暖光家宅）、2D/3D 双向联动数字孪生视图、右侧抽屉式控制面板，以及**支持用户设计 2D 平面图并自动生成 3D 房屋的自定义户型编辑器**。
 
 <p align="center">
   <img src="resources/icons/app.png" width="128" alt="SmartHomeHouse 应用图标">
@@ -72,11 +72,11 @@ SmartHomeHouse/
 │       └── commands/                 # LayoutCommand（命令基类）与 CommandHistory（撤销/重做）
 ├── infrastructure/
 │   └── persistence/
-│       ├── ConfigStorage.{h,cpp}     # 传统全屋 JSON 配置（Home + Scene，兼容 smarthome.txt）
+│       ├── ConfigStorage.{h,cpp}     # 传统全屋 JSON 配置（Home + Scene，沿用 smarthome.txt 的 SmartHomeHouse 格式）
 │       └── HouseStorage.{h,cpp}      # 用户房屋 JSON、原子写盘与草稿存储
 ├── qml/                              # Qt Quick 表现层
 │   ├── Main.qml                      # 主窗口：3D/2D 视图、抽屉、弹窗与编辑器入口
-│   ├── Splash.qml                    # 启动画面（蓝图 → 实景交接）
+│   ├── Splash.qml                    # 纯矢量六幕启动画面与交接
 │   ├── house.js                      # 默认 2D/3D 示范户型的房间、墙体、门窗与家具几何数据（由 Main.qml 引用）
 │   ├── theme/
 │   │   ├── Theme.qml                 # 角色色、字体、字号、动效与状态层令牌
@@ -86,7 +86,7 @@ SmartHomeHouse/
 │   └── components/
 │       ├── common/                   # CockpitButton / Switch / Field / Combo / Slider
 │       ├── window/                   # 自绘标题栏、窗口按钮、拖动区
-│       ├── controlpanel/             # 440 px 抽屉、4 个底部页签（设备/场景/日志/设置）及其子页组件
+│       ├── controlpanel/             # 宽 360–440 px 的右侧抽屉、4 个底部页签（设备/场景/日志/设置）及其子页组件
 │       ├── devices/                  # DeviceCardBase、DeviceCardFactory 与 8 类设备卡
 │       ├── house/                    # MyHousesDialog（我的房屋）
 │       ├── editor/                   # 2D 平面图编辑器：画布、工具面板、属性检查器
@@ -95,7 +95,7 @@ SmartHomeHouse/
 │   ├── icons/                        # app.ico / app.png；material/ 下为 Material Symbols Rounded SVG 与许可
 │   ├── fonts/                        # Google Sans Flex、Noto Sans SC 及 SIL OFL 许可
 │   ├── sounds/                       # ui/、device/、scene/ 共 28 个 WAV 与 CREDITS.md
-│   ├── splash/                       # blueprint.png（蓝图线稿）、hero-house.png（实景封面）
+│   ├── splash/                       # 旧版启动位图 blueprint.png / hero-house.png（仍随资源打包，当前纯矢量启动画面不引用）
 │   └── windows/SmartHomeHouse.rc     # EXE 图标与 Windows 版本信息
 ├── packaging/windows/                # SmartHomeHouse.iss、ChineseSimplified.isl、generate_icon.py
 ├── tests/                            # Qt Test：tst_smarthome / tst_layout / tst_sky / tst_audio
@@ -128,7 +128,7 @@ qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普�
  └──────────────── app/：创建对象、注入上下文、加载并启动界面 ─────────────┘
 ```
 
-`StartupFlow` 是装配中心：它按启动阶段创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController`、`SoundManager` 与 `SkySettings`，再把它们注入 QML 引擎。`core/` 和 `infrastructure/` 不反向依赖 `qml/` 或 `app/`；只有 `app/` 与 `qml/` 接触图形界面和系统能力。
+`StartupFlow` 是装配中心：它按真实启动阶段先创建 `SkySettings`，再依次创建 `SmartHomeController`、`HouseLibraryController`、`HouseEditorController` 与 `SoundManager`，最后把这些对象注入 QML 引擎。`core/` 和 `infrastructure/` 不反向依赖 `qml/` 或 `app/`；只有 `app/` 与 `qml/` 接触图形界面和系统能力。
 
 ### 按角色找代码
 
@@ -146,10 +146,10 @@ qml/ ──属性绑定 / 信号 / Q_INVOKABLE──▶ controllers/ ──普�
 
 ## 主要功能
 
-- **控制驾驶舱抽屉（440 px）**：顶部全屋实时摘要（开启数、传感器室温、门锁/离线告警）、一键场景栏、房间芯片联动栏、底部 4 个分页（`设备 / 场景 / 日志 / 设置`）以及支持 **5 秒撤销（Undo）** 的批量操作提示条。
+- **控制驾驶舱抽屉（宽 360–440 px）**：顶部全屋实时摘要（开启数、传感器室温、门锁/离线告警）、一键场景栏、房间芯片联动栏、底部 4 个分页（`设备 / 场景 / 日志 / 设置`）以及支持 **5 秒撤销（Undo）** 的批量操作提示条。
 - **Material 3 界面与内置字体**：随程序内嵌 Google Sans Flex 与 Noto Sans SC（常规 / 中等 / 粗体），统一字号、行高与文字垂直对齐，目标电脑无需安装字体；按钮、页签、开关、芯片等控件采用 Material 3 的角色色与悬停 / 焦点 / 按下 / 禁用状态层，窗口与功能图标使用 Material Symbols Rounded 矢量图标（描边与选中填充两套）。
 - **统一动效与系统“减弱动效”适配**：页签切换、抽屉与面板进出场、按钮状态、设备卡与镜头过渡使用统一的 Material 风格缓动和时长；检测到 Windows 关闭“动画效果”时，主要状态与进出场过渡缩短为 100 ms 快速过渡。
-- **真实录音驱动的交互音效**：`app/audio/SoundManager` 预加载 28 个内嵌 WAV（UI / 设备 / 场景三层），按操作语义分别触发按钮轻触、页签与滑块刻度、壁灯开关、空调提示音与渐入渐出的风机声、窗帘电机随行程收束的循环声、门锁锁舌、门锁键盘布防/撤防声、四套场景提示音，以及编辑器落点/撤销与错误提示。支持每声源冷却、并发声部上限、三套轮换按钮音、静音或音量归零立即终止循环、从全屋/房间/场景关闭设备时同步淡出循环声、音量记忆以及 `<exeDir>/sounds/` 覆盖；仅响应用户操作，载入配置、刷新界面与星空动画不发声。素材来源与处理见 [音效素材与许可](resources/sounds/CREDITS.md)。
+- **真实录音驱动的交互音效**：`app/audio/SoundManager` 预加载 28 个内嵌 WAV（UI / 设备 / 场景三层），按操作语义分别触发按钮轻触、页签与滑块刻度、壁灯开关、空调提示音与渐入渐出的风机声、窗帘电机随行程收束的循环声、门锁锁舌、门锁键盘布防/撤防声、四套场景提示音，以及编辑器落点/撤销与错误提示。支持每声源冷却（常规 60 ms、滑块/亮度刻度 80 ms）、并发声部上限（最多 4 个）、三套轮换按钮音、静音时立即停止全部声音、音量归零时终止循环声（之后调高音量不恢复旧循环）、从全屋/房间/场景关闭设备时同步淡出循环声、音量记忆以及 `<exeDir>/sounds/` 覆盖；仅响应用户操作，载入配置、刷新界面与星空动画不发声。素材来源与处理见 [音效素材与许可](resources/sounds/CREDITS.md)。
 - **自定义房屋与 2D → 3D 编辑器（新增）**：
   - 控制面板外侧左缘配备随抽屉同步移动的 **`+`（自定义房屋）** 按钮，收起抽屉时依然可见。
   - **「我的房屋」管理面板**：内置示范户型始终标记为只读并作为每次启动的默认房屋；支持新建空白房屋、切换使用、编辑、重命名、复制、删除（二次确认）、JSON 导入/导出。
@@ -219,7 +219,7 @@ $iscc = "C:\Users\inter\AppData\Local\SmartHomeHouse-tools\InnoSetup\ISCC.exe"
 python packaging\windows\generate_icon.py
 ```
 
-生成器输出多尺寸 `app.ico`（16–256 px）与 README 预览图 `app.png`。`resources/windows/SmartHomeHouse.rc` 将 ICO 嵌入 EXE 并提供 Windows 版本信息，CMake 同时把 ICO 编入 Qt 资源供运行时设置窗口与任务栏图标、以及 Inno Setup 显示安装向导图标。**升级版本号时**，需同步修改 [CMakeLists.txt](CMakeLists.txt) 的 `project(... VERSION ...)`、[SmartHomeHouse.rc](resources/windows/SmartHomeHouse.rc) 的版本字段和 [SmartHomeHouse.iss](packaging/windows/SmartHomeHouse.iss) 的版本定义 / `VersionInfoVersion` / `OutputBaseFilename`。
+生成器输出多尺寸 `app.ico`（16–256 px）与 README 预览图 `app.png`。`resources/windows/SmartHomeHouse.rc` 将 ICO 嵌入 EXE 并提供 Windows 版本信息，CMake 同时把 ICO 编入 Qt 资源供运行时设置窗口与任务栏图标、以及 Inno Setup 显示安装向导图标。**升级版本号时**，需同步修改 [CMakeLists.txt](CMakeLists.txt) 的 `project(... VERSION ...)`、[SmartHomeHouse.rc](resources/windows/SmartHomeHouse.rc) 的版本字段和 [SmartHomeHouse.iss](packaging/windows/SmartHomeHouse.iss) 的 `MyAppVersion`、`MyAppSetupName`（`OutputBaseFilename` 引用它）与 `VersionInfoVersion`。
 
 ## 文档
 
@@ -233,6 +233,8 @@ python packaging\windows\generate_icon.py
 
 ## 验证
 
+### 历史验证记录（v1.1.0 及基础能力）
+
 - **构建**（2026-12-29）：在 Windows + Qt 6.11.2 MSVC 2022 x64 环境下，完成基线 `--clean-first` 完整构建；最终提交后再次构建 `SmartHomeHouse` 与 `SmartHomeHouse_qmllint` 目标成功（含 QML 缓存编译与字体 / 图标 / 音效资源打包）。
 - **单元测试**（2026-12-29，`ui-polish` 分支最终验证，`ctest` 4/4 通过；四个测试可执行文件最终复跑合计 **43 项通过、0 项失败**）：
   - `tst_smarthome.exe`：**13 项通过、0 项失败**（含 `DoorLock` 安全逻辑、`CeilingFan`、`SmartTV`、`AirPurifier`、JSON 存取往返与 `removeDevice` 校验）。
@@ -243,7 +245,8 @@ python packaging\windows\generate_icon.py
 - **图标按钮静态审查**（2026-12-29）：逐块检查全部 QML 中 16 个纯图标 `CockpitButton` / `WindowButton`，均设置了非空 `tooltipText`；`CockpitButton` 默认命中区域 40×40，`WindowButton` 为 36×32，唯一显式覆盖尺寸的“+”按钮为 40×40。
 - **无边框窗口交互**（合并前手工验收）：在 150% DPI 的 Windows 桌面上实测顶栏拖动、双击最大化/还原、四边与四角拉伸、最小尺寸限制（窗口最小 840×520，展开抽屉不裁切）、任务栏与 Win+方向键，以及关闭按钮与 Alt+F4 正常退出。另验证了抽屉展开时“+”按钮变暗且无法打开「我的房屋」，以及「我的房屋」/编辑器打开时控制面板入口保持禁用；标题栏图标在日间/夜间与抽屉展开时自动切换墨色。全部通过。
 - **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于无 GUI 工具与单元测试；经用户确认，本项目不提供独立命令行可执行文件。
-- **v1.1.1 发布验证（2026-12-30）**：
+### v1.1.1 发布验证（2026-12-30）
+
   - **构建**：Qt 6.11.2 MSVC 2022 x64 Release，`--clean-first` 完整重建成功（154/154 目标）；EXE 文件版本与产品版本均为 `1.1.1`。
   - **单元测试**：Debug 构建全部 4 个测试目标，`ctest` 4/4 通过；`tst_smarthome` 13 项、`tst_layout` 12 项、`tst_sky` 12 项、`tst_audio` 6 项，合计 **43 项通过、0 项失败**。
   - **QML 静态检查**：`SmartHomeHouse_qmllint` 退出码 `0`，无警告输出。
