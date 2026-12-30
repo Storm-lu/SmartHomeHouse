@@ -11,6 +11,7 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "cl.exe",
         "CMAKE_CXX_COMPILER": "cl.exe",
+        "CMAKE_LINKER": "D:/Vs/Products/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/link.exe",
 
         "Qt6_DIR": "D:/Qt/6.11.2/msvc2022_64/lib/cmake/Qt6",
 
