@@ -5,11 +5,11 @@
 
 #define MyAppName "SmartHomeHouse"
 #define MyAppDisplayName "SmartHome 全屋智能驾驶舱"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.1.1"
 #define MyAppPublisher "SmartHome"
 #define MyAppURL "https://github.com/Storm-lu/SmartHomeHouse"
 #define MyAppExeName "SmartHomeHouse.exe"
-#define MyAppSetupName "SmartHomeHouse-Setup-1.1.0-x64"
+#define MyAppSetupName "SmartHomeHouse-Setup-1.1.1-x64"
 
 [Setup]
 AppId={{61448A57-4EBA-4705-B69E-64CC19D1F420}
@@ -20,7 +20,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
 AppUpdatesURL={#MyAppURL}/releases
-VersionInfoVersion=1.1.0.0
+VersionInfoVersion=1.1.1.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppDisplayName} Setup
 VersionInfoProductName={#MyAppName}

@@ -8,17 +8,17 @@
 
 ## 下载与安装（Windows x64）
 
-在 [GitHub Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.1.0) 下载 [SmartHomeHouse-Setup-1.1.0-x64.exe](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.0/SmartHomeHouse-Setup-1.1.0-x64.exe)（约 59.4 MiB）。该版本包含 `main` 上的内置字体、Material 3 控件与动效、真实录音音效以及自定义户型编辑器等完整功能。
+在 [GitHub Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.1.1) 下载 [SmartHomeHouse-Setup-1.1.1-x64.exe](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.1/SmartHomeHouse-Setup-1.1.1-x64.exe)（约 59.2 MiB）。该版本在 v1.1.0 基础上新增吊扇、智能电视、空气净化器三类设备，改进壁挂设备朝向与户型兼容性，并带来纯矢量启动画面、图标与界面细节优化。
 
 - 支持 Windows 10 / 11 x64；安装包已内置 Qt 与 MSVC C++ 运行库，**目标电脑无需安装 Qt、Visual Studio 或 VC 可再发行组件**。
 - 按当前用户安装（默认 `%LOCALAPPDATA%\Programs\SmartHomeHouse`），无需管理员权限；自动创建开始菜单快捷方式，桌面快捷方式可选。
 - 安装向导与程序窗口使用统一的 SmartHomeHouse 图标。可在 **Windows 设置 → 应用 → 已安装的应用 → SmartHome 全屋智能驾驶舱 → 卸载** 中移除。
 
-校验下载的安装包（校验文件：[SHA256SUMS.txt](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.0/SHA256SUMS.txt)）：
+校验下载的安装包（校验文件：[SHA256SUMS.txt](https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.1/SHA256SUMS.txt)）：
 
 ```powershell
-Get-FileHash .\SmartHomeHouse-Setup-1.1.0-x64.exe -Algorithm SHA256
-# 0635885B1383A2DA526A4F055FA1F977C3DD9C592A654709ADB83F47E03D17CF
+Get-FileHash .\SmartHomeHouse-Setup-1.1.1-x64.exe -Algorithm SHA256
+# 4A0471D93463A4D7061011AB52BE8C32F23CB3202A48937EE87BFB0CFFFCA418
 ```
 
 ## 项目结构
@@ -211,7 +211,7 @@ $iscc = "C:\Users\inter\AppData\Local\SmartHomeHouse-tools\InnoSetup\ISCC.exe"
 & $iscc "packaging\windows\SmartHomeHouse.iss"
 ```
 
-安装包输出为 `out/package/SmartHomeHouse-Setup-1.1.0-x64.exe`（约 59.4 MiB），它是按当前用户安装的 Inno Setup 单文件安装程序，内含 Qt 模块、QML 模块、`platforms` / `imageformats` / `iconengines` / `multimedia` 等运行组件、MSVC 运行库及可选的桌面快捷方式；`qmltooling` 调试插件不随发布包分发。
+安装包输出为 `out/package/SmartHomeHouse-Setup-1.1.1-x64.exe`（约 59.2 MiB），它是按当前用户安装的 Inno Setup 单文件安装程序，内含 Qt 模块、QML 模块、`platforms` / `imageformats` / `iconengines` / `multimedia` 等运行组件、MSVC 运行库及可选的桌面快捷方式；`qmltooling` 调试插件不随发布包分发。
 
 应用图标由 [generate_icon.py](packaging/windows/generate_icon.py) 用 Pillow 程序化生成，源码结果保存在 `resources/icons/`。需要重新绘制时执行：
 
@@ -243,4 +243,9 @@ python packaging\windows\generate_icon.py
 - **图标按钮静态审查**（2026-12-29）：逐块检查全部 QML 中 16 个纯图标 `CockpitButton` / `WindowButton`，均设置了非空 `tooltipText`；`CockpitButton` 默认命中区域 40×40，`WindowButton` 为 36×32，唯一显式覆盖尺寸的“+”按钮为 40×40。
 - **无边框窗口交互**（合并前手工验收）：在 150% DPI 的 Windows 桌面上实测顶栏拖动、双击最大化/还原、四边与四角拉伸、最小尺寸限制（窗口最小 840×520，展开抽屉不裁切）、任务栏与 Win+方向键，以及关闭按钮与 Alt+F4 正常退出。另验证了抽屉展开时“+”按钮变暗且无法打开「我的房屋」，以及「我的房屋」/编辑器打开时控制面板入口保持禁用；标题栏图标在日间/夜间与抽屉展开时自动切换墨色。全部通过。
 - **分层隔离**：`smarthome_core` 仅链接 `Qt6::Core`，不含任何 GUI、Widgets 或音频依赖，可独立用于无 GUI 工具与单元测试；经用户确认，本项目不提供独立命令行可执行文件。
+- **v1.1.1 发布验证（2026-12-30）**：
+  - **构建**：Qt 6.11.2 MSVC 2022 x64 Release，`--clean-first` 完整重建成功（154/154 目标）；EXE 文件版本与产品版本均为 `1.1.1`。
+  - **单元测试**：Debug 构建全部 4 个测试目标，`ctest` 4/4 通过；`tst_smarthome` 13 项、`tst_layout` 12 项、`tst_sky` 12 项、`tst_audio` 6 项，合计 **43 项通过、0 项失败**。
+  - **QML 静态检查**：`SmartHomeHouse_qmllint` 退出码 `0`，无警告输出。
+  - **Windows 发布包**：`windeployqt` 部署成功（`qmltooling` 不随包分发），Inno Setup 编译成功；安装包 `SmartHomeHouse-Setup-1.1.1-x64.exe` 为 62,049,484 字节（约 59.17 MiB），SHA-256 为 `4A0471D93463A4D7061011AB52BE8C32F23CB3202A48937EE87BFB0CFFFCA418`。在临时目录完成静默安装 → 启动 → 静默卸载验证：安装版启动并创建“SmartHome 全屋智能驾驶舱”主窗口，进程加载的 Qt6 模块及 MSVCP140 / VCRUNTIME140 全部来自安装目录；卸载后无安装目录、开始菜单快捷方式或卸载注册表项残留。
 - **Windows 发布包（2026-12-28，v1.1.0）**：x64 Release 构建（103/103 目标）、`windeployqt` 部署与 Inno Setup 编译均成功；安装包 `SmartHomeHouse-Setup-1.1.0-x64.exe` 为 62,242,751 字节（约 59.36 MiB），SHA-256 为 `0635885B1383A2DA526A4F055FA1F977C3DD9C592A654709ADB83F47E03D17CF`。在临时目录完成静默安装 → 启动 → 静默卸载验证：安装版可独立启动并渲染 3D 驾驶舱，进程加载安装目录内的 Qt6Core / Qt6Quick / Qt6Gui 与 MSVCP140 / VCRUNTIME140；测试安装已卸载，未在目标机器遗留程序、注册表卸载项或快捷方式。`qmltooling` 未随包分发。

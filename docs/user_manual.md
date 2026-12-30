@@ -6,7 +6,7 @@
 
 ### Windows 安装版（推荐）
 
-1. 打开 [SmartHomeHouse v1.1.0 Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.1.0)，下载 `SmartHomeHouse-Setup-1.1.0-x64.exe`（Windows 10 / 11 x64，约 59.4 MiB）。
+1. 打开 [SmartHomeHouse v1.1.1 Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/v1.1.1)，下载 `SmartHomeHouse-Setup-1.1.1-x64.exe`（Windows 10 / 11 x64，约 59.2 MiB）。
 2. 双击安装包并按向导完成安装。安装程序按当前用户安装（默认目录 `%LOCALAPPDATA%\Programs\SmartHomeHouse`），**无需管理员权限**；会自动创建“SmartHome 全屋智能驾驶舱”开始菜单快捷方式，桌面快捷方式可按需勾选。
 3. 从开始菜单或桌面启动 **SmartHome 全屋智能驾驶舱**。首次启动显示工业 CAD 风格的“蓝图 → 实景”启动画面；此后可随时在 **设置 → 存储与系统 → 重播启动动画** 中重播。
 
