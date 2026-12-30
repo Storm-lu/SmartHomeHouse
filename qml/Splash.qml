@@ -779,7 +779,7 @@ Window {
             anchors.right: parent.right
             anchors.rightMargin: 36
             y: 390
-            text: "v" + startupState.version + "  ·  Qt " + startupState.qtVersion + "  ·  © 2026 Storm-lu"
+            text: "v" + startupState.version + "  ·  Qt " + startupState.qtVersion + "  ·  © 2027 Storm-lu"
             color: Theme.textSecondary
             opacity: 0.78
             font.pixelSize: Theme.fontCaption
