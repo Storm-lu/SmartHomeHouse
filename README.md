@@ -21,6 +21,24 @@ Get-FileHash .\SmartHomeHouse-Setup-1.1.1-x64.exe -Algorithm SHA256
 # 4A0471D93463A4D7061011AB52BE8C32F23CB3202A48937EE87BFB0CFFFCA418
 ```
 
+## 下载与安装（Android arm64）
+
+手机端是独立应用，包名为 `com.stormlu.smarthomehouse`，当前版本为 **v1.0.0**
+（versionCode `10000`，与桌面端 `v1.1.1` 的版本号相互独立）。在
+[GitHub Releases](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/mobile-v1.0.0)
+下载 [SmartHomeMobile-v1.0.0-arm64-release.apk](https://github.com/Storm-lu/SmartHomeHouse/releases/download/mobile-v1.0.0/SmartHomeMobile-v1.0.0-arm64-release.apk)（约 130.6 MB）。
+
+- 支持 Android 8.0 及以上（minSdk 28，targetSdk 36）的 arm64-v8a 设备，仅竖屏；数据与桌面端相互独立。
+- 当前 APK 使用 Android 调试密钥签名，仅用于课程演示与测试，不是应用商店发布签名。
+- 启动、设备控制、房间与场景管理、配置存取、撤销与前后台切换已在 API 36 x86_64 模拟器上验证；**尚未在实体手机上验证**，触控手势、真实键盘、挖孔屏安全区、外放声音与帧率仍需真机确认。
+
+校验下载的安装包（校验文件：[SHA256SUMS-mobile-v1.0.0.txt](https://github.com/Storm-lu/SmartHomeHouse/releases/download/mobile-v1.0.0/SHA256SUMS-mobile-v1.0.0.txt)）：
+
+```powershell
+Get-FileHash .\SmartHomeMobile-v1.0.0-arm64-release.apk -Algorithm SHA256
+# BDC84CE91E808145C74B582FD55BB239368215266125B18113A8E0A58E33839F
+```
+
 ## 项目结构
 
 先记住五个目录的分工：**`app/` 负责把程序装配起来，`controllers/` 把领域能力暴露给 QML，`core/` 放业务规则与数据模型，`qml/` 是界面，`resources/` 是随程序分发的静态资产。**

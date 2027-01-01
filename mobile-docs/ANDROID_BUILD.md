@@ -2,12 +2,12 @@
 
 This is the release/install guide for the Android app. Start with
 [README.md](README.md) for the documentation map and current status. The feature checklist
-is in [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md), and implementation history/evidence is in
-[HANDOFF.md](HANDOFF.md).
+is in [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md).
 
 ## What you get
 
-- Separate Android app: package `com.stormlu.smarthomehouse`, version `1.1.1` / code `10101`.
+- Separate Android app: package `com.stormlu.smarthomehouse`, mobile version `1.0.0` /
+  code `10000`. The mobile version is independent from the desktop `1.1.1` version.
 - Target/compile SDK 36, portrait only, arm64-v8a release APK.
 - Default house only, with its own app data. It does not read or write desktop data.
 - First launch on a clean install creates the default 14-device house (`9 / 14` on).
@@ -46,21 +46,21 @@ call out\build\step1-build-android-x86.cmd
 call out\build\desktop-final-check.cmd
 ```
 
-The arm64 build writes:
+The arm64 build produces:
 
 ```
-out\build\step5-final-arm64-build.log
 out\build\step1-android-short\android-build\build\outputs\apk\release\android-build-release-unsigned.apk
 ```
 
-The x86 emulator build writes:
+The x86 emulator build produces:
 
 ```
-out\build\step5-final-x86-build.log
 out\build\step1-android-x86-debug-short\android-build\build\outputs\apk\debug\android-build-debug.apk
 ```
 
-The desktop log is `out\build\step5-final-desktop-check.log`; all 4 existing tests pass.
+Build logs are written wherever the caller redirects the command; this release used
+`out\build\mobile-v1.0.0-arm64-build.log` and `out\build\mobile-v1.0.0-desktop-check.log`.
+All 4 existing desktop tests pass.
 
 ## Signing the release APK
 
@@ -70,23 +70,23 @@ installable for testing, but it is **not store-signed**.
 ```bat
 D:\Android\SDK\build-tools\36.0.0\zipalign.exe -f -p 4 ^
   out\build\step1-android-short\android-build\build\outputs\apk\release\android-build-release-unsigned.apk ^
-  out\build\artifacts\SmartHomeMobile-step5-arm64-release-aligned.apk
+  out\build\artifacts\SmartHomeMobile-v1.0.0-arm64-release-aligned.apk
 
 D:\Android\SDK\build-tools\36.0.0\apksigner.bat sign ^
   --ks "%USERPROFILE%\.android\debug.keystore" --ks-key-alias androiddebugkey ^
   --ks-pass pass:android --key-pass pass:android ^
-  --out out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk ^
-  out\build\artifacts\SmartHomeMobile-step5-arm64-release-aligned.apk
+  --out out\build\artifacts\SmartHomeMobile-v1.0.0-arm64-release.apk ^
+  out\build\artifacts\SmartHomeMobile-v1.0.0-arm64-release-aligned.apk
 
 D:\Android\SDK\build-tools\36.0.0\apksigner.bat verify --verbose --print-certs ^
-  out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk
+  out\build\artifacts\SmartHomeMobile-v1.0.0-arm64-release.apk
 ```
 
 Current final artifact:
 
-- `out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk`
+- `out\build\artifacts\SmartHomeMobile-v1.0.0-arm64-release.apk`
 - 130,593,056 bytes
-- SHA-256 `65A6780DC1E71CC76B05768DDAD6FF597B092D2E653F686A01E9F7434E6981CD`
+- SHA-256 `BDC84CE91E808145C74B582FD55BB239368215266125B18113A8E0A58E33839F`
 - APK Signature Scheme v3 verified, one signer: `CN=Android Debug`
 
 ## Install and run
@@ -94,7 +94,7 @@ Current final artifact:
 For an arm64 phone:
 
 ```bat
-D:\Android\SDK\platform-tools\adb.exe install -r out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk
+D:\Android\SDK\platform-tools\adb.exe install -r out\build\artifacts\SmartHomeMobile-v1.0.0-arm64-release.apk
 D:\Android\SDK\platform-tools\adb.exe shell am start -n com.stormlu.smarthomehouse/org.qtproject.qt.android.bindings.QtActivity
 ```
 
@@ -111,7 +111,7 @@ On an arm64 phone:
 
 ```bat
 D:\Android\SDK\platform-tools\adb.exe uninstall com.stormlu.smarthomehouse
-D:\Android\SDK\platform-tools\adb.exe install out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk
+D:\Android\SDK\platform-tools\adb.exe install out\build\artifacts\SmartHomeMobile-v1.0.0-arm64-release.apk
 D:\Android\SDK\platform-tools\adb.exe shell am start -n com.stormlu.smarthomehouse/org.qtproject.qt.android.bindings.QtActivity
 ```
 
@@ -168,7 +168,8 @@ To check adaptive widths, temporarily use `wm size` / `wm density`, then restore
 - **arm64-v8a release:** `BUILT ONLY`; built, aligned, debug-signed, v3 signature verified.
   Not installed on a physical phone.
 - **x86_64 emulator debug:** runtime-verified on the API 36 host-GPU emulator; see
-  `HANDOFF.md` for the Step-5 test matrix. Emulator evidence is not phone verification.
+  `PARITY_CHECKLIST.md` for the checked feature set. Emulator evidence is not phone
+  verification.
 - **Physical phone:** `NOT VERIFIED` (no phone connected).
 
 The APK and build logs under `out\build` are generated locally and are not committed.

@@ -3,6 +3,11 @@
 
 set(SMART_HOME_MOBILE_QML_DIR ${CMAKE_CURRENT_LIST_DIR}/qml)
 
+# The Android app follows its own release version. The desktop application
+# keeps using PROJECT_VERSION from the top-level CMakeLists.txt.
+set(SMART_HOME_MOBILE_VERSION "1.0.0")
+set(SMART_HOME_ANDROID_VERSION_CODE 10000)
+
 set_source_files_properties(
 	${SMART_HOME_MOBILE_QML_DIR}/MobileMain.qml PROPERTIES
 		QT_RESOURCE_ALIAS "MobileMain.qml")
@@ -101,7 +106,7 @@ target_link_libraries(SmartHomeMobile PRIVATE
 	Qt6::QuickControls2
 	Qt6::Multimedia)
 target_compile_definitions(SmartHomeMobile PRIVATE
-	SMART_HOME_VERSION="${PROJECT_VERSION}")
+	SMART_HOME_VERSION="${SMART_HOME_MOBILE_VERSION}")
 
 # Keep the same runtime resource paths as the desktop target.
 qt_add_resources(SmartHomeMobile "smarthome_icons"
@@ -121,12 +126,10 @@ qt_add_resources(SmartHomeMobile "smarthome_sounds"
 	BASE ${SMART_HOME_SOUND_DIR}
 	FILES ${SMART_HOME_SOUND_FILES})
 
-math(EXPR SMART_HOME_ANDROID_VERSION_CODE
-	"${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
 set_target_properties(SmartHomeMobile PROPERTIES
 	QT_ANDROID_PACKAGE_NAME "com.stormlu.smarthomehouse"
 	QT_ANDROID_APP_NAME "SmartHomeHouse"
-	QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+	QT_ANDROID_VERSION_NAME "${SMART_HOME_MOBILE_VERSION}"
 	QT_ANDROID_VERSION_CODE "${SMART_HOME_ANDROID_VERSION_CODE}"
 	QT_ANDROID_COMPILE_SDK_VERSION "36"
 	QT_ANDROID_TARGET_SDK_VERSION "36"

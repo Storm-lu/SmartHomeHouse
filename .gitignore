@@ -369,3 +369,10 @@ FodyWeavers.xsd
 # 本地课程报告材料（仅保存在本地，不纳入版本控制）
 /docs/oop_report_section.md
 /docs/final_report.md
+
+# Internal AI instructions and working notes (kept locally, not published)
+/AGENTS.md
+/mobile-docs/HANDOFF.md
+/mobile-docs/STEP*.md
+/Prompt/
+.idea/

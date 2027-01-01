@@ -6,9 +6,8 @@ code, fix this list and say so.
 ## Current status (end of Step 5)
 
 All implemented items are marked `[~] BUILT ONLY`. They were built and the recorded flows
-were exercised on the API 36 x86_64 host-GPU emulator at the end of Steps 3–5; see
-`HANDOFF.md` for the evidence. No physical phone was available, so nothing is marked
-`[x] VERIFIED ON PHONE`.
+were exercised on the API 36 x86_64 host-GPU emulator during the mobile QA pass. No
+physical phone was available, so nothing is marked `[x] VERIFIED ON PHONE`.
 
 Audible sound output, hardware cutouts/safe areas, true two-finger gestures, phone frame
 rate, OEM launcher behavior, door-lock hold timing and curtain drag still need hardware
