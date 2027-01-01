@@ -117,8 +117,10 @@ Window {
             showToast(message || "操作已完成", "success")
     }
 
-    // Step 4 connects the startup overlay to this entry point.
+    // Settings → 重播启动动画 replays the in-window startup overlay.
     function replaySplash() {
+        if (startupState)
+            startupState.requestReplay()
     }
 
     function sceneSoundFor(name) {
@@ -154,8 +156,10 @@ Window {
     function stopAllLoops() {
         if (!audio)
             return
-        audio.stopLoop(SoundManager.AcFan)
-        audio.stopLoop(SoundManager.CurtainMotor)
+        // stop() ends loops immediately; stopLoop() fades on the UI animation
+        // clock, which is suspended once Android backgrounds the app.
+        audio.stop(SoundManager.AcFan)
+        audio.stop(SoundManager.CurtainMotor)
     }
 
     function snapshotDevices(predicate) {
@@ -242,7 +246,23 @@ Window {
             housePlan.requestRepaint()
     }
 
+    // If a saved configuration or a room deletion removes the selected room,
+    // drop the stale device-page filter too (instead of leaving its banner text
+    // and search placeholder pointing at a room that no longer exists).
+    function clearStaleRoomSelection() {
+        if (currentRoom === "" || hasCurrentRoom)
+            return
+        currentRoom = ""
+        houseScene.focusRoom("")
+        if (!mode3d)
+            housePlan.requestRepaint()
+    }
+
+    onRoomsChanged: Qt.callLater(rootWindow.clearStaleRoomSelection)
+
     function canHandleBack() {
+        if (startupState.active)
+            return true
         if (currentTab === 0 && devicePage.canHandleBack())
             return true
         if (currentTab === 1 && scenePage.canHandleBack())
@@ -254,6 +274,10 @@ Window {
 
     function handleBack() {
         // Priority order: dialog/popup -> open card/form -> sheet full->half->collapsed -> exit.
+        if (startupState.active) {
+            startupState.requestSkip()
+            return true
+        }
         if (currentTab === 0 && devicePage.handleBack())
             return true
         if (currentTab === 1 && scenePage.handleBack())
@@ -272,9 +296,25 @@ Window {
     }
 
     Connections {
+        target: startupState
+        function onApplicationActiveChanged() {
+            if (!startupState.applicationActive)
+                rootWindow.stopAllLoops()
+        }
+    }
+
+    Connections {
         target: rootWindow.smartHome
         function onStateChanged() {
             rootWindow.syncLoopStateFromBackend()
+            Qt.callLater(rootWindow.clearStaleRoomSelection)
+        }
+    }
+
+    Connections {
+        target: startupState
+        function onHandoverFinished() {
+            houseScene.playIntro()
         }
     }
 
@@ -305,6 +345,8 @@ Window {
     Item {
         id: safeRoot
         anchors.fill: parent
+        opacity: startupState.mainWindowVisible ? 1 : 0
+        enabled: startupState.mainWindowVisible
         focus: true
 
         readonly property real safeTop: SafeArea.margins.top
@@ -664,10 +706,23 @@ Window {
             currentIndex: rootWindow.currentTab
             soundManager: rootWindow.audio
             onTabActivated: (index) => {
+                Qt.inputMethod.hide()
+                safeRoot.forceActiveFocus()
                 rootWindow.currentTab = index
                 if (bottomSheet.sheetState === "collapsed")
                     bottomSheet.snapTo("half", true)
             }
         }
     }
+
+    StartupSplash {
+        id: splashOverlay
+        anchors.fill: parent
+        z: 1000
+        visible: startupState.active
+        appActive: startupState.applicationActive
+        topInset: safeRoot.safeTop
+        bottomInset: safeRoot.safeBottom
+    }
+
 }

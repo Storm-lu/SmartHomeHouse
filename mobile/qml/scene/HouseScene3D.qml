@@ -245,6 +245,20 @@ Item {
         viewReset()
     }
 
+    // Called by the mobile startup flow when the splash hands over. The
+    // camera stays covered until then, so the grow-in is never seen early.
+    function playIntro() {
+        resetView()
+        if (Theme.motionReduced) {
+            grow = 1
+            pitch = -55
+            return
+        }
+        grow = 0
+        introCameraDelay.restart()
+        growIntroAnim.restart()
+    }
+
     // Moves the orbit target to a room centre, or back to the whole house for
     // an empty name. Unknown names do nothing.
     function focusRoom(name) {
@@ -377,8 +391,6 @@ Item {
 
     Component.onCompleted: {
         scene.syncRoomStates()
-        growIntroAnim.restart()
-        introCameraDelay.restart()
     }
 
     component Box: Model {
@@ -679,107 +691,118 @@ Item {
         }
     }
 
-    // Multi-touch gesture layer: 1-finger orbit, 2-finger pinch zoom & pan,
-    // double-tap reset, and single-tap picking (drags never count as taps).
-    DragHandler {
-        id: orbitDrag
-        target: null
-        minimumPointCount: 1
-        maximumPointCount: 1
-        dragThreshold: 8
-        property real lastX: 0
-        property real lastY: 0
-        onActiveChanged: {
-            if (active) {
-                scene.cameraFocusTransition = false
-                focusCameraTimer.stop()
+    // Pointer handlers live in a surface that stops at the top of the bottom
+    // sheet. Touches on the sheet then belong to the page's Flickable instead
+    // of orbiting or picking the scene behind it.
+    Item {
+        id: gestureSurface
+        x: 0
+        y: 0
+        width: scene.width
+        height: Math.max(0, scene.height - scene.coveredHeight)
+
+        // Multi-touch gesture layer: 1-finger orbit, 2-finger pinch zoom & pan,
+        // double-tap reset, and single-tap picking (drags never count as taps).
+        DragHandler {
+            id: orbitDrag
+            target: null
+            minimumPointCount: 1
+            maximumPointCount: 1
+            dragThreshold: 8
+            property real lastX: 0
+            property real lastY: 0
+            onActiveChanged: {
+                if (active) {
+                    scene.cameraFocusTransition = false
+                    focusCameraTimer.stop()
+                    lastX = centroid.position.x
+                    lastY = centroid.position.y
+                }
+            }
+            onCentroidChanged: {
+                if (!active)
+                    return
+                const dx = centroid.position.x - lastX
+                const dy = centroid.position.y - lastY
                 lastX = centroid.position.x
                 lastY = centroid.position.y
+                scene.yaw -= dx * 0.4
+                scene.pitch = Math.max(-89, Math.min(-15, scene.pitch - dy * 0.3))
+                // Keep the rotated footprint inside the visible portrait band when
+                // the user has not manually zoomed in.
+                if (!scene.userZoomed && scene.selectedRoom < 0) {
+                    const fitted = scene.framedDistanceFor(scene.yaw, scene.pitch, scene.width, scene.height, scene.uncoveredHeight)
+                    scene.distance = fitted
+                }
             }
         }
-        onCentroidChanged: {
-            if (!active)
-                return
-            const dx = centroid.position.x - lastX
-            const dy = centroid.position.y - lastY
-            lastX = centroid.position.x
-            lastY = centroid.position.y
-            scene.yaw -= dx * 0.4
-            scene.pitch = Math.max(-89, Math.min(-15, scene.pitch - dy * 0.3))
-            // Keep the rotated footprint inside the visible portrait band when
-            // the user has not manually zoomed in.
-            if (!scene.userZoomed && scene.selectedRoom < 0) {
-                const fitted = scene.framedDistanceFor(scene.yaw, scene.pitch, scene.width, scene.height, scene.uncoveredHeight)
-                scene.distance = fitted
-            }
-        }
-    }
 
-    PinchHandler {
-        id: pinchZoom
-        target: null
-        minimumPointCount: 2
-        maximumPointCount: 2
-        property real startDistance: 2000
-        property real lastCx: 0
-        property real lastCy: 0
-        onActiveChanged: {
-            if (active) {
-                scene.cameraFocusTransition = false
-                focusCameraTimer.stop()
-                scene.userZoomed = true
-                startDistance = scene.distance
+        PinchHandler {
+            id: pinchZoom
+            target: null
+            minimumPointCount: 2
+            maximumPointCount: 2
+            property real startDistance: 2000
+            property real lastCx: 0
+            property real lastCy: 0
+            onActiveChanged: {
+                if (active) {
+                    scene.cameraFocusTransition = false
+                    focusCameraTimer.stop()
+                    scene.userZoomed = true
+                    startDistance = scene.distance
+                    lastCx = centroid.position.x
+                    lastCy = centroid.position.y
+                }
+            }
+            onActiveScaleChanged: {
+                if (!active || activeScale <= 0.01)
+                    return
+                scene.distance = Math.max(350, Math.min(4500, startDistance / activeScale))
+            }
+            onCentroidChanged: {
+                if (!active || scene.height <= 0)
+                    return
+                const dx = centroid.position.x - lastCx
+                const dy = centroid.position.y - lastCy
                 lastCx = centroid.position.x
                 lastCy = centroid.position.y
+
+                const worldPerPx = scene.visibleWorldHeight / scene.height
+                const yawRad = scene.yaw * Math.PI / 180
+                const pitchRad = scene.pitch * Math.PI / 180
+                const cosYaw = Math.cos(yawRad)
+                const sinYaw = Math.sin(yawRad)
+                const pitchFactor = Math.max(0.35, -Math.sin(pitchRad))
+
+                // Pan across the ground XZ plane in screen-aligned directions.
+                const moveRight = -dx * worldPerPx
+                const moveUp = -dy * worldPerPx / pitchFactor
+                const nextX = scene.target.x + moveRight * cosYaw - moveUp * sinYaw
+                const nextZ = scene.target.z + moveRight * (-sinYaw) - moveUp * cosYaw
+                const minX = scene.px(scene.footprint.minX) - 200
+                const maxX = scene.px(scene.footprint.maxX) + 200
+                const minZ = scene.pz(scene.footprint.minZ) - 200
+                const maxZ = scene.pz(scene.footprint.maxZ) + 200
+                scene.target = Qt.vector3d(
+                    Math.max(minX, Math.min(maxX, nextX)),
+                    0,
+                    Math.max(minZ, Math.min(maxZ, nextZ))
+                )
             }
         }
-        onActiveScaleChanged: {
-            if (!active || activeScale <= 0.01)
-                return
-            scene.distance = Math.max(350, Math.min(4500, startDistance / activeScale))
-        }
-        onCentroidChanged: {
-            if (!active || scene.height <= 0)
-                return
-            const dx = centroid.position.x - lastCx
-            const dy = centroid.position.y - lastCy
-            lastCx = centroid.position.x
-            lastCy = centroid.position.y
 
-            const worldPerPx = scene.visibleWorldHeight / scene.height
-            const yawRad = scene.yaw * Math.PI / 180
-            const pitchRad = scene.pitch * Math.PI / 180
-            const cosYaw = Math.cos(yawRad)
-            const sinYaw = Math.sin(yawRad)
-            const pitchFactor = Math.max(0.35, -Math.sin(pitchRad))
-
-            // Pan across the ground XZ plane in screen-aligned directions.
-            const moveRight = -dx * worldPerPx
-            const moveUp = -dy * worldPerPx / pitchFactor
-            const nextX = scene.target.x + moveRight * cosYaw - moveUp * sinYaw
-            const nextZ = scene.target.z + moveRight * (-sinYaw) - moveUp * cosYaw
-            const minX = scene.px(scene.footprint.minX) - 200
-            const maxX = scene.px(scene.footprint.maxX) + 200
-            const minZ = scene.pz(scene.footprint.minZ) - 200
-            const maxZ = scene.pz(scene.footprint.maxZ) + 200
-            scene.target = Qt.vector3d(
-                Math.max(minX, Math.min(maxX, nextX)),
-                0,
-                Math.max(minZ, Math.min(maxZ, nextZ))
-            )
-        }
-    }
-
-    TapHandler {
-        id: sceneTap
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        onSingleTapped: (eventPoint) => {
-            if (orbitDrag.active || pinchZoom.active)
-                return
-            scene.pick(eventPoint.position.x, eventPoint.position.y)
-        }
-        onDoubleTapped: {
-            scene.resetView()
+        TapHandler {
+            id: sceneTap
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onSingleTapped: (eventPoint) => {
+                if (orbitDrag.active || pinchZoom.active)
+                    return
+                scene.pick(eventPoint.position.x, eventPoint.position.y)
+            }
+            onDoubleTapped: {
+                scene.resetView()
+            }
         }
     }
 }

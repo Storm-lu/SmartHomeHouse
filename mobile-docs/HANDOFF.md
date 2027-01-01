@@ -330,3 +330,206 @@ Conventions the next agent must follow:
 - **Storage**: use the injected `mobileStorage.resolvePath(name)` for any relative configuration path; never rely on the process working directory. Shared persistence stays untouched.
 - **Device forms/cards**: keep using `DeviceCardFactory` and desktop strings/ranges/sounds. The mobile add-device type combo has all 8 types and needs the raised form / scrollable popup when exercising the lower entries. Preserve `expandedDeviceId` as a string so backend model rebuilds do not collapse the card; add-form focus must survive rebuilds too.
 - **Testing**: build x86 with `out\build\step1-build-android-x86.cmd`, desktop with `out\build\desktop-final-check.cmd` (4 tests), arm64 with `out\build\step1-build-android.cmd`, then align/sign with `zipalign` + `apksigner` as in Step 1. Run on a phone before marking any checklist item `[x] VERIFIED ON PHONE`; emulator results are not phone verification.
+
+## Step 4 - DeepSeek - 2027-01-01
+
+Done:
+- Added a portrait splash overlay inside `MobileMain.qml` (not a second window). `StartupSplash.qml` ports the desktop five-act storyboard, timing, blueprint drawing, title, progress bar and version line, and scales the hero with `Math.min` for narrow/wider screens.
+- Added `MobileStartupFlow` with the desktop-compatible `status`, `progress`, `version`, `qtVersion`, `active`, `mainWindowVisible`, `start()`, `requestSkip()`, `requestReplay()` and `playSplashCue()` surface. Stages yield to the event loop; `就绪` waits for the first real scene frame. The minimum-display clock starts after QML reports its first painted splash tick, so slow first frames cannot cut the story short.
+- Handover fades the opaque splash over 320 ms while the real UI is already visible behind it; `HouseScene3D.playIntro()` then runs the same camera grow-in and pitch interpolation as desktop. Settings → `重播启动动画` calls `requestReplay()` and replays the same overlay/timeline. Tap, Back, and the desktop-compatible flow support skip; the two sound cues (`connect`, `ready`) fire from the same storyboard moments.
+- Backgrounding pauses the Qt animation timeline and C++ minimum/fade timers; returning resumes without skipping content. The splash cannot finish while the app is inactive.
+- Added Android 12+ launch theme/resources with the splash dark background and an adaptive launcher icon derived from `resources/icons/app.png` (mipmaps mdpi–xxxhdpi plus adaptive foreground/background). The emulator's native launch screen shows the icon on dark navy with no white flash.
+- Added Android animator-scale detection in `mobile/main.cpp` and injected `systemAnimationsEnabled`. With the emulator's global `animator_duration_scale` set to `0`, replay jumps directly to the fully drawn static splash (all storyboard progress at 100%) and grow-in is immediate; feedback text/status remains. Restored the scale to `1` afterwards.
+- Fixed a Step-3/4 interaction bug found during polish: swiping inside the open sheet rotated/panned the house behind it because scene-wide `DragHandler`/`PinchHandler`/`TapHandler` were attached to the full-window scene. Both `HouseScene3D.qml` and `HousePlan2D.qml` now attach those handlers to a `gestureSurface` bounded to the uncovered part of the scene. Verified Settings scrolls to the bottom without changing camera orientation, and swiping the uncovered scene still orbits the house; verified the same in 2D mode.
+
+Files added:
+- `mobile/startup/MobileStartupFlow.h`
+- `mobile/startup/MobileStartupFlow.cpp`
+- `mobile/qml/components/StartupSplash.qml`
+- `mobile/android/res/values/colors.xml`
+- `mobile/android/res/values/styles.xml`
+- `mobile/android/res/values-v31/styles.xml`
+- `mobile/android/res/drawable/splash_background.xml`
+- `mobile/android/res/drawable/splash_icon.xml`
+- `mobile/android/res/drawable/ic_launcher_foreground.xml`
+- `mobile/android/res/mipmap-anydpi-v26/ic_launcher.xml`
+- `mobile/android/res/mipmap-anydpi-v26/ic_launcher_round.xml`
+- `mobile/android/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher*.png`
+- `mobile-docs/screenshots/step4/` (selected before/after and startup-sequence evidence)
+
+Files changed (mark shared/desktop files with *):
+- `mobile/qml/MobileMain.qml` - startup overlay instance/insets/app-active binding, fade, replay/skip routing, first-frame notification, scene grow-in on handover finish, system animation timeline pause/resume.
+- `mobile/qml/scene/HouseScene3D.qml` - `playIntro()` explicit grow-in entry; no automatic intro at component completion; `gestureSurface` limits scene gestures to the uncovered viewport.
+- `mobile/qml/scene/HousePlan2D.qml` - `gestureSurface` limits plan rotation/pan/pinch to the uncovered viewport.
+- `mobile/main.cpp` - constructs/injects `MobileStartupFlow`, active-state forwarding, Android animator-scale JNI helper and `systemAnimationsEnabled`.
+- `mobile/mobile.cmake` - registers startup sources and `StartupSplash.qml`.
+- `mobile/android/AndroidManifest.xml` - launch theme and adaptive launcher icons.
+- `mobile-docs/PARITY_CHECKLIST.md` - startup section marked `[~] BUILT ONLY`.
+- `mobile-docs/HANDOFF.md` - this entry.
+
+No changes were made to `core/`, `controllers/`, `persistence/`, desktop `app/` or desktop `qml/` in Step 4. Only mobile files were touched.
+
+How to build and run:
+- Android x86_64 debug used for all Step-4 runtime checks:
+
+```
+cmd.exe /c out\build\step1-build-android-x86.cmd
+D:\Android\SDK\platform-tools\adb.exe -e install -r "out\build\step1-android-x86-debug-short\android-build\build\outputs\apk\debug\android-build-debug.apk"
+D:\Android\SDK\platform-tools\adb.exe -e shell am start -n com.stormlu.smarthomehouse/org.qtproject.qt.android.bindings.QtActivity
+```
+
+- Important emulator note: run the AVD with `-gpu host` (the host-GPU run used an AMD Radeon adapter). The `-gpu swiftshader_indirect` software renderer produced broken lime-green Qt Quick 3D geometry, corrupt Qt Quick Shapes and missing glass surfaces even with the original Step-3 code and no splash instance. Switching the emulator to host GPU made all rendering correct immediately; this was an emulator/SwiftShader issue, not an app bug.
+- Desktop build and existing tests: `cmd.exe /c out\build\desktop-final-check.cmd` → `out\build\step4-final-desktop-check.log`, **4/4 passed**.
+- Android arm64-v8a release build: `cmd.exe /c out\build\step1-build-android.cmd` → `out\build\step4-final-arm64-build.log`, BUILD SUCCESSFUL. Final aligned/debug-signed artifact: `out\build\artifacts\SmartHomeMobile-step4-arm64-release.apk` (130,593,056 bytes, SHA-256 `4B3A56DDB0DAC552DE0D958D4D5F3F0CEB8ADB3E7D5C1BB06F5EFB81EC1F7A21`, v3 signature verified, debug keystore only).
+
+VERIFIED ON PHONE:
+- None. No physical phone was connected; all Step-4 runtime checks are on the API 36 x86_64 emulator (host GPU, `-no-audio`). Emulator evidence is not phone verification.
+
+BUILT ONLY / NOT VERIFIED:
+- **Final arm64-v8a release APK**: built, aligned, debug-keystore signed and signature-verified; not installed on a phone.
+- **Desktop**: rebuilt and 4/4 existing tests passed (`out\build\step4-final-desktop-check.log`).
+- **Android x86_64 debug on host-GPU emulator**:
+  - Cold launch reached the native Android launch screen (icon on dark background, no white flash), then the in-app splash sequence: grid/status, blueprint drawing, device icons/connections, title/subtitle, progress/version lines, fade into the intro camera grow.
+  - Replay from Settings rendered the full sequence again and reset the 3D intro; tapping the splash and pressing Back while it was running both skipped immediately to the main UI.
+  - Backgrounding during replay paused at the splash; returning resumed the remaining story and the main UI appeared afterwards (checked early and settled screenshots).
+  - Reduced motion (`animator_duration_scale=0`): replay showed the fully drawn static splash immediately and stayed static until handover; QML/Android logs had no new errors.
+  - Day/night: toggled to day, replayed splash; UI returned in day mode with grow-in. Splash art is intentionally the same dark blueprint art in both modes.
+  - Settings scrolling: swipe inside sheet no longer rotates the 3D house; swipe on uncovered scene still orbits. 2D mode swipe in uncovered scene still pans/zooms. Faint diagonal line in a screenshot is the pre-existing glass reflection decoration, not a rendering failure.
+  - Adaptive sizes with `wm size`/`wm density`: 360 dp narrow (`720x1600/320`, splash grid/blueprint/icons/title all fit without clipping; main shell fits) and 480 dp wider (`1080x2400/360`, splash scales up and main shell fits). Restored `wm size reset`/`wm density reset` afterwards.
+- **Not runtime-exercised in Step 4**: audible verification of the two splash cues (emulator ran `-no-audio`; code paths mirrored from desktop), real-phone cutouts/system bars, real-phone frame rate/thermal behavior, and launcher icon behavior on OEM launchers.
+
+Known bugs and unfinished work:
+- Step 3's known limitations remain (real-phone checks, SensorCard shared `sparklinePoints` binding-loop warning, summary subtitle elision at 360 dp, debug-signed release). No new Step-4 functional bug is known.
+- Do not diagnose rendering artifacts on the software SwiftShader emulator as app bugs; use host GPU for visual checks.
+- `out/build/screenshots` working captures are ignored; only selected evidence was copied into `mobile-docs/screenshots/step4/`.
+
+Conventions the next agent must follow:
+- Startup timing lives in `MobileStartupFlow` (`kMinimumVisibleMs=2600`, `kFadeDurationMs=320`); do not start the minimum timer before `notifySplashPresented()` from QML. Keep `onSceneFrameReady()` before `就绪`.
+- Keep the splash as an overlay in `MobileMain`, not a separate window. Connect `onHandoverStarted` → QML fade and `onHandoverFinished` → `houseScene.playIntro()`. Route `canHandleBack()`/`handleBack()` through `startupState.requestSkip()` while active.
+- Scene drag/pinch/tap handlers belong on `gestureSurface` in both scenes, not on the full-window root; otherwise sheet scrolling moves the camera.
+- Use a host-GPU emulator for all future visual checks. `adjustNothing` must never return.
+
+## Step 5 - DeepSeek - 2027-01-01
+
+Done:
+- Completed the full Step-5 audit on the API 36 x86_64 host-GPU emulator. Sent the required
+  before-fix table covering startup, handover, replay/skip, background pause/resume,
+  reduced motion, narrow/wider layouts, Settings scrolling versus scene gestures,
+  save/load and malformed files, empty states, all-on/all-off/undo, rapid toggling,
+  duplicate/invalid form input, keyboard tab switching, and lifecycle sound handling.
+- Fixed stale room filtering: `MobileMain.clearStaleRoomSelection()` clears the selected
+  room when it is no longer present after a backend rebuild (including room deletion),
+  clears 3D room focus and repaints 2D. Verified by selecting 客厅, deleting it in Settings,
+  and confirming DevicePage returned to 全屋 with no stale banner/search placeholder.
+- Fixed keyboard surviving a tab switch: `BottomNavBar` now hides the IME and releases text
+  focus before changing tabs. Verified Device search `L1` → switch to 场景 hides the
+  keyboard and renders the full scene page; Back returns to 设备 with `L1` retained but
+  unfocused and the keyboard still hidden.
+- Fixed background loop handling: `Window.active` did not change on this Android run, so
+  `MobileMain` now listens to `startupState.applicationActiveChanged` (fed by the existing
+  Qt application-state hook) and calls `audio.stop()` for `AcFan` / `CurtainMotor`.
+  `stopLoop()` was replaced here because its fade uses the Qt animation clock, which is
+  suspended after Android backgrounds the app. Diagnostic logs confirmed the inactive
+  handler ran and `SoundManager::stop` reached `QSoundEffect` with `isPlaying() == true`.
+- Rechecked missing and damaged configuration: missing file produced
+  `文件不存在：/data/user/0/com.stormlu.smarthomehouse/files/smarthome.txt`; invalid content
+  produced `文件格式错误：illegal number`; current state stayed `9 / 14`. A fixture missing
+  `"version"` was also safely rejected. Valid one-room/one-device fixture (`version: 1`)
+  loaded (`1 / 1`, room temperature `--`), then deleting its only device (`0 / 0`) and only
+  room completed without a crash. Submitting the add-device form with no rooms showed
+  `房间或类型无效`; empty ID/name showed `ID 和名称不能为空`; duplicate ID `L1` showed
+  `设备 ID 冲突：L1`.
+- Stress: rapid alternating 全屋关 / 全屋开 taps left the final backend/UI state consistent
+  (`14 / 14`), all-off reached `0 / 14`, and undo restored `14 / 14` after settling.
+  On the x86 emulator, sequential batch operations over 14 devices take several seconds;
+  the UI is not frozen, but phone performance has not been measured. An initial suspicion
+  that 撤销 was broken was disproved with temporary logs; all 9/14 snapshot entries were
+  applied. No undo logic was changed; temporary debug logging was removed.
+- Final clean uninstall + install of the final x86_64 APK was run. First launch created the
+  default house and showed `9 / 14`, with no new QML errors or warnings. Final logcat
+  checks in the audited flows were clean apart from the pre-existing shared SensorCard
+  binding-loop warning (not reproduced after the clean install).
+- Final builds passed: desktop rebuild + existing tests **4/4**
+  (`out\build\step5-final-desktop-check.log`), x86_64 debug Android build
+  (`out\build\step5-final-x86-build.log`), arm64-v8a release Android build
+  (`out\build\step5-final-arm64-build.log`). Final release APK was aligned and signed with
+  the local debug keystore, and `apksigner verify` passed with APK Signature Scheme v3.
+
+Files added:
+- `mobile-docs/ANDROID_BUILD.md` (release/install guide, emulator notes, clean-install
+  commands, signing details and known hardware checks)
+
+Files changed (mark shared/desktop files with *):
+- `mobile/qml/MobileMain.qml` - clear stale room after backend changes, hide IME/release
+  focus when switching tabs, and stop loops immediately on Qt application inactivity.
+- `mobile-docs/PARITY_CHECKLIST.md` - all implemented sections now marked `[~] BUILT ONLY`;
+  Step-5 note added. No item is claimed phone-verified.
+- `mobile-docs/HANDOFF.md` - this Step-5 entry.
+
+No changes were made to `core/`, `controllers/`, `persistence/`, `app/`, desktop `qml/`
+or `CMakeLists.txt` in Step 5. A temporary diagnostic edit to `app/audio/SoundManager.cpp`
+was fully reverted (verified by `git diff`); the final fix uses the existing
+`SoundManager::stop()` API only.
+
+How to build and run:
+- See `mobile-docs/ANDROID_BUILD.md` for the complete guide. Summary:
+
+```
+cmd.exe /c out\build\step1-build-android-x86.cmd
+cmd.exe /c out\build\step1-build-android.cmd
+cmd.exe /c out\build\desktop-final-check.cmd
+```
+
+- Final signed arm64-v8a release artifact:
+  `out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk`
+  (130,593,056 bytes, SHA-256
+  `65A6780DC1E71CC76B05768DDAD6FF597B092D2E653F686A01E9F7434E6981CD`,
+  v3 signature verified, debug keystore signer only).
+- x86_64 emulator APK:
+  `out\build\step1-android-x86-debug-short\android-build\build\outputs\apk\debug\android-build-debug.apk`.
+- Emulator must use host GPU. Software SwiftShader produced false lime-green geometry,
+  broken Shapes and missing glass surfaces; see the Step-4 note above.
+
+VERIFIED ON PHONE:
+- None. No physical phone was connected in Step 5. All runtime evidence is from the
+  x86_64 API 36 emulator, so every checklist item remains `[~] BUILT ONLY`.
+
+BUILT ONLY / NOT VERIFIED:
+- **arm64-v8a release APK**: built, aligned, debug-keystore signed, v3 signature verified;
+  not installed on a phone.
+- **Desktop**: final rebuild and all 4 existing tests passed.
+- **x86_64 host-GPU emulator**: startup/replay/skip/background/reduced-motion/day-light
+  regression evidence from Step 4; Settings scroll versus scene gesture; missing/damaged
+  config rejection; valid minimal config load; delete last device and last room; empty
+  add-form validation; empty/duplicate ID validation; all-on/all-off/undo and rapid
+  toggle stress; fixed keyboard tab switching; fixed stale-room clearing; final clean
+  uninstall/install default launch. All checked flows completed without new QML errors.
+- **Audible loop stop is not verified**: the app-level inactive handler fired and called
+  `SoundManager::stop` for `AcFan` (QSoundEffect reported playing before stop), but the
+  emulator ran with `-no-audio`; AAudio telemetry still listed the stream as `started`
+  while backgrounded, so real-device audible silence/timing still needs a phone check.
+- **Not runtime-exercised on hardware**: physical safe areas/cutouts, real IME behavior,
+  true two-finger pinch/pan, phone FPS and thermal behavior, real audio cues/volume,
+  DoorLock 0.9 s hold, curtain drag, OEM launcher icon and store signing.
+
+Known bugs and unfinished work:
+- The arm64 APK is debug-keystore signed, not store-signed; no release keystore was
+  supplied.
+- On the x86 emulator, bulk operations that apply 14 sequential controller commits
+  (all-off + undo) take several seconds to visibly settle. Functional results are correct;
+  measure on a phone before optimizing.
+- Pre-existing Step-2/3 limitations remain: shared `SensorCard` `sparklinePoints`
+  binding-loop warning, shared compact subtitle elision at 360 dp (fan/TV/purifier), and
+  unused Step-2 page files. No new Step-5 functional bug is known after the fixes above.
+
+Conventions the next agent must follow:
+- Keep the Android lifecycle handling in `MobileMain`: `Window.active` was unreliable on
+  the tested Android runtime, so `startupState.applicationActiveChanged` is the source for
+  stopping loops. Use `audio.stop()` (not `stopLoop()`) when leaving the foreground because
+  fade animations do not progress while the app is backgrounded.
+- Keep `clearStaleRoomSelection()` connected to backend state changes and tab activation;
+  any code that deletes rooms/devices must leave the room filter valid.
+- Keep `Qt.inputMethod.hide()` + `safeRoot.forceActiveFocus()` in the tab-activation path;
+  do not remove them when adding tabs.
+- Reuse the release guide and signing verification in `ANDROID_BUILD.md`. Never report an
+  emulator result as `VERIFIED ON PHONE`, and use host-GPU emulators for visual checks.

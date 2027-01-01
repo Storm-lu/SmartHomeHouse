@@ -331,88 +331,98 @@ Item {
         }
     }
 
-    // One-finger pan
-    DragHandler {
-        id: panDrag
-        target: null
-        minimumPointCount: 1
-        maximumPointCount: 1
-        dragThreshold: 8
-        property real startPanX: 0
-        property real startPanY: 0
-        onActiveChanged: {
-            if (active) {
-                plan2d.animatingReset = false
-                plan2d.userTransformed = true
-                startPanX = plan2d.panX
-                startPanY = plan2d.panY
-            }
-        }
-        onTranslationChanged: {
-            if (!active || plan2d.effectiveScale <= 0)
-                return
-            const nextX = startPanX + translation.x / plan2d.effectiveScale
-            const nextY = startPanY + translation.y / plan2d.effectiveScale
-            plan2d.panX = Math.max(-900, Math.min(900, nextX))
-            plan2d.panY = Math.max(-700, Math.min(700, nextY))
-        }
-    }
+    // Restrict gestures to the area above the bottom sheet so touches on the
+    // page's Flickable are never treated as pan/zoom of the plan behind it.
+    Item {
+        id: gestureSurface
+        x: 0
+        y: 0
+        width: plan2d.width
+        height: Math.max(0, plan2d.height - plan2d.coveredHeight)
 
-    // Two-finger pinch zoom + pan
-    PinchHandler {
-        id: pinchZoom
-        target: null
-        minimumPointCount: 2
-        maximumPointCount: 2
-        property real startZoom: 1
-        property real lastCx: 0
-        property real lastCy: 0
-        onActiveChanged: {
-            if (active) {
-                plan2d.animatingReset = false
-                plan2d.userTransformed = true
-                startZoom = plan2d.zoom
-                lastCx = centroid.position.x
-                lastCy = centroid.position.y
-            }
-        }
-        onActiveScaleChanged: {
-            if (!active)
-                return
-            plan2d.zoom = Math.max(0.65, Math.min(4.0, startZoom * activeScale))
-        }
-        onCentroidChanged: {
-            if (!active || plan2d.effectiveScale <= 0)
-                return
-            const dx = centroid.position.x - lastCx
-            const dy = centroid.position.y - lastCy
-            lastCx = centroid.position.x
-            lastCy = centroid.position.y
-            plan2d.panX = Math.max(-900, Math.min(900, plan2d.panX + dx / plan2d.effectiveScale))
-            plan2d.panY = Math.max(-700, Math.min(700, plan2d.panY + dy / plan2d.effectiveScale))
-        }
-    }
-
-    // Tap to select a room, double-tap to reset (drags are ignored automatically)
-    TapHandler {
-        id: tapHandler
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        onSingleTapped: (eventPoint) => {
-            if (panDrag.active || pinchZoom.active)
-                return
-            const bp = plan2d.screenToBlueprint(eventPoint.position.x, eventPoint.position.y)
-            for (let i = 0; i < H.rooms.length; ++i) {
-                const name = H.rooms[i][0]
-                const b = plan2d.roomBounds[name]
-                if (b && bp.x >= b[0] && bp.x <= b[2] && bp.y >= b[1] && bp.y <= b[3]) {
-                    plan2d.roomPicked(name)
-                    return
+        // One-finger pan
+        DragHandler {
+            id: panDrag
+            target: null
+            minimumPointCount: 1
+            maximumPointCount: 1
+            dragThreshold: 8
+            property real startPanX: 0
+            property real startPanY: 0
+            onActiveChanged: {
+                if (active) {
+                    plan2d.animatingReset = false
+                    plan2d.userTransformed = true
+                    startPanX = plan2d.panX
+                    startPanY = plan2d.panY
                 }
             }
+            onTranslationChanged: {
+                if (!active || plan2d.effectiveScale <= 0)
+                    return
+                const nextX = startPanX + translation.x / plan2d.effectiveScale
+                const nextY = startPanY + translation.y / plan2d.effectiveScale
+                plan2d.panX = Math.max(-900, Math.min(900, nextX))
+                plan2d.panY = Math.max(-700, Math.min(700, nextY))
+            }
         }
-        onDoubleTapped: {
-            plan2d.resetView()
-            plan2d.viewReset()
+
+        // Two-finger pinch zoom + pan
+        PinchHandler {
+            id: pinchZoom
+            target: null
+            minimumPointCount: 2
+            maximumPointCount: 2
+            property real startZoom: 1
+            property real lastCx: 0
+            property real lastCy: 0
+            onActiveChanged: {
+                if (active) {
+                    plan2d.animatingReset = false
+                    plan2d.userTransformed = true
+                    startZoom = plan2d.zoom
+                    lastCx = centroid.position.x
+                    lastCy = centroid.position.y
+                }
+            }
+            onActiveScaleChanged: {
+                if (!active)
+                    return
+                plan2d.zoom = Math.max(0.65, Math.min(4.0, startZoom * activeScale))
+            }
+            onCentroidChanged: {
+                if (!active || plan2d.effectiveScale <= 0)
+                    return
+                const dx = centroid.position.x - lastCx
+                const dy = centroid.position.y - lastCy
+                lastCx = centroid.position.x
+                lastCy = centroid.position.y
+                plan2d.panX = Math.max(-900, Math.min(900, plan2d.panX + dx / plan2d.effectiveScale))
+                plan2d.panY = Math.max(-700, Math.min(700, plan2d.panY + dy / plan2d.effectiveScale))
+            }
+        }
+
+        // Tap to select a room, double-tap to reset (drags are ignored automatically)
+        TapHandler {
+            id: tapHandler
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onSingleTapped: (eventPoint) => {
+                if (panDrag.active || pinchZoom.active)
+                    return
+                const bp = plan2d.screenToBlueprint(eventPoint.position.x, eventPoint.position.y)
+                for (let i = 0; i < H.rooms.length; ++i) {
+                    const name = H.rooms[i][0]
+                    const b = plan2d.roomBounds[name]
+                    if (b && bp.x >= b[0] && bp.x <= b[2] && bp.y >= b[1] && bp.y <= b[3]) {
+                        plan2d.roomPicked(name)
+                        return
+                    }
+                }
+            }
+            onDoubleTapped: {
+                plan2d.resetView()
+                plan2d.viewReset()
+            }
         }
     }
 }

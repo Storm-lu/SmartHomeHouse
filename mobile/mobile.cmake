@@ -34,6 +34,9 @@ set_source_files_properties(
 	${SMART_HOME_MOBILE_QML_DIR}/components/KeyboardScrollView.qml PROPERTIES
 		QT_RESOURCE_ALIAS "components/KeyboardScrollView.qml")
 set_source_files_properties(
+	${SMART_HOME_MOBILE_QML_DIR}/components/StartupSplash.qml PROPERTIES
+		QT_RESOURCE_ALIAS "components/StartupSplash.qml")
+set_source_files_properties(
 	${SMART_HOME_MOBILE_QML_DIR}/pages/DevicePage.qml PROPERTIES
 		QT_RESOURCE_ALIAS "pages/DevicePage.qml")
 set_source_files_properties(
@@ -54,6 +57,8 @@ set_source_files_properties(
 
 qt_add_executable(SmartHomeMobile
 	${CMAKE_CURRENT_LIST_DIR}/main.cpp
+	${CMAKE_CURRENT_LIST_DIR}/startup/MobileStartupFlow.cpp
+	${CMAKE_CURRENT_LIST_DIR}/startup/MobileStartupFlow.h
 	${CMAKE_CURRENT_LIST_DIR}/storage/MobileStorage.cpp
 	${CMAKE_CURRENT_LIST_DIR}/storage/MobileStorage.h
 	${SMART_HOME_ROOT}/app/UiFonts.cpp
@@ -74,6 +79,7 @@ qt_add_qml_module(SmartHomeMobile URI SmartHomeHouse VERSION 1.0
 		${SMART_HOME_MOBILE_QML_DIR}/components/ToastBanner.qml
 		${SMART_HOME_MOBILE_QML_DIR}/components/QuickActionsBar.qml
 		${SMART_HOME_MOBILE_QML_DIR}/components/KeyboardScrollView.qml
+		${SMART_HOME_MOBILE_QML_DIR}/components/StartupSplash.qml
 		${SMART_HOME_MOBILE_QML_DIR}/pages/DevicePage.qml
 		${SMART_HOME_MOBILE_QML_DIR}/pages/ScenePage.qml
 		${SMART_HOME_MOBILE_QML_DIR}/pages/LogPage.qml
