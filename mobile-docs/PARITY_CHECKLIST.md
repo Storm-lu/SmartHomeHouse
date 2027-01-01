@@ -1,23 +1,21 @@
 # Parity checklist: desktop control panel -> Android
 
 The desktop code is the source of truth. If something here is wrong or missing, follow the
-code, fix this list and say so. Mark each item `[x] VERIFIED ON PHONE`, `[~] BUILT ONLY`,
-or leave `[ ]`.
+code, fix this list and say so.
 
-Step 3 status note (2027-01-01): the entries in 设备, Device cards, 场景, 日志 and 设置 were
-implemented and built for Android; the subset exercised on the x86_64 API 36 emulator is
-listed in `HANDOFF.md`. None of them was verified on a physical phone, so they are marked
-`[~] BUILT ONLY`. Entries in other sections are left for the step that owns them.
+## Current status (end of Step 5)
 
-Step 4 status note (2027-01-01): the startup overlay, handover/grow-in, replay, reduced
-motion, launch theme and adaptive icon were exercised on the host-GPU API 36 x86_64
-emulator and are marked `[~] BUILT ONLY`; no physical phone was available.
+All implemented items are marked `[~] BUILT ONLY`. They were built and the recorded flows
+were exercised on the API 36 x86_64 host-GPU emulator at the end of Steps 3–5; see
+`HANDOFF.md` for the evidence. No physical phone was available, so nothing is marked
+`[x] VERIFIED ON PHONE`.
 
-Step 5 status note (2027-01-01): all implemented parity items are now marked `[~] BUILT ONLY`.
-The Step-5 audit, stress tests, fixes and exact evidence are recorded in `HANDOFF.md`.
-No physical phone was available, so nothing is marked `[x] VERIFIED ON PHONE`; audible
-sound output, real cutouts, real multi-touch, phone FPS and OEM launcher behavior still
-need hardware validation.
+Audible sound output, hardware cutouts/safe areas, true two-finger gestures, phone frame
+rate, OEM launcher behavior, door-lock hold timing and curtain drag still need hardware
+validation. The release APK is debug-keystore signed and is for testing only.
+
+Verification legend: `[~] BUILT ONLY` (implemented and built; emulator checks do not count
+as phone verification), `[x] VERIFIED ON PHONE`, or `[ ]` (not implemented/not checked).
 
 ## View and house
 - [~] 2D / 3D switch
@@ -78,7 +76,7 @@ need hardware validation.
 - [~] File name, 保存配置, 加载配置, log file path
 - [~] Mute, volume, percentage, no-audio-device message
 - [~] 夜间流星雨 and 冬季飘雪 switches
-- [~] Tips (rewritten for touch), 重播启动动画 (button + hook; overlay belongs to Step 4)
+- [~] Tips (rewritten for touch), 重播启动动画
 - [~] 退出程序
 
 ## Startup

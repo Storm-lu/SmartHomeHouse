@@ -1,6 +1,29 @@
 # SmartHomeHouse mobile handoff
 
-This file is append-only. Each step adds its own section below.
+This file is append-only. Each step adds its own section below. The sections are a
+historical record of the state at the end of each step; later steps supersede earlier
+pending notes.
+
+## Current status at a glance (end of Step 5)
+
+- All five mobile steps are complete. Read [README.md](README.md) for the document map,
+  [ANDROID_BUILD.md](ANDROID_BUILD.md) for build/release instructions and
+  [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md) for the current feature checklist.
+- Final generated release artifact (not committed):
+  `out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk`, 130,593,056 bytes,
+  SHA-256 `65A6780DC1E71CC76B05768DDAD6FF597B092D2E653F686A01E9F7434E6981CD`.
+- Final builds passed: desktop rebuild + existing tests 4/4, x86_64 debug APK, and
+  arm64-v8a release APK (aligned and debug-keystore signed, v3 verified).
+- Runtime checks were on the API 36 x86_64 host-GPU emulator. **Nothing is verified on a
+  physical phone**, so all checklist items remain `[~] BUILT ONLY`.
+- Current follow-ups are hardware-only: audible cues/loop silence, real cutouts/IME,
+  true multi-touch, phone FPS, door-lock hold and curtain drag, OEM launcher behavior and
+  distribution signing. There is no known open functional bug in the documented flows.
+- Corrections to Step-4 file inventory: the Android resources actually added are
+  `mobile/android/res/drawable/splash_background.xml`, `values/colors.xml`,
+  `values/styles.xml`, `values-v31/styles.xml`, `mipmap-anydpi-v26/ic_launcher*.xml` and
+  the launcher PNGs under `mipmap-*`. There are no `drawable/splash_icon.xml` or
+  `drawable/ic_launcher_foreground.xml` files.
 
 ## Step 1 - DeepSeek - 2027-01-01
 
@@ -350,8 +373,6 @@ Files added:
 - `mobile/android/res/values/styles.xml`
 - `mobile/android/res/values-v31/styles.xml`
 - `mobile/android/res/drawable/splash_background.xml`
-- `mobile/android/res/drawable/splash_icon.xml`
-- `mobile/android/res/drawable/ic_launcher_foreground.xml`
 - `mobile/android/res/mipmap-anydpi-v26/ic_launcher.xml`
 - `mobile/android/res/mipmap-anydpi-v26/ic_launcher_round.xml`
 - `mobile/android/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher*.png`

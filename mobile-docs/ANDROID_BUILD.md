@@ -1,7 +1,9 @@
 # SmartHomeHouse Android build and run
 
-This is the release/install guide for the Android app. The parity checklist is in
-`PARITY_CHECKLIST.md`, and step-by-step evidence and handoff notes are in `HANDOFF.md`.
+This is the release/install guide for the Android app. Start with
+[README.md](README.md) for the documentation map and current status. The feature checklist
+is in [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md), and implementation history/evidence is in
+[HANDOFF.md](HANDOFF.md).
 
 ## What you get
 
@@ -105,15 +107,25 @@ D:\Android\SDK\platform-tools\adb.exe -e shell am start -n com.stormlu.smarthome
 
 ### Clean install check
 
+On an arm64 phone:
+
 ```bat
 D:\Android\SDK\platform-tools\adb.exe uninstall com.stormlu.smarthomehouse
 D:\Android\SDK\platform-tools\adb.exe install out\build\artifacts\SmartHomeMobile-step5-arm64-release.apk
 D:\Android\SDK\platform-tools\adb.exe shell am start -n com.stormlu.smarthomehouse/org.qtproject.qt.android.bindings.QtActivity
 ```
 
+On the x86_64 emulator (the build used for the recorded clean-install check):
+
+```bat
+D:\Android\SDK\platform-tools\adb.exe -e uninstall com.stormlu.smarthomehouse
+D:\Android\SDK\platform-tools\adb.exe -e install -r out\build\step1-android-x86-debug-short\android-build\build\outputs\apk\debug\android-build-debug.apk
+D:\Android\SDK\platform-tools\adb.exe -e shell am start -n com.stormlu.smarthomehouse/org.qtproject.qt.android.bindings.QtActivity
+```
+
 Uninstalling removes the app's separate data. A clean install must show the startup
-animation and then the default house with `9 / 14` devices on. This clean path was checked
-with the x86_64 emulator build.
+animation and then the default house with `9 / 14` devices on. The recorded clean-install
+check used the x86_64 emulator build; the arm64 APK has not been run on a phone.
 
 ## Emulator notes
 
@@ -152,9 +164,11 @@ To check adaptive widths, temporarily use `wm size` / `wm density`, then restore
 
 ## Release verification status
 
-- Desktop: rebuilt; 4/4 existing tests pass.
-- arm64-v8a release: built, aligned, debug-signed, v3 signature verified. Not installed on
-  a physical phone.
-- x86_64 emulator debug: runtime-verified on API 36 host-GPU emulator; see
-  `HANDOFF.md` for the Step-5 test matrix.
-- Physical phone: **not verified** (no phone connected).
+- **Desktop:** rebuilt; 4/4 existing tests pass.
+- **arm64-v8a release:** `BUILT ONLY`; built, aligned, debug-signed, v3 signature verified.
+  Not installed on a physical phone.
+- **x86_64 emulator debug:** runtime-verified on the API 36 host-GPU emulator; see
+  `HANDOFF.md` for the Step-5 test matrix. Emulator evidence is not phone verification.
+- **Physical phone:** `NOT VERIFIED` (no phone connected).
+
+The APK and build logs under `out\build` are generated locally and are not committed.
