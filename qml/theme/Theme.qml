@@ -130,7 +130,7 @@ QtObject {
     readonly property int iconXl: 32
     readonly property int drawerWidth: 440
     readonly property int drawerMinWidth: 360
-    readonly property int hitTarget: 40
+    readonly property int hitTarget: Qt.platform.os === "android" ? 48 : 40
     readonly property int topBarHeight: 52
     readonly property int tabBarHeight: 56
 

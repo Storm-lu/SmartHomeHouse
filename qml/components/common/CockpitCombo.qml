@@ -7,6 +7,7 @@ import SmartHomeHouse
 ComboBox {
     id: control
     property color accentColor: Theme.accentCool
+    property bool closeOnBack: false
 
     implicitHeight: Theme.hitTarget
     leftPadding: Theme.space3
@@ -80,12 +81,68 @@ ComboBox {
         implicitHeight: Math.min(260, contentItem.implicitHeight + 12)
         padding: 6
 
-        contentItem: ListView {
-            clip: true
-            implicitHeight: contentHeight
-            model: control.popup.visible ? control.delegateModel : null
-            currentIndex: control.highlightedIndex
-            ScrollIndicator.vertical: ScrollIndicator {}
+        contentItem: Item {
+            implicitHeight: listView.implicitHeight
+
+            ListView {
+                id: listView
+                anchors.fill: parent
+                clip: true
+                focus: control.closeOnBack
+                implicitHeight: contentHeight
+                interactive: !control.closeOnBack
+                model: control.popup.visible ? control.delegateModel : null
+                currentIndex: control.highlightedIndex
+                ScrollIndicator.vertical: ScrollIndicator {}
+
+                Keys.onPressed: (event) => {
+                    if (control.popup.visible && control.closeOnBack
+                        && (event.key === Qt.Key_Back || event.key === Qt.Key_Escape)) {
+                        control.popup.close()
+                        control.forceActiveFocus()
+                        event.accepted = true
+                    }
+                }
+            }
+
+            // Android popup lists do not receive touch drags through the
+            // Flickable reliably. Handle mobile touch scrolling and selection
+            // here; desktop keeps the stock interactive list.
+            MouseArea {
+                anchors.fill: parent
+                enabled: control.closeOnBack
+                preventStealing: true
+                property real pressY: 0
+                property real startY: 0
+                property bool dragging: false
+
+                onPressed: (mouse) => {
+                    pressY = mouse.y
+                    startY = listView.contentY
+                    dragging = false
+                }
+                onPositionChanged: (mouse) => {
+                    const delta = mouse.y - pressY
+                    if (!dragging && Math.abs(delta) > 8)
+                        dragging = true
+                    if (dragging) {
+                        const maxY = Math.max(0, listView.contentHeight - listView.height)
+                        listView.contentY = Math.max(0, Math.min(maxY, startY - delta))
+                    }
+                }
+                onReleased: (mouse) => {
+                    if (!dragging) {
+                        const index = Math.floor((listView.contentY + mouse.y) / Theme.hitTarget)
+                        if (index >= 0 && index < control.count) {
+                            control.currentIndex = index
+                            control.activated(index)
+                            control.popup.close()
+                        }
+                    }
+                    dragging = false
+                }
+                onCanceled: dragging = false
+            }
         }
 
         background: Rectangle {

@@ -36,7 +36,10 @@ Item {
         horizontalAlignment: Image.AlignHCenter
         verticalAlignment: Image.AlignVCenter
         smooth: true
-        mipmap: true
+        // Android OpenGL ES rejects glGenerateMipmap on the layered SVG texture
+        // (GL_INVALID_OPERATION 0x502), leaving icons blank. Source size already
+        // matches device pixels, so mipmaps are not needed on Android.
+        mipmap: Qt.platform.os !== "android"
     }
 
     MultiEffect {
