@@ -3,6 +3,12 @@
 This is the entry point for the Android app documentation. The Android app is a
 separate portrait app for the default house; desktop behavior is unchanged.
 
+Project-wide documentation is in Chinese: [root README](../README.md) (downloads,
+versions and Windows/Android build commands), [architecture](../docs/architecture.md),
+[API reference](../docs/api.md), [user manual](../docs/user_manual.md) and
+[project structure](../docs/project_structure.md). The pages below focus on Android
+build, verification and parity details.
+
 ## Current status
 
 - Package `com.stormlu.smarthomehouse`, mobile version `1.0.0` / version code `10000`.
@@ -13,8 +19,13 @@ separate portrait app for the default house; desktop behavior is unchanged.
 - The API 36 x86_64 host-GPU emulator passed startup, navigation, add/edit/delete,
   validation, save/load, empty-state, bulk-action, undo and lifecycle checks.
 - The final arm64-v8a release APK was built, aligned and debug-keystore signed.
-- **No physical phone was available.** Emulator results are recorded as `[~] BUILT ONLY`,
-  not as phone verification.
+- On 2027-01-02 the same APK was clean-installed and exercised on a HONOR DNN-AN00
+  (Android 17 / API 37, arm64, 361 dp wide). Agent-observed checks are marked
+  `[x] VERIFIED ON PHONE` in `PARITY_CHECKLIST.md`; the phone owner also reported the
+  remaining manual sound / gesture checks passing.
+- On 2027-01-02 the owner also reported completing all remaining verification on another
+  phone with no problems. All implemented checklist items are now `[x] VERIFIED ON PHONE`
+  in `PARITY_CHECKLIST.md`, with per-item provenance (agent-observed vs user-reported).
 
 The final generated APK is local to this checkout and is not committed. It is also
 attached to the GitHub [mobile-v1.0.0 release](https://github.com/Storm-lu/SmartHomeHouse/releases/tag/mobile-v1.0.0):
@@ -30,6 +41,11 @@ Rebuild and signing instructions are in [ANDROID_BUILD.md](ANDROID_BUILD.md).
 
 | Document | Use it for |
 | --- | --- |
+| [Root README](../README.md) | Downloads, SHA-256 checksums, desktop and mobile versions, build entry points |
+| [User manual: Android section](../docs/user_manual.md) | Installing and using the Android app, feature scope and verification status |
+| [Architecture](../docs/architecture.md) | Shared layers and the Android single-window startup architecture |
+| [API reference](../docs/api.md) | Android context properties, startup controller and shared services |
+| [Project structure](../docs/project_structure.md) | Source layout, ownership boundaries and maintenance rules |
 | [ANDROID_BUILD.md](ANDROID_BUILD.md) | Toolchain, build commands, signing, install and clean-install checks |
 | [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md) | Current desktop-to-mobile feature checklist and verification marks |
 | [screenshots/step4/](screenshots/step4/) | Selected startup, replay, adaptive-size and reduced-motion evidence |
@@ -38,23 +54,35 @@ Rebuild and signing instructions are in [ANDROID_BUILD.md](ANDROID_BUILD.md).
 
 - `[~] BUILT ONLY`: implemented and built; runtime checks may have been done on the
   emulator, but not on a physical phone.
-- `[x] VERIFIED ON PHONE`: only for behavior actually exercised on a phone. None are
-  currently marked this way.
+- `[x] VERIFIED ON PHONE`: behavior exercised on a physical phone; see
+  `PARITY_CHECKLIST.md` for per-item provenance (agent-observed on the HONOR DNN-AN00, or
+  user-reported on a second phone).
 - `[ ]`: not implemented or not checked.
 
-## Remaining hardware checks
+## Verification notes
 
-These still need a physical Android phone:
-
-- audible startup cues and sound loops, including loop silence/timing when backgrounded;
-- real cutouts and system-bar safe areas, real keyboard behavior and phone frame rate;
-- true two-finger pinch/pan and the curtain drag gesture;
-- door-lock 0.9 s hold, OEM launcher icon and system splash behavior;
-- release-keystore signing for store distribution. The current APK uses the Android
-  debug keystore and is for testing only.
+- All implemented items in `PARITY_CHECKLIST.md` are `[x] VERIFIED ON PHONE`.
+- Agent-observed evidence comes from a HONOR DNN-AN00 (Android 17 / API 37, arm64, 361 dp
+  wide). The owner then completed all remaining checks on a second phone and reported no
+  problems; that phone's model and Android version were not recorded, and those items are
+  marked user-reported.
+- The APK remains Android-debug-keystore signed for course demo/testing, not store
+  distribution.
+- Earlier HONOR-only observations (early system bars during the splash on Android 17, the
+  adb tap anomaly after 全屋关, the SensorCard `sparklinePoints` binding-loop warning and
+  the 361 dp subtitle elision) remain in `HANDOFF.md` as history. This documentation update
+  changed no code and does not claim they were fixed.
 
 ## Document maintenance
 
 - Update `PARITY_CHECKLIST.md` when a feature's verification status changes.
 - Keep build/signing commands and release status in `ANDROID_BUILD.md`.
+- On a version or artifact change, keep `mobile/mobile.cmake`, the root
+  [README](../README.md) download/checksum section, this status section and
+  `ANDROID_BUILD.md` artifact/path records in sync, and update the version and checksum
+  in the [Android user manual section](../docs/user_manual.md). The desktop and Android
+  versions are independent.
+- Update the [user manual](../docs/user_manual.md) when the visible Android feature set
+  or behavior changes; keep emulator evidence marked `[~] BUILT ONLY` until exercised on
+  a physical phone.
 - Keep this file limited to current status, the document map and hardware follow-ups.

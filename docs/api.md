@@ -1,6 +1,10 @@
 # API 说明
 
-界面通过 `StartupFlow` 注入的 QML 上下文属性、主窗口初始属性与 C++ 后端交互。
+两端 QML 界面通过上下文属性与 C++ 后端交互。业务对象、持久化、`SoundManager` 与 `SkySettings` 由桌面端 `app/StartupFlow` 或 Android 端 `mobile/main.cpp` 分别装配，QML 可见的对象名称保持兼容；`houseLibrary` 与 `houseEditor` 仅属于 Windows 桌面端，Android 端只使用默认示范户型与 `SmartHomeController`。
+
+## 启动与注入接口
+
+### Windows 桌面端
 
 启动阶段（加载 `Splash` 前）注入的上下文属性：
 
@@ -15,6 +19,18 @@
 - `houseEditor`（`HouseEditorController`）：2D 平面图编辑器会话、命令栈、吸附校验与草稿恢复。
 
 同时，`Main.qml` 根对象带有两个由 `StartupFlow` 创建的初始属性：`soundManager`（`SoundManager`）与 `skySettings`（`SkySettings`）。
+
+### Android 端
+
+`mobile/main.cpp` 设置应用身份并安装共用字体后，直接向 `MobileMain.qml` 的根上下文注入：
+
+- `homeBackend`（`SmartHomeController`）：默认全屋的设备、房间、场景与日志控制，以及配置保存/加载。
+- `soundManager`（`SoundManager`）、`skySettings`（`SkySettings`）：两端共用的音频与天空效果服务。
+- `mobileStorage`（`MobileStorage`）：`resolvePath(path)` 将相对配置路径解析到 `QStandardPaths::AppDataLocation`，不依赖进程工作目录。
+- `startupState`（`MobileStartupFlow`）：单窗口启动叠加层的真实阶段、进度、跳过、重播与交接状态。
+- `systemAnimationsEnabled`（`bool`）：Android 系统动画缩放是否大于 `0`；为 `false` 时减弱启动与界面过渡。
+
+`MobileStartupFlow` 暴露与桌面启动页同名的 `status`、`progress`、`version`、`qtVersion` 等启动信息，并提供 `mainWindowVisible`、`active`、`applicationActive` 属性。QML 可调用 `requestSkip()`、`requestReplay()`、`playSplashCue("connect" | "ready")`、`setApplicationActive(active)` 与 `notifySplashPresented()`；`onSceneFrameReady()` 仅由 `main.cpp` 在真实场景首帧后调用。信号包括 `stateChanged`、`activeChanged`、`mainWindowVisibleChanged`、`applicationActiveChanged`、`splashShown`、`handoverStarted` 与 `handoverFinished`。最短展示约 `2600 ms`，交接淡出 `320 ms`，具体状态机见[架构说明](architecture.md)。
 
 ---
 
@@ -128,7 +144,7 @@
 
 ## 4. `SoundManager`（`soundManager`）
 
-`SoundManager` 通过 `QML_NAMED_ELEMENT(SoundManager)` 暴露给 QML，但不能在 QML 中直接实例化；实例由 `StartupFlow` 创建并作为主窗口初始属性注入。音效枚举以 `SoundManager.Click`、`SoundManager.AcFan` 等形式访问。
+`SoundManager` 通过 `QML_NAMED_ELEMENT(SoundManager)` 暴露给 QML，但不能在 QML 中直接实例化；实例由 `StartupFlow` 或 `mobile/main.cpp` 创建，桌面端作为主窗口初始属性注入，Android 端作为根上下文属性注入。音效枚举以 `SoundManager.Click`、`SoundManager.AcFan` 等形式访问。
 
 ### 属性
 
@@ -164,7 +180,7 @@
 
 ## 5. `SkySettings`（`skySettings`）
 
-`SkySettings` 同样由 `StartupFlow` 创建并作为 `Main.qml` 初始属性注入，不能在 QML 中直接创建。它只持久化天空效果偏好，不负责渲染。
+`SkySettings` 同样由 `StartupFlow` 或 `mobile/main.cpp` 创建，桌面端作为 `Main.qml` 初始属性、Android 端作为根上下文属性注入；不能在 QML 中直接创建。它只持久化天空效果偏好，不负责渲染。
 
 | 属性 | 类型 | 通知 | 说明 |
 | --- | --- | --- | --- |
@@ -175,7 +191,7 @@
 
 ## 6. 天空效果 QML 类型
 
-以下类型由 `app/sky/` 注册，供 `Main.qml` 与 3D 场景使用；它们只操作场景图节点，不依赖控制器。
+以下类型由 `app/sky/` 注册，供桌面 `Main.qml` 与 Android `MobileMain.qml` 中的 2D/3D 场景使用；它们只操作场景图节点，不依赖控制器。
 
 ### `SkyEffectItem`
 

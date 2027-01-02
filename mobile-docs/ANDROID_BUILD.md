@@ -2,7 +2,8 @@
 
 This is the release/install guide for the Android app. Start with
 [README.md](README.md) for the documentation map and current status. The feature checklist
-is in [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md).
+is in [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md). For downloads, versions, the user manual
+and shared architecture, use the [root README](../README.md).
 
 ## What you get
 
@@ -11,6 +12,8 @@ is in [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md).
 - Target/compile SDK 36, portrait only, arm64-v8a release APK.
 - Default house only, with its own app data. It does not read or write desktop data.
 - First launch on a clean install creates the default 14-device house (`9 / 14` on).
+- [Root README](../README.md) is the public download and checksum page; its Android
+  release artifacts and this guide must stay in sync.
 
 ## Toolchain used on this host
 
@@ -18,8 +21,8 @@ is in [PARITY_CHECKLIST.md](PARITY_CHECKLIST.md).
 - Qt 6.11.2 Android kit with Qt Quick 3D and Qt Multimedia.
 - Android SDK at `D:\Android\SDK`, platform/build-tools 36.
 - Android NDK `27.2.12479018`.
-- JDK 25 at `D:\JavaSDK\SDK25`. The project notes mention JDK 21; this host's JDK 25
-  built and signed successfully.
+- JDK 25 at `D:\JavaSDK\SDK25`. The host's actual JDK was 25 (not 21), and it built and
+  signed successfully.
 - Ninja at `D:\Qt\Tools\Ninja\ninja.exe`.
 
 Qt's Android deployment fails when the source path contains spaces. This host uses a
@@ -29,21 +32,44 @@ directory junction:
 if not exist "D:\SmartHomeHouse-step1-src" mklink /J "D:\SmartHomeHouse-step1-src" "D:\Qt Project\SmartHomeHouse\SmartHomeHouse"
 ```
 
-All helper scripts under `out\build` point at that junction.
+The v1.0.0 builds were driven by local wrapper scripts under `out\build` (ignored by Git)
+that point at that junction. They are not needed for a clean checkout; the equivalent
+direct commands are below.
 
 ## Build commands
 
-Run from a `cmd.exe` prompt:
+The commands below reproduce the recorded v1.0.0 configuration and build from a clean
+checkout. Run them in a `cmd.exe` prompt. Paths reflect the host used for v1.0.0; adjust
+them for your installations. They are documentation of the recorded toolchain and were
+not re-run during the documentation-only cleanup.
 
 ```bat
-:: Final arm64-v8a release build
-call out\build\step1-build-android.cmd
+:: Shared environment
+call "D:\Vs\Products\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+set "JAVA_HOME=D:\JavaSDK\SDK25"
+set "ANDROID_SDK_ROOT=D:\Android\SDK"
+set "ANDROID_HOME=D:\Android\SDK"
+set "ANDROID_NDK_ROOT=D:\Android\SDK\ndk\27.2.12479018"
+
+:: arm64-v8a release build
+set "PATH=D:\Qt\6.11.2\android_arm64_v8a\bin;D:\Qt\6.11.2\mingw_64\bin;%PATH%"
+call "D:\Qt\6.11.2\android_arm64_v8a\bin\qt-cmake.bat" -S "D:\SmartHomeHouse-step1-src" -B "D:\SmartHomeHouse-step1-src\out\build\step1-android-short" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM="D:/Qt/Tools/Ninja/ninja.exe" -DANDROID_SDK_ROOT=D:/Android/SDK -DANDROID_NDK_ROOT=D:/Android/SDK/ndk/27.2.12479018 -DQT_ANDROID_ABIS=arm64-v8a -DSMART_HOME_BUILD_TESTS=OFF
+"D:\Qt\Tools\CMake_64\bin\cmake.exe" --build "D:\SmartHomeHouse-step1-src\out\build\step1-android-short" --parallel
 
 :: x86_64 debug build for the Android 16 emulator
-call out\build\step1-build-android-x86.cmd
+set "PATH=D:\Qt\6.11.2\android_x86_64\bin;D:\Qt\6.11.2\mingw_64\bin;%PATH%"
+call "D:\Qt\6.11.2\android_x86_64\bin\qt-cmake.bat" -S "D:\SmartHomeHouse-step1-src" -B "D:\SmartHomeHouse-step1-src\out\build\step1-android-x86-debug-short" -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM="D:/Qt/Tools/Ninja/ninja.exe" -DANDROID_SDK_ROOT=D:/Android/SDK -DANDROID_NDK_ROOT=D:/Android/SDK/ndk/27.2.12479018 -DQT_ANDROID_ABIS=x86_64 -DSMART_HOME_BUILD_TESTS=OFF
+"D:\Qt\Tools\CMake_64\bin\cmake.exe" --build "D:\SmartHomeHouse-step1-src\out\build\step1-android-x86-debug-short" --parallel
+```
 
-:: Desktop build + existing tests (must also be run after shared/CMake changes)
-call out\build\desktop-final-check.cmd
+After changing shared QML, resources, core files or CMake, also rebuild the desktop app and
+run the existing tests from the repository root in a desktop developer shell configured as
+described in the [root README](../README.md#windows-桌面端):
+
+```powershell
+cmake --preset x64-debug -DSMART_HOME_BUILD_TESTS=ON
+cmake --build out/build/x64-debug --target SmartHomeHouse tst_smarthome tst_layout tst_sky tst_audio
+ctest --test-dir out/build/x64-debug --output-on-failure
 ```
 
 The arm64 build produces:
@@ -58,9 +84,10 @@ The x86 emulator build produces:
 out\build\step1-android-x86-debug-short\android-build\build\outputs\apk\debug\android-build-debug.apk
 ```
 
-Build logs are written wherever the caller redirects the command; this release used
-`out\build\mobile-v1.0.0-arm64-build.log` and `out\build\mobile-v1.0.0-desktop-check.log`.
-All 4 existing desktop tests pass.
+The recorded v1.0.0 runs redirected logs under `out\build`
+(`mobile-v1.0.0-arm64-build.log` and `mobile-v1.0.0-desktop-check.log`, ignored by Git).
+All 4 existing desktop test suites passed. The `ctest` result is 4/4 suites; QtTest's
+43 passing items include 8 init/cleanup fixtures and correspond to 35 test functions.
 
 ## Signing the release APK
 
@@ -164,12 +191,20 @@ To check adaptive widths, temporarily use `wm size` / `wm density`, then restore
 
 ## Release verification status
 
-- **Desktop:** rebuilt; 4/4 existing tests pass.
-- **arm64-v8a release:** `BUILT ONLY`; built, aligned, debug-signed, v3 signature verified.
-  Not installed on a physical phone.
+- **Desktop:** rebuilt; 4/4 existing test suites pass (recorded v1.0.0 verification).
+- **arm64-v8a release:** built, aligned, debug-signed, v3 signature verified. The existing
+  final APK was clean-installed on a HONOR DNN-AN00 (Android 17 / API 37) and exercised
+  on 2027-01-02; see `PARITY_CHECKLIST.md` for per-item `[x] VERIFIED ON PHONE` evidence.
 - **x86_64 emulator debug:** runtime-verified on the API 36 host-GPU emulator; see
   `PARITY_CHECKLIST.md` for the checked feature set. Emulator evidence is not phone
   verification.
-- **Physical phone:** `NOT VERIFIED` (no phone connected).
+- **Physical phone:** tested on HONOR DNN-AN00 (Android 17 / API 37, arm64, 361 dp wide),
+  which is above the Android 16 / API 36 baseline. The owner then completed all remaining
+  verification on another phone and reported no problems (user-reported; second model and
+  Android version not recorded). All implemented items are `[x] VERIFIED ON PHONE` in
+  `PARITY_CHECKLIST.md`, with per-item provenance.
 
 The APK and build logs under `out\build` are generated locally and are not committed.
+This final documentation update (2027-01-02) did not rebuild or re-run any checks; it
+records the phone-verification results provided by the owner and the agent-observed
+evidence.
