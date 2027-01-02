@@ -6,6 +6,16 @@
   <img src="resources/icons/app.png" width="128" alt="SmartHomeHouse 应用图标">
 </p>
 
+## 宣传视频
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=iTBZC49IHZs">
+    <img src="https://i.ytimg.com/vi/iTBZC49IHZs/maxresdefault.jpg" alt="SmartHomeHouse 宣传视频（YouTube）" width="100%">
+  </a>
+</p>
+
+点击封面或[在 YouTube 观看 SmartHomeHouse 宣传视频](https://www.youtube.com/watch?v=iTBZC49IHZs)（1080p，时长 2 分 55 秒）。也可以访问[交互式宣传网页](https://storm-lu.github.io/SmartHomeHouse/media/)，在浏览器中体验房间与场景的示意交互。
+
 ## 文档导航
 
 | 想了解什么 | 文档入口 | 说明 |

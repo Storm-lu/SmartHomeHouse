@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartHomeHouse: a smart home you can walk through</title>
+<meta name="description" content="A Qt 6 whole-home control app for Windows and Android, with linked 2D and 3D house views.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8f0fb;--panel:#fbfdff;--ink:#14213d;--soft:#4b5a7a;--line:#b9c9e4;--lamp:#ffc46b;--link:#1f4fb2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a33;--panel:#18254a;--ink:#eef3ff;--soft:#a9b8da;--line:#33447a;--link:#9fc3ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a33;--panel:#18254a;--ink:#eef3ff;--soft:#a9b8da;--line:#33447a;--link:#9fc3ff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 Figtree,system-ui,sans-serif}
+main,footer{max-width:1080px;margin:auto;padding:0 24px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.08}
+h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(1.8rem,3.5vw,2.5rem);margin-bottom:28px}
+h3{font-size:1.25rem;margin-bottom:6px}
+p{color:var(--soft);max-width:62ch}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;min-height:90vh;padding-top:32px;padding-bottom:32px}
+.hero p{font-size:1.15rem;margin:22px 0 30px}
+.btn{display:inline-block;background:var(--lamp);color:#1c1405;font-weight:600;text-decoration:none;padding:13px 22px;border-radius:10px;margin:0 16px 12px 0}
+.plan{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:170px 130px;gap:6px;padding:6px;background:var(--line);border-radius:14px}
+.room{border:0;background:var(--panel);color:var(--soft);font:600 .95rem Figtree,system-ui,sans-serif;cursor:pointer;border-radius:6px;transition:background .35s,box-shadow .35s}
+.room[aria-pressed=true]{background:radial-gradient(circle,#fff0cf,var(--lamp));color:#2a1c02;box-shadow:0 0 34px -4px var(--lamp);position:relative}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.controls button{font:600 .9rem Figtree,system-ui,sans-serif;background:none;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 16px;cursor:pointer}
+.hero small{color:var(--soft)}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px 56px}
+.big{font:600 clamp(1.4rem,3vw,2rem)/1.5 'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink);max-width:34ch}
+.get{background:var(--panel);border-radius:16px;padding:28px}
+.get p{margin-bottom:20px}
+code{font-size:.9em}
+footer{padding-top:32px;padding-bottom:48px;border-top:1px solid var(--line);color:var(--soft)}
+@media(max-width:800px){.hero,.two{grid-template-columns:1fr}.hero{min-height:0;padding-top:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="hero">
+  <div>
+    <h1>Your whole home, lit up on one screen</h1>
+    <p>SmartHomeHouse is a smart home control app built with Qt 6. Look into the house in 3D or 2D, tap a room, and run it from there. For Windows and Android.</p>
+    <a class="btn" href="#download">Download the app</a>
+    <a href="https://github.com/Storm-lu/SmartHomeHouse">View the source on GitHub</a>
+  </div>
+  <div>
+    <div class="plan" aria-label="Interactive floor plan illustration">
+      <button class="room" style="grid-column:span 4" aria-pressed="true">Living room</button>
+      <button class="room" style="grid-column:span 2" aria-pressed="false">Bedroom</button>
+      <button class="room" style="grid-column:span 2" aria-pressed="true">Kitchen</button>
+      <button class="room" style="grid-column:span 2" aria-pressed="false">Bathroom</button>
+      <button class="room" style="grid-column:span 2" aria-pressed="false">Study</button>
+    </div>
+    <div class="controls">
+      <button data-scene="10100">Home</button>
+      <button data-scene="00000">Away</button>
+      <button data-scene="01010">Sleep</button>
+      <button data-scene="10000">Movie</button>
+      <button id="night">Day / night</button>
+    </div>
+    <small>Try it: tap a room or pick a scene. This is a web illustration, not a screenshot of the app.</small>
+  </div>
+</div>
+
+<section>
+  <h2>What you can do</h2>
+  <div class="two">
+    <div><h3>See the house, then control it</h3><p>Linked 3D and 2D views, day and night modes, and a control panel that opens on the room or device you pick.</p></div>
+    <div><h3>Draw your own floor plan</h3><p>On Windows, sketch rooms, walls, doors and windows in 2D and get a 3D house, with undo, redo and draft recovery.</p></div>
+    <div><h3>Run a scene in one tap</h3><p>Use the built-in scenes or make your own, check the activity log, and save your setup to your device.</p></div>
+    <div><h3>Enjoy being there</h3><p>A vector startup animation, recorded interaction sounds, meteors at night and snow in winter.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Eight kinds of device</h2>
+  <p class="big">Lights, air conditioners, curtains, temperature sensors, door locks, ceiling fans, TVs and air purifiers, each with its own controls.</p>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <div class="two">
+    <div class="get">
+      <h3>Windows 10 and 11 (x64)</h3>
+      <p>Version 1.1.1, about 59 MB. No admin rights or separate Qt install needed.</p>
+      <a class="btn" href="https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.1/SmartHomeHouse-Setup-1.1.1-x64.exe">Download for Windows</a><br>
+      <a href="https://github.com/Storm-lu/SmartHomeHouse/releases/download/v1.1.1/SHA256SUMS.txt">Windows checksum</a>
+    </div>
+    <div class="get">
+      <h3>Android 9 or later (arm64)</h3>
+      <p>Version 1.0.0, about 131 MB, portrait only, default house only. A debug-signed build for course demo and testing.</p>
+      <a class="btn" href="https://github.com/Storm-lu/SmartHomeHouse/releases/download/mobile-v1.0.0/SmartHomeMobile-v1.0.0-arm64-release.apk">Download for Android</a><br>
+      <a href="https://github.com/Storm-lu/SmartHomeHouse/releases/download/mobile-v1.0.0/SHA256SUMS-mobile-v1.0.0.txt">Android checksum</a>
+    </div>
+  </div>
+  <p style="margin-top:24px">The app’s interface is in Simplified Chinese.</p>
+</section>
+
+<section>
+  <h2>Under the hood</h2>
+  <p>Both apps share one C++17 core that depends only on <code>Qt6::Core</code>, covering devices, rooms, scenes and storage. To build the desktop app you need Qt 6.9 or later and CMake 3.21 or later; the <a href="https://github.com/Storm-lu/SmartHomeHouse#readme">README</a> has the steps.</p>
+</section>
+</main>
+<footer>SmartHomeHouse is a C++ course project.</footer>
+<script>
+const rooms=[...document.querySelectorAll('.room')],root=document.documentElement;
+rooms.forEach(r=>r.onclick=()=>r.setAttribute('aria-pressed',r.getAttribute('aria-pressed')!=='true'));
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>rooms.forEach((r,i)=>r.setAttribute('aria-pressed',b.dataset.scene[i]==='1')));
+document.getElementById('night').onclick=()=>{
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=dark?'light':'dark';
+};
+</script>
+</body>
+</html>
